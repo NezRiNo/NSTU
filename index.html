@@ -165,7 +165,7 @@ dialog{max-height:94dvh}.db{max-height:calc(94dvh - 140px)}
 .app{padding:12px 10px 60px;gap:12px}
 .navl{-webkit-overflow-scrolling:touch}
 }
-#dView{width:min(640px,94vw)}
+#dView{width:min(640px,94vw)}.lec-card{padding:0;overflow:hidden}.lec-open{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:12px 14px}.lec-open:hover{background:color-mix(in srgb,var(--c) 5%,transparent)}.lec-gallery{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain}.lec-slide{height:clamp(220px,48vh,440px);width:auto;max-width:88%;flex:0 0 auto;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:var(--bg);scroll-snap-align:start;cursor:zoom-in}.lec-hint{font-size:12px;color:var(--mut);margin-top:4px}@media(max-width:820px){.lec-slide{height:min(58vw,340px);max-width:86%}.lec-gallery{gap:8px}}
 .vdesc{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 .vdesc a{color:var(--acc)}
 .vimgs{display:grid;gap:10px}
@@ -745,18 +745,23 @@ function linkH(l){
   return '<div class="lk" style="--c:'+(s?s.color:'#8a8f98')+'"><a class="lkm" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer"><div class="lic">'+esc((l.title||'?').trim().charAt(0).toUpperCase())+'</div><div style="min-width:0"><div class="lt">'+esc(l.title)+'</div><div class="ld">'+esc(host(l.url))+'</div>'+(l.desc?'<div class="ld" style="margin-top:4px;color:var(--ink)">'+esc(l.desc)+'</div>':'')+(s?'<div style="margin-top:6px"><span class="chip">'+esc(s.name)+'</span></div>':'')+'</div></a><button class="btn sm adm" data-a="editLink" data-id="'+l.id+'">Изменить</button></div>';
 }
 function lectureH(l){
- var s=subj(l.sid),files=l.files||[],images=files.filter(function(f){return f.t&&f.t.indexOf('image/')===0}).length,docs=files.length-images,links=(l.links||[]).filter(Boolean);
- return '<article class="tcard lecture-card" role="button" tabindex="0" data-a="openLectureView" data-id="'+l.id+'" style="--c:'+(s?s.color:'#8a8f98')+'"><div class="meta" style="margin:0"><span class="chip" style="--c:'+(s?s.color:'#8a8f98')+'">'+esc(s?s.name:'Дисциплина удалена')+'</span>'+(l.teacher?'<span>'+esc(l.teacher)+'</span>':'')+'</div><div class="tt" style="margin-top:7px">'+esc(l.title)+'</div>'+(l.desc?'<div class="vdesc lecture-excerpt" style="font-size:14px;margin-top:6px">'+esc(l.desc)+'</div>':'<div class="ld" style="margin-top:6px">Открыть материалы лекции</div>')+'<div class="lecture-meta">'+(images?'<span>▧ '+images+' фото</span>':'')+(docs?'<span>▤ '+docs+' файла</span>':'')+(links.length?'<span>↗ '+links.length+' ссылок</span>':'')+'<span class="sp"></span><span>Открыть →</span></div><div class="bact" style="margin-top:8px"><button class="btn sm adm" data-a="editLecture" data-id="'+l.id+'">Изменить</button></div></article>';
+ var s=subj(l.sid),count=(l.files||[]).filter(function(f){return f.t&&f.t.indexOf('image/')===0}).length;
+ return '<article class="tcard lec-card" style="--c:'+(s?s.color:'#8a8f98')+'"><button class="lec-open" data-a="lectureView" data-id="'+l.id+'" aria-label="Открыть лекцию '+esc(l.title)+'"><div class="meta" style="margin:0"><span class="chip" style="--c:'+(s?s.color:'#8a8f98')+'">'+esc(s?s.name:'Дисциплина удалена')+'</span>'+(l.teacher?'<span>'+esc(l.teacher)+'</span>':'')+'</div><div class="tt" style="margin-top:7px">'+esc(l.title)+'</div>'+(l.desc?'<div class="desc">'+esc(l.desc)+'</div>':'')+'<div class="meta" style="margin-top:8px">'+(count?'<span>📷 '+count+' фото</span>':'')+((l.files||[]).some(function(f){return !(f.t&&f.t.indexOf('image/')===0)})?'<span>Файлы</span>':'')+((l.links||[]).length?'<span>Ссылки: '+l.links.length+'</span>':'')+'<span style="margin-left:auto;color:var(--acc)">Открыть →</span></div></button><div class="bact" style="margin-top:8px"><button class="btn sm adm" data-a="editLecture" data-id="'+l.id+'">Изменить</button></div></article>';
 }
 function openLectureView(id){
  var l=S.lectures.find(function(x){return x.id===id});if(!l)return;
- var s=subj(l.sid),files=l.files||[],imgs='',docs='',links=(l.links||[]).filter(Boolean);
- files.forEach(function(f,i){
-  if(f.t&&f.t.indexOf('image/')===0&&f.d)imgs+='<img class="lecture-slide" loading="lazy" data-a="zoomLecture" data-id="'+l.id+'" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">';
-  else if(f.d)docs+='<a class="file" href="'+esc(f.d)+'" target="_blank" rel="noopener noreferrer">▤ '+esc(f.n)+'</a>';
+ var s=subj(l.sid),imgs='',other='',links=(l.links||[]).filter(Boolean);
+ (l.files||[]).forEach(function(f,i){
+  if(f.t&&f.t.indexOf('image/')===0)imgs+='<img class="lec-slide" loading="lazy" data-a="zoomLecture" data-id="'+l.id+'" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">';
+  else if(f.d)other+='<a class="file" href="'+esc(f.d)+'" target="_blank" rel="noopener noreferrer">'+esc(f.n)+'</a>';
  });
  $('dViewH').textContent=l.title;
- $('dViewB').innerHTML='<div class="meta" style="margin:0"><span class="chip" style="--c:'+(s?s.color:'#8a8f98')+'">'+esc(s?s.name:'Дисциплина удалена')+'</span>'+(l.teacher?'<span>'+esc(l.teacher)+'</span>':'')+'</div>'+(l.desc?'<div class="vdesc">'+linkify(l.desc)+'</div>':'')+(imgs?'<section><div class="vsec">Фотографии · '+files.filter(function(f){return f.t&&f.t.indexOf('image/')===0}).length+'</div><div class="lecture-gallery" aria-label="Фотографии лекции">'+imgs+'</div><div class="ld">Прокручивайте галерею по горизонтали или листайте свайпом</div></section>':'')+(docs?'<section><div class="vsec">Файлы</div><div class="thumbs">'+docs+'</div></section>':'')+(links.length?'<section><div class="vsec">Ссылки</div><div class="thumbs">'+links.map(function(u){return '<a class="file" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">↗ '+esc(host(u))+'</a>'}).join('')+'</div></section>':'');
+ var body='<div class="meta"><span class="chip" style="--c:'+(s?s.color:'#8a8f98')+'">'+esc(s?s.name:'Дисциплина удалена')+'</span>'+(l.teacher?'<span>'+esc(l.teacher)+'</span>':'')+'</div>';
+ if(l.desc)body+='<div class="vdesc">'+linkify(l.desc)+'</div>';
+ if(imgs)body+='<div><div class="vsec">Фотографии</div><div class="lec-gallery">'+imgs+'</div><div class="lec-hint">Прокручивайте фотографии в сторону</div></div>';
+ if(other)body+='<div><div class="vsec">Файлы</div><div class="thumbs">'+other+'</div></div>';
+ if(links.length)body+='<div><div class="vsec">Ссылки</div><div class="thumbs">'+links.map(function(u){return '<a class="file" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">↗ '+esc(host(u))+'</a>'}).join('')+'</div></div>';
+ $('dViewB').innerHTML=body;
  $('dViewF').innerHTML='<button class="btn" data-a="close" data-t="dView">Закрыть</button>';
  $('dView').showModal();
 }
@@ -2114,6 +2119,7 @@ document.addEventListener('click',function(e){
   else if(a==='saveTeach')saveTeach();
   else if(a==='delTeach')delTeach(el);
   else if(a==='openLectureView')openLectureView(id);
+  else if(a==='lectureView')openLectureView(id);
   else if(a==='newLecture')openLecture();
   else if(a==='editLecture')openLecture(id);
   else if(a==='saveLecture')saveLecture();
