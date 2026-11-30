@@ -138,6 +138,8 @@ aside{gap:14px}
 .lic{width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,transparent);display:grid;place-items:center;font-weight:700;flex:none}
 .lt{font-weight:600;word-break:break-word}
 .ld{font-size:13px;color:var(--mut);word-break:break-word}
+.lec-filter{width:auto;min-width:170px;max-width:240px;padding:7px 30px 7px 10px;font-size:13px;background-color:var(--card)}
+@media(max-width:820px){.lec-filter{width:100%;max-width:none;min-width:0}}
 @media (max-width:820px){aside{flex-direction:column;overflow:visible;align-items:stretch}.navl{flex-direction:row;overflow-x:auto;padding-bottom:4px;align-items:center}.calw{max-width:400px}}
 html,body{overflow-x:hidden}
 .app>*{min-width:0}
@@ -770,10 +772,11 @@ function openLectureView(id){
  $('dView').showModal();
 }
 function renderLectures(){
- var cur=ui.sub==='all'?null:subj(ui.sub),q=ui.q.toLowerCase().trim();
- var list=S.lectures.filter(function(l){var sj=subj(l.sid);return (!cur||l.sid===cur.id)&&(!q||(l.title+' '+l.desc+' '+l.teacher+' '+(sj?sj.name:'')).toLowerCase().indexOf(q)>=0)});
- var h='<div class="tools"><b>'+(cur?esc(cur.name):'Все лекции')+'</b><span class="sub">'+list.length+' шт.</span><span class="sp"></span><button class="btn pri adm" data-a="newLecture">Добавить лекцию</button></div>';
- h+=list.length?'<div class="tgrid">'+list.map(lectureH).join('')+'</div>':'<div class="empty"><b>'+(q?'Ничего не найдено':'Лекций пока нет')+'</b>'+(q?'Попробуйте другое слово.':'Здесь будут конспекты, фотографии, файлы и полезные ссылки по дисциплинам.')+'</div>';
+ var cur=ui.sub==='all'?null:subj(ui.sub),q=ui.q.toLowerCase().trim(),lf=ui.lecFilter||'all';
+ var list=S.lectures.filter(function(l){var sj=subj(l.sid);return (!cur||l.sid===cur.id)&&(lf==='all'||l.sid===lf)&&(!q||(l.title+' '+l.desc+' '+l.teacher+' '+(sj?sj.name:'')).toLowerCase().indexOf(q)>=0)});
+ var opts='<option value="all">Все дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'"'+(lf===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
+ var h='<div class="tools"><b>'+(cur?esc(cur.name):'Все лекции')+'</b><span class="sub">'+list.length+' шт.</span><span class="sp"></span><select id="lectureSubjectFilter" class="lec-filter" aria-label="Фильтр по дисциплине">'+opts+'</select><button class="btn pri adm" data-a="newLecture">Добавить лекцию</button></div>';
+ h+=list.length?'<div class="tgrid">'+list.map(lectureH).join('')+'</div>':'<div class="empty"><b>'+(q||lf!=='all'?'Ничего не найдено':'Лекций пока нет')+'</b>'+((q||lf!=='all')?'Попробуйте изменить поиск или выбрать другую дисциплину.':'Здесь будут конспекты, фотографии, файлы и полезные ссылки по дисциплинам.')+'</div>';
  $('main').innerHTML=h;
 }
 var lectureFiles=[],lectureCover=null,coverEnabled=false;
@@ -2243,6 +2246,7 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('change',function(e){
+  if(e.target.id==='lectureSubjectFilter'){ui.lecFilter=e.target.value;renderLectures();return}
   if(e.target.id==='tFile'){addFiles(e.target.files);e.target.value=''}
   if(e.target.id==='bkFile'){
     var bf=e.target.files[0];e.target.value='';if(!bf)return;
