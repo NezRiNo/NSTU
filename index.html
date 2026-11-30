@@ -774,6 +774,7 @@ function openLectureView(id){
 function renderLectures(){
  var cur=ui.sub==='all'?null:subj(ui.sub),q=ui.q.toLowerCase().trim(),lf=ui.lecFilter||'all';
  var list=S.lectures.filter(function(l){var sj=subj(l.sid);return (!cur||l.sid===cur.id)&&(lf==='all'||l.sid===lf)&&(!q||(l.title+' '+l.desc+' '+l.teacher+' '+(sj?sj.name:'')).toLowerCase().indexOf(q)>=0)});
+ list.sort(function(a,b){if(!a.date&&!b.date)return 0;if(!a.date)return 1;if(!b.date)return -1;return String(a.date).localeCompare(String(b.date))});
  var opts='<option value="all">Все дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'"'+(lf===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
  var h='<div class="tools"><b>'+(cur?esc(cur.name):'Все лекции')+'</b><span class="sub">'+list.length+' шт.</span><span class="sp"></span><select id="lectureSubjectFilter" class="lec-filter" aria-label="Фильтр по дисциплине">'+opts+'</select><button class="btn pri adm" data-a="newLecture">Добавить лекцию</button></div>';
  h+=list.length?'<div class="tgrid">'+list.map(lectureH).join('')+'</div>':'<div class="empty"><b>'+(q||lf!=='all'?'Ничего не найдено':'Лекций пока нет')+'</b>'+((q||lf!=='all')?'Попробуйте изменить поиск или выбрать другую дисциплину.':'Здесь будут конспекты, фотографии, файлы и полезные ссылки по дисциплинам.')+'</div>';
