@@ -458,7 +458,7 @@ async function load(){
   S.teachers=e2.error?[]:live(e2.data,'teacher','name').map(function(r){return {id:r.id,name:r.name,dept:r.dept,email:r.email,phone:r.phone,room:r.room,consult:r.consult,notes:r.notes,subject_ids:r.subject_ids||[],consults:r.consults||[],grade_breakdown:Array.isArray(r.grade_breakdown)?r.grade_breakdown:[]}});
   S.events=e3.error?[]:live(e3.data,'event','title').map(function(r){return {id:r.id,kind:r.kind,title:r.title,desc:r.descr,start:r.start_at?toLocal(new Date(r.start_at)):'',place:r.place,regDeadline:r.reg_deadline?toLocal(new Date(r.reg_deadline)):'',regUrl:r.reg_url,sid:r.subject_id,files:r.files||[],pinned:!!r.pinned,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):''}});
   GOING_N=(!e4.error&&e4.data)?e4.data:{};
-  S.lectures=live(e5.data,'lecture','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,desc:r.descr||'',teacher:r.teacher||'',links:r.links||[],files:r.files||[],draft:!!r.draft,publishAt:r.publish_at||''}});
+  S.lectures=live(e5.data,'lecture','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,desc:r.descr||'',teacher:r.teacher||'',date:r.lecture_date||'',links:r.links||[],files:r.files||[],draft:!!r.draft,publishAt:r.publish_at||''}});
   S.trash=TR.sort(function(x,y){return new Date(y.at)-new Date(x.at)});
   try{localStorage.setItem('uchyoba-cache',JSON.stringify(S))}catch(e){}
 }
@@ -746,7 +746,7 @@ function linkH(l){
 }
 function lectureH(l){
  var s=subj(l.sid),count=(l.files||[]).filter(function(f){return f.t&&f.t.indexOf('image/')===0}).length;
- return '<article class="tcard lec-card" style="--c:'+(s?s.color:'#8a8f98')+'"><button class="lec-open" data-a="lectureView" data-id="'+l.id+'" aria-label="Открыть лекцию '+esc(l.title)+'"><div class="meta" style="margin:0"><span class="chip" style="--c:'+(s?s.color:'#8a8f98')+'">'+esc(s?s.name:'Дисциплина удалена')+'</span>'+(l.teacher?'<span>'+esc(l.teacher)+'</span>':'')+'</div><div class="tt" style="margin-top:7px">'+esc(l.title)+'</div>'+(l.desc?'<div class="desc">'+esc(l.desc)+'</div>':'')+'<div class="meta" style="margin-top:8px">'+(count?'<span>📷 '+count+' фото</span>':'')+((l.files||[]).some(function(f){return !(f.t&&f.t.indexOf('image/')===0)})?'<span>Файлы</span>':'')+((l.links||[]).length?'<span>Ссылки: '+l.links.length+'</span>':'')+'<span style="margin-left:auto;color:var(--acc)">Открыть →</span></div></button><div class="bact" style="margin-top:8px"><button class="btn sm adm" data-a="editLecture" data-id="'+l.id+'">Изменить</button></div></article>';
+ return '<article class="tcard lec-card" style="--c:'+(s?s.color:'#8a8f98')+'"><button class="lec-open" data-a="lectureView" data-id="'+l.id+'" aria-label="Открыть лекцию '+esc(l.title)+'"><div class="meta" style="margin:0"><span class="chip" style="--c:'+(s?s.color:'#8a8f98')+'">'+esc(s?s.name:'Дисциплина удалена')+'</span>'+(l.teacher?'<span>'+esc(l.teacher)+'</span>':'')+(l.date?'<span>'+esc(new Date(l.date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}))+'</span>':'')+'</div><div class="tt" style="margin-top:7px">'+esc(l.title)+'</div>'+(l.desc?'<div class="desc">'+esc(l.desc)+'</div>':'')+'<div class="meta" style="margin-top:8px">'+(count?'<span>Фото: '+count+'</span>':'')+((l.files||[]).some(function(f){return !(f.t&&f.t.indexOf('image/')===0)})?'<span>Файлы</span>':'')+((l.links||[]).length?'<span>Ссылки: '+l.links.length+'</span>':'')+'<span style="margin-left:auto;color:var(--acc)">Открыть →</span></div></button><div class="bact" style="margin-top:8px"><button class="btn sm adm" data-a="editLecture" data-id="'+l.id+'">Изменить</button></div></article>';
 }
 function openLectureView(id){
  var l=S.lectures.find(function(x){return x.id===id});if(!l)return;
@@ -756,7 +756,7 @@ function openLectureView(id){
   else if(f.d)other+='<a class="file" href="'+esc(f.d)+'" target="_blank" rel="noopener noreferrer">'+esc(f.n)+'</a>';
  });
  $('dViewH').textContent=l.title;
- var body='<div class="meta"><span class="chip" style="--c:'+(s?s.color:'#8a8f98')+'">'+esc(s?s.name:'Дисциплина удалена')+'</span>'+(l.teacher?'<span>'+esc(l.teacher)+'</span>':'')+'</div>';
+ var body='<div class="meta"><span class="chip" style="--c:'+(s?s.color:'#8a8f98')+'">'+esc(s?s.name:'Дисциплина удалена')+'</span>'+(l.teacher?'<span>'+esc(l.teacher)+'</span>':'')+(l.date?'<span>'+esc(new Date(l.date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}))+'</span>':'')+'</div>';
  if(l.desc)body+='<div class="vdesc">'+linkify(l.desc)+'</div>';
  if(imgs)body+='<div><div class="vsec">Фотографии</div><div class="lec-gallery">'+imgs+'</div><div class="lec-hint">Прокручивайте фотографии в сторону</div></div>';
  if(other)body+='<div><div class="vsec">Файлы</div><div class="thumbs">'+other+'</div></div>';
@@ -781,6 +781,7 @@ function openLecture(id){
  $('dLectureH').textContent=l?'Редактировать лекцию':'Новая лекция';
  $('dLectureB').innerHTML='<label>Название<input id="lecTitle" placeholder="Например, Производная функции" value="'+esc(l?l.title:'')+'"></label>'+
  '<label>Дисциплина<select id="lecSub">'+S.subjects.map(function(x){return '<option value="'+x.id+'"'+(x.id===sid?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label>'+
+ '<label>Дата занятия<input id="lecDate" type="date" value="'+esc(l?l.date||'':'')+'"></label>'+ 
  '<label>Преподаватель<select id="lecTeach">'+teacherOpts(sid,l?l.teacher:'')+'</select></label>'+
  '<label>Описание / конспект<textarea id="lecDesc" placeholder="Текст лекции, определения, формулы…">'+esc(l?l.desc:'')+'</textarea></label>'+
  '<div><div class="sub" style="margin-bottom:6px">Фотографии и файлы</div><div class="drop" id="lecDrop" data-a="pickLecture">Перетащите фото или файлы сюда, нажмите, чтобы выбрать, или вставьте из буфера</div><input type="file" id="lecFile" accept="image/*,.pdf,.doc,.docx,.txt,.ppt,.pptx" multiple hidden><div class="att" id="lecAtt" style="margin-top:8px"></div></div>'+
@@ -802,7 +803,7 @@ async function saveLecture(){
   var bk=sb.storage.from('homework'),out=[];
   for(var i=0;i<lectureFiles.length;i++){var f=lectureFiles[i];if(f.d&&f.d.indexOf('data:')===0){var blob=await (await fetch(f.d)).blob(),ext=(f.n.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin',p='lectures/'+uid()+uid()+'.'+ext;var up=await bk.upload(p,blob,{contentType:f.t||'application/octet-stream',cacheControl:'31536000'});if(up.error)throw up.error;out.push(await mkFile(bk,f,p))}else out.push(f)}
   var old=ui.editLecture?S.lectures.find(function(x){return x.id===ui.editLecture}):null;
-  var row={subject_id:sid,title:title,descr:$('lecDesc').value.trim(),teacher:$('lecTeach').value,links:urls,files:out};
+  var row={subject_id:sid,title:title,descr:$('lecDesc').value.trim(),teacher:$('lecTeach').value,lecture_date:$('lecDate').value||null,links:urls,files:out};
   var r=ui.editLecture?await sb.from('lectures').update(row).eq('id',ui.editLecture):await sb.from('lectures').insert(row);if(r.error)throw r.error;
   if(old){var keep=fPaths(out),rm=fPaths(old.files).filter(function(p){return keep.indexOf(p)<0});if(rm.length)await bk.remove(rm)}
   $('dLecture').close();await load();render();toast('Лекция сохранена');
