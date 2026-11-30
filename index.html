@@ -618,7 +618,7 @@ function renderSearch(){
   if(bs.length){h+='<div class="grp">Литература</div>'+bs.map(bookH).join('')}
   if(ls.length){h+='<div class="grp">Ссылки</div><div class="lgrid">'+ls.map(linkH).join('')+'</div>'}
   if(es.length){h+='<div class="grp">Афиша</div>'+es.map(evH).join('')}
-  if(lec.length){h+='<div class="grp">Лекции</div><div class="tgrid">'+lec.map(lectureH).join('')}
+  if(lec.length){h+='<div class="grp">Лекции</div><div class="tgrid">'+lec.map(lectureH).join('')+'</div>'}
   if(ps.length){h+='<div class="grp">Преподаватели</div><div class="tgrid">'+ps.map(teacherH).join('')+'</div>'}
   if(!h)h='<div class="empty"><b>Ничего не найдено</b>Попробуйте другое слово: название задания, дисциплины или фамилию преподавателя.</div>';
   $('main').innerHTML=h;
@@ -1010,7 +1010,7 @@ async function delTeach(el){
 }
 
 /* ---------- черновики, администраторы, копия, установка ---------- */
-var OWNER=false,ADMINS=[],deferredPrompt=null,BK_TABLES=['subjects','teachers','tasks','books','links','events'];
+var OWNER=false,ADMINS=[],deferredPrompt=null,BK_TABLES=['subjects','teachers','tasks','books','links','events','lectures'];
 function isLive(o){return !o.draft&&!o.archived&&(!o.publishAt||new Date(o.publishAt)<=new Date())}
 function pubBadge(o){
   if(!ADMIN)return '';
@@ -1339,7 +1339,7 @@ function evActs(e,ri,past){
 
 /* ---------- корзина, журнал, семестр, превью ---------- */
 var TRNAME={task:'Задание',event:'Событие',book:'Книга',link:'Ссылка',teacher:'Преподаватель',lecture:'Лекция'},TRTAB={task:'tasks',event:'events',book:'books',link:'links',teacher:'teachers',lecture:'lectures'};
-var LOGROWS=null,LGK={tasks:'задание',events:'событие',books:'книгу',links:'ссылку',teachers:'преподавателя',subjects:'дисциплину'},LGA={insert:'Добавлено',update:'Изменено',trash:'В корзину',restore:'Возвращено',delete:'Удалено навсегда'};
+var LOGROWS=null,LGK={tasks:'задание',events:'событие',books:'книгу',links:'ссылку',teachers:'преподавателя',lectures:'лекцию',subjects:'дисциплину'},LGA={insert:'Добавлено',update:'Изменено',trash:'В корзину',restore:'Возвращено',delete:'Удалено навсегда'};
 var BOX='border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px';
 async function removeRow(table,id,paths){
   if(OPTS.trash){
