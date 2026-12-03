@@ -438,7 +438,7 @@ function saveDone(){
   if(USER&&sb){clearTimeout(tmPush);tmPush=setTimeout(pushState,500);return}
   try{localStorage.setItem('uchyoba-done',JSON.stringify(DONE))}catch(e){}
 }
-var S={subjects:[],tasks:[],books:[],links:[],teachers:[],events:[],lectures:[],trash:[],cfg:{}},SESSION_EVENTS=[],sessionMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),sessionDay=ymd(new Date()),sessionEdit=null;
+var S={subjects:[],tasks:[],books:[],links:[],teachers:[],events:[],lectures:[],trash:[],cfg:{}},SESSION_EVENTS=[],sessionMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),sessionDay=ymd(new Date()),sessionEdit=null,sessionBusy=false;
 var ui={sub:'all',flt:'active',tab:'tasks',q:'',editT:null,editS:null,editB:null,fx:'casc',lecFoldersHidden:false,lecListHidden:false};
 try{var lsh=JSON.parse(localStorage.getItem('uchyoba-lec-sections')||'{}');ui.lecFoldersHidden=!!lsh.folders;ui.lecListHidden=!!lsh.lectures}catch(e){}
 var $=function(i){return document.getElementById(i)};
@@ -731,10 +731,10 @@ function openSession(){
   $('dSessionB').innerHTML='<div class="empty">Загружаем календарь…</div>';
   if(!$('dSession').open)$('dSession').showModal();
   sb.from('session_events').select('*').order('starts_at').then(function(r){
-    if(r.error){$('dSessionB').innerHTML='<div class="empty"><b>Календарь пока не подключён</b>Выполните SQL из файла update-16.sql в Supabase, затем откройте календарь снова.</div>';return}
+    if(r.error){$('dSessionB').innerHTML='<div class="empty"><b>Не удалось загрузить календарь</b>Проверьте подключение Supabase и выполнение миграции update-16.sql.</div>';return}
     SESSION_EVENTS=(r.data||[]).map(function(e){return {id:e.id,title:e.title,kind:e.kind,subject_id:e.subject_id,starts_at:e.starts_at,place:e.place||'',teacher:e.teacher||'',note:e.note||''}});
     renderSession();
-  });
+  }).catch(function(){ $('dSessionB').innerHTML='<div class="empty"><b>Нет соединения</b>Проверьте интернет и попробуйте открыть календарь ещё раз.</div>'; });
 }
 function openSessionForm(id){
   var e=id?SESSION_EVENTS.find(function(x){return x.id===id}):null;sessionEdit=e?e.id:null;
@@ -745,21 +745,32 @@ function openSessionForm(id){
   $('dSessionF').innerHTML='<button class="btn" data-a="sessionCancel"><span class="bt">Отмена</span><span class="bi" aria-hidden="true">×</span></button><button class="btn pri" data-a="sessionSave"><span class="bt">Сохранить</span><span class="bi" aria-hidden="true">✓</span></button>';
 }
 async function saveSessionEvent(){
+  if(sessionBusy)return;
   var title=$('seTitle').value.trim(),start=$('seStart').value;
   if(!title||!start){toast('Укажите название, дату и время');return}
-  var row={title:title,kind:$('seKind').value,subject_id:$('seSubject').value||null,starts_at:new Date(start).toISOString(),place:$('sePlace').value.trim(),teacher:$('seTeacher').value.trim(),note:$('seNote').value.trim()};
-  var q=sessionEdit?sb.from('session_events').update(row).eq('id',sessionEdit):sb.from('session_events').insert(row);
-  var r=await q.select().single();
-  if(r.error){toast('Не удалось сохранить событие');return}
-  if(sessionEdit){var ix=SESSION_EVENTS.findIndex(function(x){return x.id===sessionEdit});if(ix>=0)SESSION_EVENTS[ix]=Object.assign({id:r.data.id},row)}
-  else SESSION_EVENTS.push(Object.assign({id:r.data.id},row));
-  sessionDay=toLocal(new Date(row.starts_at)).slice(0,10);sessionMonth=new Date(sessionDay+'T00:00');sessionMonth.setDate(1);renderSession();
+  var startDate=new Date(start);
+  if(isNaN(startDate.getTime())){toast('Проверьте дату и время');return}
+  var saveButton=$('dSessionF').querySelector('[data-a="sessionSave"]');
+  sessionBusy=true;if(saveButton)saveButton.disabled=true;
+  try{
+    var row={title:title,kind:$('seKind').value,subject_id:$('seSubject').value||null,starts_at:startDate.toISOString(),place:$('sePlace').value.trim(),teacher:$('seTeacher').value.trim(),note:$('seNote').value.trim()};
+    var q=sessionEdit?sb.from('session_events').update(row).eq('id',sessionEdit):sb.from('session_events').insert(row);
+    var r=await q.select().single();
+    if(r.error){toast('Не удалось сохранить событие: '+(r.error.message||'ошибка Supabase'));return}
+    if(sessionEdit){var ix=SESSION_EVENTS.findIndex(function(x){return x.id===sessionEdit});if(ix>=0)SESSION_EVENTS[ix]=Object.assign({id:r.data.id},row)}
+    else SESSION_EVENTS.push(Object.assign({id:r.data.id},row));
+    sessionDay=toLocal(new Date(row.starts_at)).slice(0,10);sessionMonth=new Date(sessionDay+'T00:00');sessionMonth.setDate(1);renderSession();
+  }catch(e){toast('Ошибка соединения. Событие не сохранено.')}finally{sessionBusy=false}
 }
 async function deleteSessionEvent(id){
+  if(sessionBusy)return;
   if(!confirm('Удалить событие из личного календаря?'))return;
-  var r=await sb.from('session_events').delete().eq('id',id);
-  if(r.error){toast('Не удалось удалить событие');return}
-  SESSION_EVENTS=SESSION_EVENTS.filter(function(x){return x.id!==id});renderSession();
+  sessionBusy=true;
+  try{
+    var r=await sb.from('session_events').delete().eq('id',id);
+    if(r.error){toast('Не удалось удалить событие: '+(r.error.message||'ошибка Supabase'));return}
+    SESSION_EVENTS=SESSION_EVENTS.filter(function(x){return x.id!==id});renderSession();
+  }catch(e){toast('Ошибка соединения. Событие не удалено.')}finally{sessionBusy=false}
 }
 
 /* ---------- календарь ---------- */
