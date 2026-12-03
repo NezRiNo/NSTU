@@ -704,7 +704,7 @@ function sessionColorSet(day){
 }
 function renderSession(){
   var y=sessionMonth.getFullYear(),m=sessionMonth.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),today=ymd(new Date());
-  var h='<div class="ses-head"><button class="btn sm ico" data-a="sessionMonth" data-id="-1" aria-label="Предыдущий месяц" title="Предыдущий месяц">‹</button><div class="ses-month">'+sessionMonth.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})+'</div><button class="btn sm ico" data-a="sessionMonth" data-id="1" aria-label="Следующий месяц" title="Следующий месяц">›</button><button class="btn sm" data-a="sessionToday">Сегодня</button></div>';
+  var h='<div class="ses-head"><button class="btn sm ico" data-a="sessionMonth" data-id="-1" aria-label="Предыдущий месяц" title="Предыдущий месяц">‹</button><div class="ses-month">'+sessionMonth.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})+'</div><button class="btn sm ico" data-a="sessionMonth" data-id="1" aria-label="Следующий месяц" title="Следующий месяц">›</button><button class="btn sm" data-a="sessionToday"><span class="bt">Сегодня</span><span class="bi" aria-hidden="true">⌖</span></button></div>';
   h+='<div class="ses-cal">'+DAYS.map(function(d){return '<div class="ses-wd">'+d+'</div>'}).join('');
   var total=Math.ceil((first+days)/7)*7;
   for(var i=0;i<total;i++){
@@ -720,11 +720,11 @@ function renderSession(){
   if(list.length){
     h+='<div class="ses-list">'+list.map(function(e){
       var sj=subj(e.subject_id),c=sj?sj.color:'var(--acc)',d=sessionDate(e.starts_at);
-      return '<div class="ses-item" style="--c:'+c+'"><div class="ses-item-top"><b>'+esc(e.title)+'</b><span class="cb" style="--c:'+c+'">'+esc(e.kind)+'</span></div><div class="ses-meta"><span>◷ '+fmtT(d)+'</span>'+(e.place?'<span>⌖ '+esc(e.place)+'</span>':'')+(sj?'<span>'+esc(sj.name)+'</span>':'')+'</div>'+(e.teacher?'<div class="ses-meta">Преподаватель: '+esc(e.teacher)+'</div>':'')+(e.note?'<div class="notes">'+esc(e.note)+'</div>':'')+'<div class="ses-actions"><button class="btn sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить событие" title="Изменить">Изменить</button><button class="btn sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить событие" title="Удалить">Удалить</button></div></div>';
+      return '<div class="ses-item" style="--c:'+c+'"><div class="ses-item-top"><b>'+esc(e.title)+'</b><span class="cb" style="--c:'+c+'">'+esc(e.kind)+'</span></div><div class="ses-meta"><span>◷ '+fmtT(d)+'</span>'+(e.place?'<span>⌖ '+esc(e.place)+'</span>':'')+(sj?'<span>'+esc(sj.name)+'</span>':'')+'</div>'+(e.teacher?'<div class="ses-meta">Преподаватель: '+esc(e.teacher)+'</div>':'')+(e.note?'<div class="notes">'+esc(e.note)+'</div>':'')+'<div class="ses-actions"><button class="btn sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить событие" title="Изменить"><span class="bt">Изменить</span><span class="bi" aria-hidden="true">✎</span></button><button class="btn sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить событие" title="Удалить"><span class="bt">Удалить</span><span class="bi" aria-hidden="true">×</span></button></div></div>';
     }).join('')+'</div>';
   }else h+='<div class="ses-empty">На эту дату пока ничего не запланировано</div>';
   $('dSessionB').innerHTML=h;
-  $('dSessionF').innerHTML='<button class="btn" data-a="close" data-t="dSession">Закрыть</button>';
+  $('dSessionF').innerHTML='<button class="btn" data-a="close" data-t="dSession"><span class="bt">Закрыть</span><span class="bi" aria-hidden="true">×</span></button>';
 }
 function openSession(){
   if(!USER){toast('Войдите в аккаунт, чтобы вести личный календарь сессии');accOpen('in');return}
@@ -742,7 +742,7 @@ function openSessionForm(id){
   var val=function(x){return esc(x||'')};
   $('dSessionB').innerHTML='<div class="ses-form"><label>Название<input id="seTitle" maxlength="120" value="'+val(e&&e.title)+'" placeholder="Например, экзамен по математике"></label><div class="r2"><label>Тип<select id="seKind">'+['Экзамен','Консультация','Зачёт','Пересдача','Другое'].map(function(x){return '<option'+(e&&e.kind===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Дисциплина<select id="seSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+x.id+'"'+(e&&e.subject_id===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label></div><div class="r2"><label>Дата и время<input id="seStart" type="datetime-local" value="'+toLocal(d)+'" required></label><label>Аудитория<input id="sePlace" maxlength="80" value="'+val(e&&e.place)+'" placeholder="Например, 3-405"></label></div><label>Преподаватель<input id="seTeacher" maxlength="100" value="'+val(e&&e.teacher)+'" placeholder="Фамилия И. О."></label><label>Примечание<textarea id="seNote" maxlength="1000" placeholder="Дополнительная информация">'+val(e&&e.note)+'</textarea></label></div>';
   $('dSessionH').textContent=e?'Изменить событие':'Новое событие';
-  $('dSessionF').innerHTML='<button class="btn" data-a="sessionCancel">Отмена</button><button class="btn pri" data-a="sessionSave">Сохранить</button>';
+  $('dSessionF').innerHTML='<button class="btn" data-a="sessionCancel"><span class="bt">Отмена</span><span class="bi" aria-hidden="true">×</span></button><button class="btn pri" data-a="sessionSave"><span class="bt">Сохранить</span><span class="bi" aria-hidden="true">✓</span></button>';
 }
 async function saveSessionEvent(){
   var title=$('seTitle').value.trim(),start=$('seStart').value;
