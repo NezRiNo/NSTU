@@ -720,6 +720,7 @@ function openSession(){
   openSessionForm();
 }
 function openSessionForm(id,day){
+  if(!USER){toast('Войдите в аккаунт, чтобы добавить дату сессии');accOpen('in');return}
   var e=id?SESSION_EVENTS.find(function(x){return x.id===id}):null;
   sessionEdit=e?e.id:null;
   var date=e?sessionDayKey(e):(day||ui.day||ymd(new Date()));
