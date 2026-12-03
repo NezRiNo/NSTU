@@ -2266,7 +2266,7 @@ document.addEventListener('click',function(e){
   else if(a==='sessionOpen')openSession();
   else if(a==='sessionMonth'){sessionMonth=new Date(sessionMonth.getFullYear(),sessionMonth.getMonth()+(+id),1);renderSession()}
   else if(a==='sessionToday'){sessionDay=ymd(new Date());sessionMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderSession()}
-  else if(a==='sessionDay'){sessionDay=id;renderSession()}
+  else if(a==='sessionDay'){sessionDay=id;var sd=new Date(id+'T00:00');if(!isNaN(sd.getTime()))sessionMonth=new Date(sd.getFullYear(),sd.getMonth(),1);renderSession()}
   else if(a==='sessionAdd')openSessionForm();
   else if(a==='sessionEdit')openSessionForm(id);
   else if(a==='sessionCancel')renderSession();
