@@ -733,7 +733,7 @@ function renderSessionList(){
     if(past.length)h+='<div class="grp">Прошедшие</div>'+rows(past);
   }
   $('dSessionB').innerHTML=h;
-  $('dSessionF').innerHTML=(USER?'<button class="btn pri" data-a="sessionAdd"><span class="bt">Добавить дату</span><span class="bi" aria-hidden="true">＋</span></button>':'')+'<button class="btn" data-a="sessionCancel"><span class="bt">Закрыть</span><span class="bi" aria-hidden="true">×</span></button>';
+  $('dSessionF').innerHTML=(USER?'<button class="btn pri" data-a="sessionAdd"><span class="bt">Добавить дату</span><span class="bi" aria-hidden="true">＋</span></button>':'')+'<button class="btn" data-a="sessionClose"><span class="bt">Закрыть</span><span class="bi" aria-hidden="true">×</span></button>';
   if(!$('dSession').open)$('dSession').showModal();
 }
 function openSessionForm(id,day){
@@ -2290,7 +2290,8 @@ document.addEventListener('click',function(e){
   else if(a==='sessionAdd')openSessionForm(null,el.dataset.date||ui.day);
   else if(a==='sessionList')renderSessionList();
   else if(a==='sessionEdit')openSessionForm(id);
-  else if(a==='sessionCancel'){if(sessionEdit!==null){sessionEdit=null;renderSessionList()}else $('dSession').close();}
+  else if(a==='sessionCancel'){sessionEdit=null;renderSessionList();}
+  else if(a==='sessionClose')$('dSession').close();
   else if(a==='sessionSave')saveSessionEvent();
   else if(a==='sessionDelete')deleteSessionEvent(id);
   else if(a==='ctoday'){ui.wk=0;if(matchMedia('(max-width:820px)').matches)ui.calOpen=false;ui.cal=null;ui.day=ymd(new Date());ui.tab='tasks';ui.q='';$('q').value='';render()}
