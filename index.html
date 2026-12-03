@@ -760,7 +760,7 @@ async function saveSessionEvent(){
     if(sessionEdit){var ix=SESSION_EVENTS.findIndex(function(x){return x.id===sessionEdit});if(ix>=0)SESSION_EVENTS[ix]=Object.assign({id:r.data.id},row)}
     else SESSION_EVENTS.push(Object.assign({id:r.data.id},row));
     sessionDay=toLocal(new Date(row.starts_at)).slice(0,10);sessionMonth=new Date(sessionDay+'T00:00');sessionMonth.setDate(1);renderSession();
-  }catch(e){toast('Ошибка соединения. Событие не сохранено.')}finally{sessionBusy=false}
+  }catch(e){toast('Ошибка соединения. Событие не сохранено.')}finally{sessionBusy=false;if(saveButton)saveButton.disabled=false}
 }
 async function deleteSessionEvent(id){
   if(sessionBusy)return;
