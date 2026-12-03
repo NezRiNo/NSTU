@@ -201,7 +201,7 @@ dialog{max-height:94dvh}.db{max-height:calc(94dvh - 140px)}
 .evc.done{opacity:.65}
 .ban{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--sh)}
 .dots{height:7px}.dots .rg{width:7px;height:7px;box-sizing:border-box;border:2px solid var(--c);background:transparent}
-#dEv{width:min(680px,94vw)}#dSession{width:min(780px,96vw)}.ses-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ses-month{font-family:Unbounded,Onest,sans-serif;font-size:16px;font-weight:500;text-transform:capitalize;flex:1}.ses-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ses-wd{text-align:center;color:var(--mut);font-size:11px;padding:4px 0}.ses-day{min-width:0;min-height:44px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;padding:3px}.ses-day:hover{background:var(--acc2)}.ses-day.out{opacity:.35}.ses-day.sel{background:var(--acc2)}.ses-day.today .ses-num{box-shadow:inset 0 0 0 1px var(--acc)}.ses-num{width:32px;height:32px;border:1.5px solid transparent;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:600;line-height:1;background:var(--card)}.ses-day.sel .ses-num{background:var(--acc2)}.ses-legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.ses-legend span{display:inline-flex;align-items:center;gap:5px}.ses-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}.ses-list{display:grid;gap:8px}.ses-item{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--card);padding:10px 12px;display:grid;gap:5px}.ses-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.ses-meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:13px}.ses-form{display:grid;gap:10px}.ses-actions{display:flex;gap:6px;flex-wrap:wrap}.ses-empty{padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--mut)}@media(max-width:520px){.ses-cal{gap:2px}.ses-day{min-height:39px}.ses-num{width:29px;height:29px;border-radius:8px}.ses-item{padding:9px 10px}}
+#dEv{width:min(680px,94vw)}#dSession{width:min(780px,96vw)}.ses-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ses-month{font-family:Unbounded,Onest,sans-serif;font-size:16px;font-weight:500;text-transform:capitalize;flex:1}.ses-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ses-wd{text-align:center;color:var(--mut);font-size:11px;padding:4px 0}.ses-day{min-width:0;min-height:44px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;padding:3px}.ses-day:hover{background:var(--acc2)}.ses-day.out{opacity:.35}.ses-day.sel{background:var(--acc2)}.ses-day.today .ses-num{box-shadow:inset 0 0 0 1px var(--acc)}.ses-num{width:32px;height:32px;border:1.5px solid transparent;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:600;line-height:1;background:var(--card)}.ses-day.sel .ses-num{background:var(--acc2)}.ses-legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.ses-legend span{display:inline-flex;align-items:center;gap:5px}.ses-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}.ses-list{display:grid;gap:8px}.session-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.session-row:last-child{border-bottom:0}.session-date{min-width:54px;text-align:center;font-weight:600;font-size:13px;line-height:1.25}.session-date small{display:block;color:var(--mut);font-size:11px;font-weight:400}.session-info{flex:1;min-width:0}.session-info b{display:block;font-size:14px;font-weight:600}.session-info small{display:block;color:var(--mut);font-size:12px}.session-color{width:3px;align-self:stretch;border-radius:4px;flex:none}.ses-item{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--card);padding:10px 12px;display:grid;gap:5px}.ses-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.ses-meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:13px}.ses-form{display:grid;gap:10px}.ses-actions{display:flex;gap:6px;flex-wrap:wrap}.ses-empty{padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--mut)}@media(max-width:520px){.ses-cal{gap:2px}.ses-day{min-height:39px}.ses-num{width:29px;height:29px;border-radius:8px}.ses-item{padding:9px 10px}}
 @media (max-width:820px){.srow .seg{overflow-x:auto;-webkit-overflow-scrolling:touch}.srow .seg button{flex:1 0 auto;padding:9px 12px}}
 .grip{display:none;cursor:grab;touch-action:none;color:var(--mut);padding:0 2px;font-size:15px;line-height:1;user-select:none;letter-spacing:-3px}
 body.admin .grip{display:inline-block}
@@ -716,8 +716,25 @@ function sessionColorSet(day){
   return colors;
 }
 function openSession(){
-  if(!USER){toast('Войдите в аккаунт, чтобы добавить дату сессии');accOpen('in');return}
-  openSessionForm();
+  renderSessionList();
+}
+function renderSessionList(){
+  var now=ymd(new Date()),items=SESSION_EVENTS.slice().sort(function(a,b){return sessionDayKey(a).localeCompare(sessionDayKey(b))});
+  $('dSessionH').textContent='Сессия';
+  var h='';
+  if(!items.length)h='<div class="empty" style="padding:24px 12px"><b>Дат пока нет</b>Добавьте экзамены и консультации — они появятся здесь и в основном календаре.</div>';
+  else{
+    var future=items.filter(function(e){return sessionDayKey(e)>=now}),past=items.filter(function(e){return sessionDayKey(e)<now});
+    function rows(arr){return arr.map(function(e){
+      var d=sessionDate(e.starts_at),sj=subj(e.subject_id),color=sj?sj.color:'var(--line)';
+      return '<div class="session-row"><div class="session-color" style="background:'+color+'"></div><div class="session-date">'+d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}).replace('.','')+'<small>'+d.toLocaleDateString('ru-RU',{weekday:'short'})+'</small></div><div class="session-info"><b>'+esc(e.title||e.kind||'Экзамен')+'</b><small>'+esc(sj?sj.name:'Без дисциплины')+'</small></div><button class="btn ico sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить" title="Изменить">✎</button><button class="btn ico sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить" title="Удалить">×</button></div>';
+    }).join('')}
+    if(future.length)h+='<div class="grp" style="margin-top:0">Предстоящие</div>'+rows(future);
+    if(past.length)h+='<div class="grp">Прошедшие</div>'+rows(past);
+  }
+  $('dSessionB').innerHTML=h;
+  $('dSessionF').innerHTML=(USER?'<button class="btn pri" data-a="sessionAdd"><span class="bt">Добавить дату</span><span class="bi" aria-hidden="true">＋</span></button>':'')+'<button class="btn" data-a="sessionCancel"><span class="bt">Закрыть</span><span class="bi" aria-hidden="true">×</span></button>';
+  if(!$('dSession').open)$('dSession').showModal();
 }
 function openSessionForm(id,day){
   if(!USER){toast('Войдите в аккаунт, чтобы добавить дату сессии');accOpen('in');return}
@@ -730,7 +747,7 @@ function openSessionForm(id,day){
     '<label>Дата<input id="seDate" type="date" required value="'+esc(date)+'"></label>'+
     '<label>Дисциплина<select id="seSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+x.id+'"'+(e&&e.subject_id===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label>'+
     '<div class="sub">Дата отметится цветной рамкой в основном календаре. Цвет рамки соответствует дисциплине.</div>';
-  $('dSessionF').innerHTML='<button class="btn" data-a="sessionCancel"><span class="bt">Отмена</span><span class="bi" aria-hidden="true">×</span></button><button class="btn pri" data-a="sessionSave"><span class="bt">Сохранить</span><span class="bi" aria-hidden="true">✓</span></button>';
+  $('dSessionF').innerHTML='<button class="btn" data-a="sessionCancel"><span class="bt">Назад</span><span class="bi" aria-hidden="true">←</span></button><button class="btn pri" data-a="sessionSave"><span class="bt">Сохранить</span><span class="bi" aria-hidden="true">✓</span></button>';
   if(!$('dSession').open)$('dSession').showModal();
 }
 async function saveSessionEvent(){
@@ -752,8 +769,8 @@ async function saveSessionEvent(){
       var ix=SESSION_EVENTS.findIndex(function(x){return x.id===sessionEdit});
       if(ix>=0)SESSION_EVENTS[ix]=r.data;
     }else SESSION_EVENTS.push(r.data);
-    $('dSession').close();render();
-    toast('Дата сессии добавлена');
+    render();renderSessionList();
+    toast('Дата сессии сохранена');
   }catch(e){toast('Не удалось сохранить дату: '+(e.message||'ошибка Supabase'))}
   finally{sessionBusy=false;if(saveButton)saveButton.disabled=false}
 }
@@ -764,7 +781,7 @@ async function deleteSessionEvent(id){
     var r=await sb.from('session_events').delete().eq('id',id);
     if(r.error)throw r.error;
     SESSION_EVENTS=SESSION_EVENTS.filter(function(x){return x.id!==id});
-    render();toast('Дата сессии удалена');
+    render();if($('dSession').open)renderSessionList();toast('Дата сессии удалена');
   }catch(e){toast('Не удалось удалить дату: '+(e.message||e))}
   finally{sessionBusy=false}
 }
@@ -2271,8 +2288,9 @@ document.addEventListener('click',function(e){
   else if(a==='sopen'){var so=document.body.classList.toggle('s-open');if(so)$('q').focus();else if(ui.q){ui.q='';$('q').value='';render()}}
   else if(a==='sessionOpen')openSession();
   else if(a==='sessionAdd')openSessionForm(null,el.dataset.date||ui.day);
+  else if(a==='sessionList')renderSessionList();
   else if(a==='sessionEdit')openSessionForm(id);
-  else if(a==='sessionCancel')$('dSession').close();
+  else if(a==='sessionCancel'){if(sessionEdit!==null){sessionEdit=null;renderSessionList()}else $('dSession').close();}
   else if(a==='sessionSave')saveSessionEvent();
   else if(a==='sessionDelete')deleteSessionEvent(id);
   else if(a==='ctoday'){ui.wk=0;if(matchMedia('(max-width:820px)').matches)ui.calOpen=false;ui.cal=null;ui.day=ymd(new Date());ui.tab='tasks';ui.q='';$('q').value='';render()}
