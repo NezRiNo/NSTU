@@ -32,3 +32,6 @@ drop policy if exists "Students delete own session events" on public.session_eve
 create policy "Students delete own session events"
   on public.session_events for delete to authenticated
   using (auth.uid() = user_id);
+
+-- Доступ через Supabase API только для авторизованных пользователей; RLS ограничивает строки владельцем.
+grant select, insert, update, delete on public.session_events to authenticated;
