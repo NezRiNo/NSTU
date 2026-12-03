@@ -753,7 +753,7 @@ async function saveSessionEvent(){
   if(r.error){toast('Не удалось сохранить событие');return}
   if(sessionEdit){var ix=SESSION_EVENTS.findIndex(function(x){return x.id===sessionEdit});if(ix>=0)SESSION_EVENTS[ix]=Object.assign({id:r.data.id},row)}
   else SESSION_EVENTS.push(Object.assign({id:r.data.id},row));
-  sessionDay=row.starts_at.slice(0,10);sessionMonth=new Date(sessionDay+'T00:00');sessionMonth.setDate(1);renderSession();
+  sessionDay=toLocal(new Date(row.starts_at)).slice(0,10);sessionMonth=new Date(sessionDay+'T00:00');sessionMonth.setDate(1);renderSession();
 }
 async function deleteSessionEvent(id){
   if(!confirm('Удалить событие из личного календаря?'))return;
