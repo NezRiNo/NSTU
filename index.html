@@ -127,7 +127,7 @@ aside{gap:14px}
 .cd:hover{background:var(--acc2)}
 .cd.o{opacity:.4}
 .cd.s{background:var(--acc2);box-shadow:inset 0 0 0 2px var(--acc)}
-.cd .n{width:20px;height:20px;line-height:20px;border-radius:50%;font-weight:500}
+.cd .n{width:20px;height:20px;line-height:20px;border-radius:50%;font-weight:500;box-sizing:border-box}
 .cd.t .n{background:var(--acc);color:var(--bg);font-weight:700}
 .dots{display:flex;gap:2px;justify-content:center;height:6px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
@@ -438,7 +438,7 @@ function saveDone(){
   if(USER&&sb){clearTimeout(tmPush);tmPush=setTimeout(pushState,500);return}
   try{localStorage.setItem('uchyoba-done',JSON.stringify(DONE))}catch(e){}
 }
-var S={subjects:[],tasks:[],books:[],links:[],teachers:[],events:[],lectures:[],trash:[],cfg:{}},SESSION_EVENTS=[],sessionMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),sessionDay=ymd(new Date()),sessionEdit=null,sessionBusy=false;
+var S={subjects:[],tasks:[],books:[],links:[],teachers:[],events:[],lectures:[],trash:[],cfg:{}},SESSION_EVENTS=[],sessionEdit=null,sessionBusy=false;
 var ui={sub:'all',flt:'active',tab:'tasks',q:'',editT:null,editS:null,editB:null,fx:'casc',lecFoldersHidden:false,lecListHidden:false};
 try{var lsh=JSON.parse(localStorage.getItem('uchyoba-lec-sections')||'{}');ui.lecFoldersHidden=!!lsh.folders;ui.lecListHidden=!!lsh.lectures}catch(e){}
 var $=function(i){return document.getElementById(i)};
@@ -470,6 +470,14 @@ async function load(){
   S.lectures=live(e5.data,'lecture','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,desc:r.descr||'',teacher:r.teacher||'',date:r.lecture_date||'',links:r.links||[],files:r.files||[],folder:r.folder_name||'',folderSid:r.folder_subject_id||r.subject_id,draft:!!r.draft,publishAt:r.publish_at||''}});
   S.trash=TR.sort(function(x,y){return new Date(y.at)-new Date(x.at)});
   try{localStorage.setItem('uchyoba-cache',JSON.stringify(S))}catch(e){}
+}
+async function loadSessionEvents(){
+  if(!USER||!sb){SESSION_EVENTS=[];return}
+  try{
+    var r=await sb.from('session_events').select('id,subject_id,starts_at').order('starts_at');
+    if(r.error)throw r.error;
+    SESSION_EVENTS=r.data||[];
+  }catch(e){SESSION_EVENTS=[];toast('Не удалось загрузить даты сессии')}
 }
 function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3200)}
 function pl(n,f){var a=Math.abs(n)%100,b=a%10;return n+' '+(a>10&&a<20?f[2]:b>1&&b<5?f[1]:b==1?f[0]:f[2])}
@@ -695,82 +703,67 @@ function drawLes(){
 }
 
 
-/* ---------- личный календарь сессии ---------- */
+/* ---------- даты сессии в основном календаре ---------- */
 function sessionDate(v){if(!v)return null;var d=new Date(v);return isNaN(d)?null:d}
+function sessionDayKey(e){var d=sessionDate(e.starts_at);return d?toLocal(d).slice(0,10):''}
 function sessionColorSet(day){
-  var key=ymd(day),colors=[];
-  SESSION_EVENTS.forEach(function(e){var d=sessionDate(e.starts_at);if(!d||ymd(d)!==key)return;var sj=subj(e.subject_id),c=sj?sj.color:'var(--acc)';if(colors.indexOf(c)<0)colors.push(c)});
+  var key=typeof day==='string'?day:ymd(day),colors=[];
+  SESSION_EVENTS.forEach(function(e){
+    if(sessionDayKey(e)!==key)return;
+    var sj=subj(e.subject_id),color=sj?sj.color:'var(--acc)';
+    if(colors.indexOf(color)<0)colors.push(color);
+  });
   return colors;
 }
-function renderSession(){
-  var y=sessionMonth.getFullYear(),m=sessionMonth.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),today=ymd(new Date());
-  var h='<div class="ses-head"><button class="btn sm ico" data-a="sessionMonth" data-id="-1" aria-label="Предыдущий месяц" title="Предыдущий месяц">‹</button><div class="ses-month">'+sessionMonth.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})+'</div><button class="btn sm ico" data-a="sessionMonth" data-id="1" aria-label="Следующий месяц" title="Следующий месяц">›</button><button class="btn sm" data-a="sessionToday"><span class="bt">Сегодня</span><span class="bi" aria-hidden="true">⌖</span></button></div>';
-  h+='<div class="ses-cal">'+DAYS.map(function(d){return '<div class="ses-wd">'+d+'</div>'}).join('');
-  var total=Math.ceil((first+days)/7)*7;
-  for(var i=0;i<total;i++){
-    var n=i-first+1,d=new Date(y,m,n),k=ymd(d),inMonth=n>0&&n<=days,colors=sessionColorSet(d),border='';
-    if(colors.length===1)border='border-color:'+colors[0]+';';
-    else if(colors.length>1)border='border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient('+colors.map(function(c,j){return c+' '+(j*100/colors.length)+'% '+((j+1)*100/colors.length)+'%'}).join(',')+') border-box;';
-    h+='<button class="ses-day'+(!inMonth?' out':'')+(k===sessionDay?' sel':'')+(k===today?' today':'')+'" data-a="sessionDay" data-id="'+k+'" aria-label="'+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(colors.length?', есть события сессии':'')+'"><span class="ses-num" style="'+border+'">'+d.getDate()+'</span></button>';
-  }
-  h+='</div><div class="ses-legend">';
-  var used={};SESSION_EVENTS.forEach(function(e){var sj=subj(e.subject_id);if(sj&&!used[sj.id]){used[sj.id]=1;h+='<span><i style="background:'+sj.color+'"></i>'+esc(sj.name)+'</span>'}});
-  h+='</div><div class="ses-head" style="margin-top:8px"><b>'+new Date(sessionDay+'T00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+'</b><span class="sp"></span><button class="btn pri sm" data-a="sessionAdd"><span class="bt">Добавить</span><span class="bi" aria-hidden="true">+</span></button></div>';
-  var list=SESSION_EVENTS.filter(function(e){var d=sessionDate(e.starts_at);return d&&ymd(d)===sessionDay}).sort(function(a,b){return new Date(a.starts_at)-new Date(b.starts_at)});
-  if(list.length){
-    h+='<div class="ses-list">'+list.map(function(e){
-      var sj=subj(e.subject_id),c=sj?sj.color:'var(--acc)',d=sessionDate(e.starts_at);
-      return '<div class="ses-item" style="--c:'+c+'"><div class="ses-item-top"><b>'+esc(e.title)+'</b><span class="cb" style="--c:'+c+'">'+esc(e.kind)+'</span></div><div class="ses-meta"><span>◷ '+fmtT(d)+'</span>'+(e.place?'<span>⌖ '+esc(e.place)+'</span>':'')+(sj?'<span>'+esc(sj.name)+'</span>':'')+'</div>'+(e.teacher?'<div class="ses-meta">Преподаватель: '+esc(e.teacher)+'</div>':'')+(e.note?'<div class="notes">'+esc(e.note)+'</div>':'')+'<div class="ses-actions"><button class="btn sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить событие" title="Изменить"><span class="bt">Изменить</span><span class="bi" aria-hidden="true">✎</span></button><button class="btn sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить событие" title="Удалить"><span class="bt">Удалить</span><span class="bi" aria-hidden="true">×</span></button></div></div>';
-    }).join('')+'</div>';
-  }else h+='<div class="ses-empty">На эту дату пока ничего не запланировано</div>';
-  $('dSessionB').innerHTML=h;
-  $('dSessionF').innerHTML='<button class="btn" data-a="close" data-t="dSession"><span class="bt">Закрыть</span><span class="bi" aria-hidden="true">×</span></button>';
-}
 function openSession(){
-  if(!USER){toast('Войдите в аккаунт, чтобы вести личный календарь сессии');accOpen('in');return}
-  $('dSessionB').innerHTML='<div class="empty">Загружаем календарь…</div>';
-  if(!$('dSession').open)$('dSession').showModal();
-  sb.from('session_events').select('*').order('starts_at').then(function(r){
-    if(r.error){$('dSessionB').innerHTML='<div class="empty"><b>Не удалось загрузить календарь</b>Проверьте подключение Supabase и выполнение миграции update-16.sql.</div>';return}
-    SESSION_EVENTS=(r.data||[]).map(function(e){return {id:e.id,title:e.title,kind:e.kind,subject_id:e.subject_id,starts_at:e.starts_at,place:e.place||'',teacher:e.teacher||'',note:e.note||''}});
-    renderSession();
-  }).catch(function(){ $('dSessionB').innerHTML='<div class="empty"><b>Нет соединения</b>Проверьте интернет и попробуйте открыть календарь ещё раз.</div>'; });
+  if(!USER){toast('Войдите в аккаунт, чтобы добавить дату сессии');accOpen('in');return}
+  openSessionForm();
 }
-function openSessionForm(id){
-  var e=id?SESSION_EVENTS.find(function(x){return x.id===id}):null;sessionEdit=e?e.id:null;
-  var d=e?sessionDate(e.starts_at):new Date(sessionDay+'T09:00');
-  var val=function(x){return esc(x||'')};
-  $('dSessionB').innerHTML='<div class="ses-form"><label>Название<input id="seTitle" maxlength="120" value="'+val(e&&e.title)+'" placeholder="Например, экзамен по математике"></label><div class="r2"><label>Тип<select id="seKind">'+['Экзамен','Консультация','Зачёт','Пересдача','Другое'].map(function(x){return '<option'+(e&&e.kind===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><label>Дисциплина<select id="seSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+x.id+'"'+(e&&e.subject_id===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label></div><div class="r2"><label>Дата и время<input id="seStart" type="datetime-local" value="'+toLocal(d)+'" required></label><label>Аудитория<input id="sePlace" maxlength="80" value="'+val(e&&e.place)+'" placeholder="Например, 3-405"></label></div><label>Преподаватель<input id="seTeacher" maxlength="100" value="'+val(e&&e.teacher)+'" placeholder="Фамилия И. О."></label><label>Примечание<textarea id="seNote" maxlength="1000" placeholder="Дополнительная информация">'+val(e&&e.note)+'</textarea></label></div>';
-  $('dSessionH').textContent=e?'Изменить событие':'Новое событие';
+function openSessionForm(id,day){
+  var e=id?SESSION_EVENTS.find(function(x){return x.id===id}):null;
+  sessionEdit=e?e.id:null;
+  var date=e?sessionDayKey(e):(day||ui.day||ymd(new Date()));
+  $('dSessionH').textContent=e?'Изменить дату сессии':'Добавить дату сессии';
+  $('dSessionB').innerHTML='<label>Дата<input id="seDate" type="date" required value="'+esc(date)+'"></label>'+
+    '<label>Дисциплина<select id="seSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+x.id+'"'+(e&&e.subject_id===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label>'+
+    '<div class="sub">Дата отметится цветной рамкой в основном календаре. Цвет рамки соответствует дисциплине.</div>';
   $('dSessionF').innerHTML='<button class="btn" data-a="sessionCancel"><span class="bt">Отмена</span><span class="bi" aria-hidden="true">×</span></button><button class="btn pri" data-a="sessionSave"><span class="bt">Сохранить</span><span class="bi" aria-hidden="true">✓</span></button>';
+  if(!$('dSession').open)$('dSession').showModal();
 }
 async function saveSessionEvent(){
   if(sessionBusy)return;
-  var title=$('seTitle').value.trim(),start=$('seStart').value;
-  if(!title||!start){toast('Укажите название, дату и время');return}
-  var startDate=new Date(start);
-  if(isNaN(startDate.getTime())){toast('Проверьте дату и время');return}
+  var date=$('seDate').value,sid=$('seSubject').value||null;
+  if(!date){toast('Выберите дату');return}
+  var localDate=new Date(date+'T12:00:00');
+  if(isNaN(localDate.getTime())){toast('Проверьте дату');return}
+  var duplicate=SESSION_EVENTS.find(function(x){return x.id!==sessionEdit&&sessionDayKey(x)===date&&(x.subject_id||null)===sid});
+  if(duplicate){toast('Эта дата для выбранной дисциплины уже добавлена');return}
   var saveButton=$('dSessionF').querySelector('[data-a="sessionSave"]');
   sessionBusy=true;if(saveButton)saveButton.disabled=true;
   try{
-    var row={title:title,kind:$('seKind').value,subject_id:$('seSubject').value||null,starts_at:startDate.toISOString(),place:$('sePlace').value.trim(),teacher:$('seTeacher').value.trim(),note:$('seNote').value.trim()};
+    var row={title:'Сессия',kind:'Сессия',subject_id:sid,starts_at:localDate.toISOString(),place:'',teacher:'',note:''};
     var q=sessionEdit?sb.from('session_events').update(row).eq('id',sessionEdit):sb.from('session_events').insert(row);
-    var r=await q.select().single();
-    if(r.error){toast('Не удалось сохранить событие: '+(r.error.message||'ошибка Supabase'));return}
-    if(sessionEdit){var ix=SESSION_EVENTS.findIndex(function(x){return x.id===sessionEdit});if(ix>=0)SESSION_EVENTS[ix]=Object.assign({id:r.data.id},row)}
-    else SESSION_EVENTS.push(Object.assign({id:r.data.id},row));
-    sessionDay=toLocal(new Date(row.starts_at)).slice(0,10);sessionMonth=new Date(sessionDay+'T00:00');sessionMonth.setDate(1);renderSession();
-  }catch(e){toast('Ошибка соединения. Событие не сохранено.')}finally{sessionBusy=false;if(saveButton)saveButton.disabled=false}
+    var r=await q.select('id,subject_id,starts_at').single();
+    if(r.error)throw r.error;
+    if(sessionEdit){
+      var ix=SESSION_EVENTS.findIndex(function(x){return x.id===sessionEdit});
+      if(ix>=0)SESSION_EVENTS[ix]=r.data;
+    }else SESSION_EVENTS.push(r.data);
+    $('dSession').close();render();
+    toast('Дата сессии добавлена');
+  }catch(e){toast('Не удалось сохранить дату: '+(e.message||'ошибка Supabase'))}
+  finally{sessionBusy=false;if(saveButton)saveButton.disabled=false}
 }
 async function deleteSessionEvent(id){
-  if(sessionBusy)return;
-  if(!confirm('Удалить событие из личного календаря?'))return;
+  if(sessionBusy||!confirm('Убрать дату сессии из календаря?'))return;
   sessionBusy=true;
   try{
     var r=await sb.from('session_events').delete().eq('id',id);
-    if(r.error){toast('Не удалось удалить событие: '+(r.error.message||'ошибка Supabase'));return}
-    SESSION_EVENTS=SESSION_EVENTS.filter(function(x){return x.id!==id});renderSession();
-  }catch(e){toast('Ошибка соединения. Событие не удалено.')}finally{sessionBusy=false}
+    if(r.error)throw r.error;
+    SESSION_EVENTS=SESSION_EVENTS.filter(function(x){return x.id!==id});
+    render();toast('Дата сессии удалена');
+  }catch(e){toast('Не удалось удалить дату: '+(e.message||e))}
+  finally{sessionBusy=false}
 }
 
 /* ---------- календарь ---------- */
@@ -793,13 +786,17 @@ function renderCal(){
   var cur=ui.sub==='all'?null:subj(ui.sub),by={};
   S.tasks.forEach(function(t){if(!t.due||t.archived||(cur&&t.sid!==cur.id))return;var k=t.due.slice(0,10);(by[k]=by[k]||[]).push(t)});
   var evBy={};S.events.forEach(function(e){if(!e.start||(cur&&e.sid&&e.sid!==cur.id))return;var k=e.start.slice(0,10);(evBy[k]=evBy[k]||[]).push(e)});
+  var sesBy={};SESSION_EVENTS.forEach(function(e){var k=sessionDayKey(e);if(!k||(cur&&e.subject_id&&e.subject_id!==cur.id))return;(sesBy[k]=sesBy[k]||[]).push(e)});
   var td=ymd(now),nav=week?'cwk':'cmo';
   var h='<div class="calw"><div class="ch"><button data-a="'+nav+'" data-id="-1" aria-label="Назад">‹</button><button class="ct" data-a="ctog" aria-expanded="'+open+'">'+title.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})+' '+(open?'▴':'▾')+'</button><button data-a="'+nav+'" data-id="1" aria-label="Вперёд">›</button></div><div class="cg">'+DAYS.map(function(d){return '<div class="wd">'+d+'</div>'}).join('');
   days.forEach(function(d){
     var k=ymd(d),L=(by[k]||[]).slice().sort(function(a,b){return a.done-b.done}).slice(0,4);
-    var dots=L.map(function(t){var s=subj(t.sid);return '<i style="--c:'+(s?s.color:'#8a8f98')+(t.done?';opacity:.35':'')+'"></i>'}).join('')+(evBy[k]||[]).slice(0,2).map(function(e){return '<i class="rg" style="--c:'+(EK[e.kind]||EK['Другое'])+'"></i>'}).join('');
+    var ses=(sesBy[k]||[]),colors=sessionColorSet(k),ring='';
+    if(colors.length===1)ring='border:2px solid '+colors[0]+';';
+    else if(colors.length>1){var stops=colors.map(function(color,j){return color+' '+(j*100/colors.length)+'% '+((j+1)*100/colors.length)+'%'}).join(',');ring='border:2px solid transparent;background:linear-gradient('+(k===td?'var(--acc)':'var(--card)')+','+(k===td?'var(--acc)':'var(--card)')+') padding-box,conic-gradient('+stops+') border-box;'}
+    var dots=L.map(function(t){var s=subj(t.sid);return '<i style="--c:'+(s?s.color:'#8a8f98')+(t.done?';opacity:.35':'')+'"></i>'}).join('')+(evBy[k]||[]).slice(0,2).map(function(e){return '<i class="rg" style="--c:'+(EK[e.kind]||EK['Другое'])+'"></i>'}).join('')+ses.slice(0,3).map(function(e){var sj=subj(e.subject_id);return '<i class="rg" style="--c:'+(sj?sj.color:'#8a8f98')+'"></i>'}).join('');
     var cnt=(by[k]||[]).length;
-    h+='<button class="cd'+(!week&&d.getMonth()!==curMo?' o':'')+(k===td?' t':'')+(k===ui.day?' s':'')+'" data-a="day" data-id="'+k+'" aria-label="'+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(cnt?', заданий: '+cnt:'')+((evBy[k]||[]).length?', событий: '+evBy[k].length:'')+'"><span class="n">'+d.getDate()+'</span><span class="dots">'+dots+'</span></button>';
+    h+='<button class="cd'+(!week&&d.getMonth()!==curMo?' o':'')+(k===td?' t':'')+(k===ui.day?' s':'')+'" data-a="day" data-id="'+k+'" aria-label="'+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(cnt?', заданий: '+cnt:'')+((evBy[k]||[]).length?', событий: '+evBy[k].length:'')+(ses.length?', дат сессии: '+ses.length:'')+'"><span class="n" style="'+ring+'">'+d.getDate()+'</span><span class="dots">'+dots+'</span></button>';
   });
   h+='</div>'+((open||ui.wk)?'<button class="btn sm" data-a="ctoday" style="width:100%;margin-top:8px">Сегодня</button>':'')+'</div>';
   $('cal').innerHTML=h;
@@ -807,7 +804,9 @@ function renderCal(){
 function renderDay(){
   var cur=ui.sub==='all'?null:subj(ui.sub),d=new Date(ui.day+'T00:00'),wd=(d.getDay()+6)%7;
   var list=S.tasks.filter(function(t){return t.due&&!t.archived&&t.due.slice(0,10)===ui.day&&(!cur||t.sid===cur.id)}).sort(function(a,b){return new Date(a.due)-new Date(b.due)});
-  var h='<div class="tools"><b>'+d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+'</b><span class="sp"></span><button class="btn sm" data-a="dayoff">Показать все задания</button></div>';
+  var h='<div class="tools"><b>'+d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+'</b><span class="sp"></span><button class="btn sm" data-a="sessionAdd" data-date="'+ui.day+'"><span class="bt">Добавить дату сессии</span><span class="bi" aria-hidden="true">＋</span></button><button class="btn sm" data-a="dayoff">Показать все задания</button></div>';
+  var sesList=SESSION_EVENTS.filter(function(e){return sessionDayKey(e)===ui.day&&(!cur||!e.subject_id||e.subject_id===cur.id)});
+  if(sesList.length)h+='<div class="grp">Сессия</div>'+sesList.map(function(e){var sj=subj(e.subject_id),col=sj?sj.color:'var(--acc)';return '<div class="task" style="--c:'+col+'"><div class="tb" style="cursor:default"><div class="tt">Сессия'+(sj?': '+esc(sj.name):'')+'</div><div class="meta"><span>'+esc(d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}))+'</span></div></div><div class="bact">'+(USER&&e.user_id===USER.id?'':'')+'<button class="btn sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить дату сессии" title="Изменить"><span class="bt">Изменить</span><span class="bi">✎</span></button><button class="btn sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить дату сессии" title="Удалить"><span class="bt">Удалить</span><span class="bi">×</span></button></div></div>').join('');
   h+='<div class="grp">Дедлайны</div>'+(list.length?list.map(function(t){return taskH(t,dueInfo(t))}).join(''):'<div class="empty"><b>На этот день заданий нет</b>Выберите другой день в календаре.</div>');
   var evd=S.events.filter(function(e){return e.start&&e.start.slice(0,10)===ui.day&&(!cur||!e.sid||e.sid===cur.id)});
   if(evd.length)h+='<div class="grp">События</div>'+evd.map(evH).join('');
@@ -2229,6 +2228,7 @@ async function afterAuth(){
   if(ADMIN&&!ui.purged){ui.purged=true;autoPurge()}
   document.body.classList.toggle('admin',ADMIN);
   await loadMine();
+  await loadSessionEvents();
   if(ADMIN)await migrateLegacyTeacherGrades();
   applyProfile();
   if(USER&&!ui.startDone){ui.startDone=true;}
@@ -2237,7 +2237,7 @@ async function afterAuth(){
   render();
   if($('dData').open&&amode!=='reset')drawAcc();
 }
-async function refresh(){await load();render();openHash()}
+async function refresh(){await load();await loadSessionEvents();render();openHash()}
 /* ---------- события ---------- */
 document.addEventListener('click',function(e){
   if(e.target.closest('.grip'))return;
@@ -2267,9 +2267,9 @@ document.addEventListener('click',function(e){
   else if(a==='sessionMonth'){sessionMonth=new Date(sessionMonth.getFullYear(),sessionMonth.getMonth()+(+id),1);renderSession()}
   else if(a==='sessionToday'){sessionDay=ymd(new Date());sessionMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderSession()}
   else if(a==='sessionDay'){sessionDay=id;var sd=new Date(id+'T00:00');if(!isNaN(sd.getTime()))sessionMonth=new Date(sd.getFullYear(),sd.getMonth(),1);renderSession()}
-  else if(a==='sessionAdd')openSessionForm();
+  else if(a==='sessionAdd')openSessionForm(null,el.dataset.date||ui.day);
   else if(a==='sessionEdit')openSessionForm(id);
-  else if(a==='sessionCancel')renderSession();
+  else if(a==='sessionCancel')$('dSession').close();
   else if(a==='sessionSave')saveSessionEvent();
   else if(a==='sessionDelete')deleteSessionEvent(id);
   else if(a==='ctoday'){ui.wk=0;if(matchMedia('(max-width:820px)').matches)ui.calOpen=false;ui.cal=null;ui.day=ymd(new Date());ui.tab='tasks';ui.q='';$('q').value='';render()}
