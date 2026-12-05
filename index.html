@@ -1578,17 +1578,37 @@ async function trRestore(type,id){
     await load();render();drawAcc();amsgs('Возвращено из корзины');
   }catch(e){aerr('Ошибка: '+(e.message||e))}
 }
+async function removeTrashFiles(paths){
+  var unique=Array.from(new Set((paths||[]).filter(Boolean)));
+  for(var i=0;i<unique.length;i+=1000){
+    var r=await sb.storage.from('homework').remove(unique.slice(i,i+1000));
+    if(r.error)throw r.error;
+  }
+}
 async function trPurge(list,silent){
   if(!list||!list.length)return;
+  var removed=0,ps=[];
   try{
-    var ps=[];
     for(var i=0;i<list.length;i++){
-      var x=list[i],r=await sb.from(TRTAB[x.type]).delete().eq('id',x.id);if(r.error)throw r.error;
-      ps=ps.concat(fPaths(x.files));
+      var x=list[i],table=TRTAB[x.type];
+      if(!table)throw new Error('Неизвестный тип записи в корзине: '+x.type);
+      var r=await sb.from(table).delete().eq('id',x.id);
+      if(r.error)throw r.error;
+      removed++;ps=ps.concat(fPaths(x.files));
     }
-    if(ps.length)await sbChunks(ps,function(ch){return sb.storage.from('homework').remove(ch)});
-    await load();render();if(!silent){drawAcc();amsgs('Удалено навсегда: '+list.length)}
-  }catch(e){if(!silent)aerr('Ошибка: '+(e.message||e))}
+  }catch(e){
+    await load();render();
+    if(!silent){drawAcc();aerr('Не удалось удалить запись: '+(e.message||e))}
+    return;
+  }
+  await load();render();
+  if(!silent)drawAcc();
+  try{
+    await removeTrashFiles(ps);
+    if(!silent)amsgs('Удалено навсегда: '+removed);
+  }catch(e){
+    if(!silent)aerr('Записи удалены, но файлы не удалось очистить: '+(e.message||e));
+  }
 }
 async function autoPurge(){
   var old=S.trash.filter(function(x){return Date.now()-new Date(x.at)>30*864e5});
