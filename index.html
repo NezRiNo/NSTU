@@ -47,7 +47,7 @@ main{min-width:0}
 .bar{height:6px;background:var(--acc2);border-radius:6px;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--ok)}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.mat-seg{width:100%}.mat-seg .seg{display:flex;width:100%}.mat-seg .seg button{flex:1;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}@media(max-width:380px){.mat-seg .seg button{font-size:12px;padding-left:5px;padding-right:5px}}
 .seg button{border:0;background:transparent;padding:7px 12px;font-size:14px}
 .sp{flex:1}
 .info{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:16px;margin-bottom:16px;border-left:6px solid var(--c)}
@@ -991,7 +991,7 @@ function renderLectures(){
  list.sort(function(a,b){if(!a.date&&!b.date)return 0;if(!a.date)return 1;if(!b.date)return -1;return String(a.date).localeCompare(String(b.date))});
  var opts='<option value="all">Все дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'"'+(lf===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
  var title=lectureFolderView?'Папка «'+esc(lectureFolderView)+'»':(cur?esc(cur.name):'Все лекции');
- var h='<div class="tools"><b>'+title+'</b><span class="sub">'+(lectureFolderView?list.length:base.length)+' шт.</span><span class="sp"></span><select id="lectureSubjectFilter" class="lec-filter" aria-label="Фильтр по дисциплине">'+opts+'</select>'+folderAction('newLecture',null,'Добавить лекцию','plus','pri adm')+'</div>';
+ var h=matSeg()+'<div class="tools"><b>'+title+'</b><span class="sub">'+(lectureFolderView?list.length:base.length)+' шт.</span><span class="sp"></span><select id="lectureSubjectFilter" class="lec-filter" aria-label="Фильтр по дисциплине">'+opts+'</select>'+folderAction('newLecture',null,'Добавить лекцию','plus','pri adm')+'</div>';
  if(lectureFolderView){h+='<div class="tools lec-folder-actions">'+folderAction('backLectureFolders',null,'Все лекции','back')+'<span class="sp"></span>'+folderAction('renameLectureFolder',lectureFolderView,'Переименовать папку','edit','adm')+folderAction('removeLectureFolder',lectureFolderView,'Убрать папку','trash','adm')+'</div>'}
  else h+='<div class="tools lec-folder-head"><b>Папки</b><span class="sub">'+folders.length+'</span><span class="sp"></span><button class="btn sm lec-section-toggle" data-a="toggleLectureSection" data-id="folders" aria-label="'+(ui.lecFoldersHidden?'Показать папки':'Скрыть папки')+'" title="'+(ui.lecFoldersHidden?'Показать папки':'Скрыть папки')+'"><span class="bi">'+uiIcon(ui.lecFoldersHidden?'right':'down')+'</span></button>'+folderAction('createLectureFolder',null,'Создать папку','folder','adm')+'</div>';
  if(!lectureFolderView&&!ui.lecFoldersHidden&&folders.length)h+='<div class="tgrid lec-folders">'+folders.map(function(n){var count=base.filter(function(l){return l.folder===n}).length,info=lectureFolderInfo(n),color=info.subject?info.subject.color:'var(--acc)';return '<article class="tcard lec-folder-card" style="--folder-color:'+esc(color)+'"><button class="lec-folder-open" data-a="openLectureFolder" data-id="'+esc(n)+'" aria-label="Открыть папку '+esc(n)+'"><span class="lec-folder-icon" style="--folder-color:'+esc(color)+'">'+folderIconSvg()+'</span><span class="lec-folder-info"><b>'+esc(n)+'</b><small>'+esc(info.subject?info.subject.name:'Дисциплина не выбрана')+' · '+pl(count,['лекция','лекции','лекций'])+'</small></span><span class="lec-folder-arrow">›</span></button><div class="bact">'+folderAction('renameLectureFolder',n,'Переименовать папку','edit','adm')+'</div></article>'}).join('')+'</div>';
@@ -1735,7 +1735,7 @@ function runFx(){
 }
 
 /* ---------- порядок дисциплин и материалы ---------- */
-function matSeg(){return '<div class="tools" style="margin-bottom:6px"><div class="seg"><button class="'+(ui.tab==='books'?'on':'')+'" data-a="tab" data-id="books">Литература</button><button class="'+(ui.tab==='links'?'on':'')+'" data-a="tab" data-id="links">Ссылки</button><button class="'+(ui.tab==='lectures'?'on':'')+'" data-a="tab" data-id="lectures">Лекции</button></div></div>'}
+function matSeg(){return '<div class="tools mat-seg" style="margin-bottom:6px"><div class="seg"><button class="'+(ui.tab==='books'?'on':'')+'" data-a="tab" data-id="books">Литература</button><button class="'+(ui.tab==='links'?'on':'')+'" data-a="tab" data-id="links">Ссылки</button><button class="'+(ui.tab==='lectures'?'on':'')+'" data-a="tab" data-id="lectures">Лекции</button></div></div>'}
 var drag=null;
 document.addEventListener('pointerdown',function(e){
   var g=e.target.closest&&e.target.closest('.grip');if(!g||!ADMIN)return;
