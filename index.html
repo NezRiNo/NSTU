@@ -1736,7 +1736,7 @@ function runFx(){
 }
 
 /* ---------- порядок дисциплин и материалы ---------- */
-function matSeg(){return '<div class="tools mat-seg" style="margin-bottom:6px"><div class="seg"><button class="'+(ui.tab==='books'?'on':'')+'" data-a="tab" data-id="books">Литература</button><button class="'+(ui.tab==='links'?'on':'')+'" data-a="tab" data-id="links">Ссылки</button><button class="'+(ui.tab==='lectures'?'on':'')+'" data-a="tab" data-id="lectures"><svg class="mat-lecture-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4M8.5 12h7M8.5 16h7"/></svg>Лекции</button></div></div>'}
+function matSeg(){return '<div class="tools mat-seg" style="margin-bottom:6px"><div class="seg"><button class="'+(ui.tab==='books'?'on':'')+'" data-a="tab" data-id="books">Литература</button><button class="'+(ui.tab==='links'?'on':'')+'" data-a="tab" data-id="links">Ссылки</button><button class="'+(ui.tab==='lectures'?'on':'')+'" data-a="tab" data-id="lectures"><svg class="mat-lecture-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4M8.5 12h7M8.5 16h7"/></svg><span class="bt">Лекции</span></button></div></div>'}
 var drag=null;
 document.addEventListener('pointerdown',function(e){
   var g=e.target.closest&&e.target.closest('.grip');if(!g||!ADMIN)return;
