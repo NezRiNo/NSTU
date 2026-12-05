@@ -131,7 +131,7 @@ aside{flex-direction:row;overflow-x:auto;padding-bottom:4px;align-items:center}
 .search-hint,.search-empty{padding:28px 10px;text-align:center;color:var(--mut);font-size:14px}
 .search-foot{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);background:var(--bg)}
 body.ic .search-filter{font-size:0;padding:8px 12px;min-width:38px;justify-content:center}body.ic .search-filter-label{display:none}body.ic .search-filter svg{width:19px;height:19px}
-@media(max-width:820px){.search-dialog{position:fixed;inset:auto 8px 8px;width:auto!important;max-width:none!important;height:min(76dvh,680px);max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px));margin:0;border-radius:20px;border:1px solid var(--line);border-bottom:1px solid var(--line);animation:sheetUp .22s ease-out;box-sizing:border-box}.search-dialog[open]{display:flex;flex-direction:column;min-height:0}.search-top{padding:11px 11px 0;flex:none}.search-field{min-height:46px;border-radius:11px;gap:8px;padding:0 10px}.search-field input{font-size:16px;min-width:0}.search-results{padding:3px 11px 12px;max-height:none;min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.search-filters{gap:6px;padding:9px 0 7px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity}.search-filter{padding:6px 10px;font-size:12px;scroll-snap-align:start}.search-icon{width:40px;height:40px;border-radius:12px}.search-icon svg{width:21px;height:21px}.search-item{gap:9px;padding:9px 3px}.search-copy b{font-size:13px}.search-copy small{font-size:11px}.search-foot{display:none}.search-field kbd{display:none}body.ic .search-filter{min-width:36px;padding:7px 9px}}@media(max-width:380px){.search-dialog{inset:auto 5px 5px;height:min(72dvh,620px);border-radius:17px}.search-top{padding:9px 9px 0}.search-results{padding-left:9px;padding-right:9px}.search-icon{width:36px;height:36px}.search-item{gap:8px}}
+@media(max-width:820px){.search-dialog{position:fixed;inset:var(--search-vv-top,6px) 6px auto;width:auto!important;max-width:none!important;height:min(calc(var(--search-vv-height,100dvh) - 12px),680px);max-height:calc(var(--search-vv-height,100dvh) - 12px);margin:0;border-radius:18px;border:1px solid var(--line);animation:none;box-sizing:border-box;overscroll-behavior:contain}.search-dialog::backdrop{background:rgba(10,14,35,.28)}.search-dialog[open]{display:flex;flex-direction:column;min-height:0}.search-top{padding:10px 10px 0;flex:none}.search-field{min-height:44px;border-radius:11px;gap:8px;padding:0 10px}.search-field input{font-size:16px;min-width:0}.search-results{padding:3px 10px 10px;max-height:none;min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.search-filters{gap:6px;padding:8px 0 6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity}.search-filter{padding:6px 10px;font-size:12px;scroll-snap-align:start}.search-icon{width:38px;height:38px;border-radius:11px}.search-icon svg{width:20px;height:20px}.search-item{gap:8px;padding:8px 3px}.search-copy b{font-size:13px}.search-copy small{font-size:11px}.search-foot{display:none}.search-field kbd{display:none}body.ic .search-filter{min-width:36px;padding:7px 9px}}@media(max-width:380px){.search-dialog{inset:var(--search-vv-top,5px) 5px auto;height:min(calc(var(--search-vv-height,100dvh) - 10px),620px);max-height:calc(var(--search-vv-height,100dvh) - 10px);border-radius:16px}.search-top{padding:8px 8px 0}.search-results{padding-left:8px;padding-right:8px}.search-icon{width:35px;height:35px}.search-item{gap:7px}}
 @media(min-width:821px){.search-dialog[open]{animation:popIn .2s ease-out}}
 .srow input{flex:1;min-width:200px;max-width:440px;padding-left:36px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a8f98' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 11px center}
 #dSub{width:min(680px,94vw)}
@@ -650,14 +650,31 @@ function syncTabs(){
 function bookMatch(b,q){var s=subj(b.sid);return (b.title+' '+b.author+' '+b.kind+' '+(s?s.name:'')).toLowerCase().indexOf(q)>=0}
 var searchQuery='',searchFilter='all',searchActiveIndex=0;
 var SEARCH_FILTERS=[['all','Все'],['tasks','Задания'],['lectures','Лекции'],['books','Книги'],['teachers','Люди'],['events','Афиша'],['links','Ссылки']];
+function syncSearchViewport(){
+  var vv=window.visualViewport;
+  if(!vv)return;
+  document.documentElement.style.setProperty('--search-vv-height',vv.height+'px');
+  document.documentElement.style.setProperty('--search-vv-top',Math.max(0,vv.offsetTop)+'px');
+}
 function openSearch(){
   searchQuery='';searchFilter='all';searchActiveIndex=0;
   $('searchInput').value='';
   renderSearchModal();
   if(!$('dSearch').open)$('dSearch').showModal();
-  setTimeout(function(){$('searchInput').focus()},30);
+  if(window.visualViewport){
+    syncSearchViewport();
+    window.visualViewport.addEventListener('resize',syncSearchViewport);
+    window.visualViewport.addEventListener('scroll',syncSearchViewport);
+  }
+  setTimeout(function(){syncSearchViewport();$('searchInput').focus({preventScroll:true})},80);
 }
-function closeSearch(){if($('dSearch').open)$('dSearch').close()}
+function closeSearch(){
+  if(window.visualViewport){
+    window.visualViewport.removeEventListener('resize',syncSearchViewport);
+    window.visualViewport.removeEventListener('scroll',syncSearchViewport);
+  }
+  if($('dSearch').open)$('dSearch').close();
+}
 function dateSearchMatch(value,q){
   if(!value||!q)return false;
   var d=new Date(value);if(isNaN(d.getTime()))return false;
