@@ -130,7 +130,7 @@ aside{flex-direction:row;overflow-x:auto;padding-bottom:4px;align-items:center}
 .search-arrow{color:var(--mut);font-size:21px;flex:none}
 .search-hint,.search-empty{padding:28px 10px;text-align:center;color:var(--mut);font-size:14px}
 .search-foot{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);background:var(--bg)}
-body.ic .search-filter{font-size:0;padding:7px 11px}body.ic .search-filter::first-letter{font-size:13px}
+body.ic .search-filter{font-size:0;padding:7px 11px}body.ic .search-filter::before{content:attr(data-symbol);font-size:15px;line-height:1}
 @media(max-width:820px){.search-dialog{width:100%!important;max-width:none!important;height:92dvh;max-height:92dvh;margin:auto auto 0;border-radius:22px 22px 0 0;border-bottom:0;animation:sheetUp .3s ease-out}.search-top{padding:14px 12px 0}.search-results{padding:4px 12px 14px;max-height:none;flex:1}.search-dialog[open]{display:flex;flex-direction:column}.search-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.search-field kbd{display:none}.search-item{padding:10px 5px}}
 @media(min-width:821px){.search-dialog[open]{animation:popIn .2s ease-out}}
 .srow input{flex:1;min-width:200px;max-width:440px;padding-left:36px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a8f98' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 11px center}
@@ -673,7 +673,7 @@ function searchRows(){
 function renderSearchModal(){
   if(!$('searchResults'))return;
   var q=searchQuery.toLowerCase().trim(),rows=searchRows(),h='';
-  $('searchFilters').innerHTML=SEARCH_FILTERS.map(function(f){return '<button class="search-filter'+(searchFilter===f[0]?' on':'')+'" data-a="searchFilter" data-id="'+f[0]+'">'+f[1]+'</button>'}).join('');
+  $('searchFilters').innerHTML=SEARCH_FILTERS.map(function(f){return '<button class="search-filter'+(searchFilter===f[0]?' on':'')+'" data-a="searchFilter" data-id="'+f[0]+'" data-symbol="'+({all:'⌕',tasks:'☑',lectures:'▤',books:'▣',teachers:'♙',events:'▦',links:'↗'}[f[0]])+'" aria-label="'+f[1]+'" aria-pressed="'+(searchFilter===f[0])+'">'+f[1]+'</button>'}).join('');
   if(!q){$('searchResults').innerHTML='<div class="search-hint">Введите запрос, чтобы найти задания, лекции, книги, ссылки, преподавателей и события</div>';return}
   var groups=SEARCH_FILTERS.filter(function(f){return f[0]!=='all'&&(searchFilter==='all'||searchFilter===f[0])});
   var count=0;
@@ -691,7 +691,7 @@ function openSearchResult(kind,id){
   if(kind==='tasks'){openView(id);return}
   if(kind==='lectures'){openLectureView(id);return}
   if(kind==='events'){openEvView(id);return}
-  if(kind==='teachers'){var t=teacherList().find(function(x){return (x.rec&&x.rec.id||'')===id});ui.tab='teachers';ui.q=t?t.name:searchQuery;$('q').value=ui.q;render();return}
+  if(kind==='teachers'){ui.tab='teachers';ui.q=id?((teacherList().find(function(x){return x.rec&&x.rec.id===id})||{}).name||searchQuery):(searchRows().find(function(x){return x.kind==='teachers'&&x.title})||{}).title||searchQuery;$('q').value=ui.q;render();return}
   if(kind==='books'){var b=S.books.find(function(x){return x.id===id});if(b&&b.file&&b.file.d)window.open(b.file.d,'_blank','noopener');return}
   if(kind==='links'){var l=S.links.find(function(x){return x.id===id});if(l&&l.url)window.open(l.url,'_blank','noopener');return}
 }
@@ -2482,9 +2482,17 @@ document.addEventListener('toggle',function(e){if(e.target.id==='acSet')ui.setOp
 document.addEventListener('keydown',function(e){
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!$('dSearch').open)openSearch();return}
   if(e.key==='Escape'&&$('dSearch').open){closeSearch();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(!$('dSearch').open)return;
+    var items=[].slice.call($('searchResults').querySelectorAll('.search-item'));
+    if(!items.length)return;
+    e.preventDefault();var at=items.indexOf(document.activeElement);
+    searchActiveIndex=e.key==='ArrowDown'?Math.min(items.length-1,at+1):(at<0?items.length-1:Math.max(0,at-1));items[searchActiveIndex].focus();return;
+  }
   if(e.key==='Enter'&&$('dSearch').open){
-    var first=$('searchResults').querySelector('[data-a="searchResult"]');
-    if(first){e.preventDefault();openSearchResult(first.dataset.kind,first.dataset.id)}
+    var active=document.activeElement.closest&&document.activeElement.closest('.search-item');
+    var first=active||$('searchResults').querySelector('.search-item');
+    if(first){e.preventDefault();if(first.dataset.a==='searchResult')openSearchResult(first.dataset.kind,first.dataset.id);else first.click()}
   }
 });
 window.addEventListener('hashchange',openHash);
@@ -2494,7 +2502,7 @@ document.addEventListener('paste',function(e){var f=[].filter.call((e.clipboardD
 document.addEventListener('dragover',function(e){var d=e.target.closest&&e.target.closest('#drop,#lecDrop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',function(e){var d=e.target.closest&&e.target.closest('#drop,#lecDrop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',function(e){var d=e.target.closest&&e.target.closest('#drop,#lecDrop');if(d){e.preventDefault();d.classList.remove('over');if(d.id==='lecDrop')addLectureFiles(e.dataTransfer.files);else addFiles(e.dataTransfer.files)}});
-['dTask','dSub','dBook','dLecture','dLink','dTeach','dEv','dDisc','dView','dData','dSession','lb'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)this.close()})});
+['dSearch','dTask','dSub','dBook','dLecture','dLink','dTeach','dEv','dDisc','dView','dData','dSession','lb'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)this.close()})});
 try{var o0=JSON.parse(localStorage.getItem('uchyoba-opts'));if(o0)OPTS=Object.assign({},DEF_OPTS,o0)}catch(e){}
 try{var fs0=localStorage.getItem('uchyoba-fs');if(fs0)document.documentElement.dataset.fs=fs0}catch(e){}
 try{var th0=localStorage.getItem('uchyoba-theme');if(th0==='light'||th0==='dark')document.documentElement.dataset.theme=th0}catch(e){}
