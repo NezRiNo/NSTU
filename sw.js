@@ -1,4 +1,4 @@
-const C='uchyoba-v3';
+const C='uchyoba-v4';
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./icon-192.png'])}).then(function(){return self.skipWaiting()}));
 });
