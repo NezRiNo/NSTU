@@ -1243,7 +1243,7 @@ function atile(id,sub,badge){
   return '<button class="atile" data-a="acctool" data-id="'+id+'"><span class="ati"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AT_ICO[id]+'</svg></span><span class="atx"><b>'+toolTitle(id).replace(/ \(\d+\)$/,'')+'</b><small>'+sub+'</small></span>'+(badge?'<span class="atb">'+badge+'</span>':'')+'</button>';
 }
 function adminGrid(){
-  var na=S.tasks.filter(function(t){return t.archived}).length,nt=thumbMissing(),h='';
+  var nt=thumbMissing(),h='';
   h+=atile('trash',OPTS.trash?'Удалённое хранится 30 дней':'Выключена',S.trash.length||'');
   h+=atile('log',OPTS.log?'Кто и что менял':'Выключен','');
   if(OWNER)h+=atile('admins','Добавить и убрать','');
