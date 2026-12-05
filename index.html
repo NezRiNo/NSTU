@@ -49,7 +49,7 @@ main{min-width:0}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.mat-seg{width:100%}.mat-seg .seg{display:flex;width:100%}.mat-seg .seg button{flex:1;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}@media(max-width:380px){.mat-seg .seg button{font-size:12px;padding-left:5px;padding-right:5px}}
 .seg button{border:0;background:transparent;padding:7px 12px;font-size:14px}
-.seg button.session-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--acc);white-space:nowrap}.seg button.session-tab svg{display:block;flex:none;stroke:currentColor}.seg button.session-tab:hover{background:color-mix(in srgb,var(--acc) 9%,transparent)}body.ic .seg button.session-tab .bt{display:none!important}body.ic .seg button.session-tab{min-width:40px;padding-left:11px;padding-right:11px;gap:0}#nbSession{color:var(--acc)}#nbSession svg{stroke:currentColor}body.ic #nbSession .bt{display:none!important}
+.seg button.session-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--mut)!important;white-space:nowrap}.seg button.session-tab svg{display:block;flex:none;stroke:currentColor}.seg button.session-tab:hover{background:color-mix(in srgb,var(--mut) 9%,transparent)}body.ic .seg button.session-tab .bt{display:none!important}body.ic .seg button.session-tab{min-width:40px;padding-left:11px;padding-right:11px;gap:0}#nbSession{color:var(--mut)!important}#nbSession svg{stroke:currentColor}body.ic #nbSession .bt{display:block!important}
 .sp{flex:1}
 .info{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:16px;margin-bottom:16px;border-left:6px solid var(--c)}
 .info h2{font-family:Unbounded,Onest,sans-serif;font-size:19px;margin:0 0 10px;font-weight:500}
@@ -341,7 +341,7 @@ body.admin .fab{display:grid;place-items:center;position:fixed;right:16px;bottom
 .task.fx-done .ttx::after{content:"";position:absolute;left:0;top:55%;height:2px;background:var(--mut);width:0;animation:strike .3s .15s forwards}
 .chk{transition:transform .15s,background .2s,border-color .2s}.chk:active{transform:scale(.88)}
 .btn:active{transform:scale(.97)}
-.seg button{transition:background .2s,color .2s}
+.seg button{transition:background .2s,color .2s}.mat-lecture-icon{width:16px;height:16px;display:inline-block;vertical-align:-3px;margin-right:5px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--mut);flex:none}
 .bar2 i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .bar2.full{animation:pop .5s}
 dialog::backdrop{animation:fade .3s}
@@ -1736,7 +1736,7 @@ function runFx(){
 }
 
 /* ---------- порядок дисциплин и материалы ---------- */
-function matSeg(){return '<div class="tools mat-seg" style="margin-bottom:6px"><div class="seg"><button class="'+(ui.tab==='books'?'on':'')+'" data-a="tab" data-id="books">Литература</button><button class="'+(ui.tab==='links'?'on':'')+'" data-a="tab" data-id="links">Ссылки</button><button class="'+(ui.tab==='lectures'?'on':'')+'" data-a="tab" data-id="lectures">Лекции</button></div></div>'}
+function matSeg(){return '<div class="tools mat-seg" style="margin-bottom:6px"><div class="seg"><button class="'+(ui.tab==='books'?'on':'')+'" data-a="tab" data-id="books">Литература</button><button class="'+(ui.tab==='links'?'on':'')+'" data-a="tab" data-id="links">Ссылки</button><button class="'+(ui.tab==='lectures'?'on':'')+'" data-a="tab" data-id="lectures"><svg class="mat-lecture-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4M8.5 12h7M8.5 16h7"/></svg>Лекции</button></div></div>'}
 var drag=null;
 document.addEventListener('pointerdown',function(e){
   var g=e.target.closest&&e.target.closest('.grip');if(!g||!ADMIN)return;
