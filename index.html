@@ -659,14 +659,21 @@ function openSearch(){
   setTimeout(function(){$('searchInput').focus()},30);
 }
 function closeSearch(){if($('dSearch').open)$('dSearch').close()}
+function dateSearchMatch(value,q){
+  if(!value||!q)return false;
+  var d=new Date(value);if(isNaN(d.getTime()))return false;
+  var variants=[String(value),d.toLocaleDateString('ru-RU'),d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}),d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}),fdt(value),fds(value)];
+  var norm=function(v){return String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[.,\s]+/g,'').replace(/г\.?$/,'')};
+  var needle=norm(q);return !!needle&&variants.some(function(v){return norm(v).indexOf(needle)>=0});
+}
 function searchRows(){
   var q=searchQuery.toLowerCase().trim(),rows=[];
   if(!q)return rows;
-  S.tasks.forEach(function(x){var sj=subj(x.sid),txt=[x.title,x.desc,sj?sj.name:''].join(' ');if(txt.toLowerCase().indexOf(q)>=0)rows.push({kind:'tasks',id:x.id,title:x.title,meta:'Задания'+(sj?' · '+sj.name:'')+(x.due?' · до '+fdt(x.due):''),icon:'▤',date:x.due||''})});
-  S.lectures.forEach(function(x){var sj=subj(x.sid),txt=[x.title,x.desc,x.teacher,sj?sj.name:'',x.folder||''].join(' ');if(txt.toLowerCase().indexOf(q)>=0)rows.push({kind:'lectures',id:x.id,title:x.title,meta:'Лекции'+(sj?' · '+sj.name:'')+(x.teacher?' · '+x.teacher:'')+(x.date?' · '+fdt(x.date):''),icon:'▤',date:x.date||''})});
+  S.tasks.forEach(function(x){var sj=subj(x.sid),txt=[x.title,x.desc,sj?sj.name:''].join(' ');if(txt.toLowerCase().indexOf(q)>=0||dateSearchMatch(x.due,q))rows.push({kind:'tasks',id:x.id,title:x.title,meta:'Задания'+(sj?' · '+sj.name:'')+(x.due?' · до '+fdt(x.due):''),icon:'▤',date:x.due||''})});
+  S.lectures.forEach(function(x){var sj=subj(x.sid),txt=[x.title,x.desc,x.teacher,sj?sj.name:'',x.folder||''].join(' ');if(txt.toLowerCase().indexOf(q)>=0||dateSearchMatch(x.date,q))rows.push({kind:'lectures',id:x.id,title:x.title,meta:'Лекции'+(sj?' · '+sj.name:'')+(x.teacher?' · '+x.teacher:'')+(x.date?' · '+fdt(x.date):''),icon:'▤',date:x.date||''})});
   S.books.forEach(function(x){var sj=subj(x.sid),txt=[x.title,x.author,x.kind,sj?sj.name:''].join(' ');if(txt.toLowerCase().indexOf(q)>=0)rows.push({kind:'books',id:x.id,title:x.title,meta:'Книги'+(sj?' · '+sj.name:'')+(x.author?' · '+x.author:''),icon:'▣',url:x.file&&x.file.d||''})});
   teacherList().forEach(function(x){if(teacherMatch(x,q))rows.push({kind:'teachers',id:(x.rec&&x.rec.id)||'',title:x.name,meta:'Люди · Преподаватель'+(Object.keys(x.subs).length?' · '+Object.keys(x.subs).map(function(k){return x.subs[k].s.name}).join(', '):''),icon:'♙',name:x.name})});
-  S.events.forEach(function(x){var sj=subj(x.sid);if(evMatch(x,q))rows.push({kind:'events',id:x.id,title:x.title,meta:'Афиша · '+x.kind+(sj?' · '+sj.name:'')+(x.start?' · '+fdt(x.start):''),icon:'▦'})});
+  S.events.forEach(function(x){var sj=subj(x.sid);if(evMatch(x,q)||dateSearchMatch(x.start,q)||dateSearchMatch(x.regDeadline,q))rows.push({kind:'events',id:x.id,title:x.title,meta:'Афиша · '+x.kind+(sj?' · '+sj.name:'')+(x.start?' · '+fdt(x.start):'')+(x.regDeadline?' · регистрация до '+fds(x.regDeadline):''),icon:'▦',date:x.start||x.regDeadline||''})});
   S.links.forEach(function(x){var sj=subj(x.sid);if(linkMatch(x,q))rows.push({kind:'links',id:x.id,title:x.title,meta:'Ссылки · '+(x.cat||'Прочее')+(sj?' · '+sj.name:''),icon:'↗',url:x.url})});
   return rows;
 }
