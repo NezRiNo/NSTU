@@ -105,6 +105,34 @@ aside{flex-direction:row;overflow-x:auto;padding-bottom:4px;align-items:center}
 .adm{display:none!important}body.admin .adm{display:inline-block!important}
 .srow{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .srow input{display:none}body.s-open .srow input{display:block}
+.search-dialog{width:min(720px,calc(100vw - 32px));max-width:720px;max-height:min(82vh,780px);margin:auto;border-radius:18px;overflow:hidden}
+.search-dialog::before{display:none}
+.search-top{padding:18px 18px 0}
+.search-field{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;min-height:48px}
+.search-field>svg{color:var(--mut);flex:none}
+.search-field input{border:0!important;outline:0!important;background:transparent!important;padding:10px 0!important;min-width:0;flex:1;font-size:16px;box-shadow:none!important}
+.search-field kbd{font:12px Onest,system-ui;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:3px 7px;background:var(--card)}
+.search-clear{border:0;background:transparent;color:var(--mut);font-size:22px;width:28px;height:32px;border-radius:8px;flex:none}
+.search-clear:hover{background:var(--acc2);color:var(--acc)}
+.search-filters{display:flex;gap:7px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.search-filters::-webkit-scrollbar{display:none}
+.search-filter{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 13px;font-size:13px;white-space:nowrap;flex:none}
+.search-filter.on{border-color:var(--acc);background:var(--acc2);color:var(--acc);font-weight:600}
+.search-results{padding:4px 18px 14px;overflow:auto;max-height:min(62vh,590px)}
+.search-group{padding-top:12px}
+.search-group-title{font-size:12px;font-weight:700;letter-spacing:.035em;color:var(--mut);text-transform:uppercase;margin:0 0 5px}
+.search-item{display:flex;align-items:center;gap:12px;width:100%;padding:9px 8px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;color:var(--ink);border-radius:9px;min-width:0}
+.search-item:hover,.search-item:focus-visible{background:var(--acc2)}
+.search-icon{width:42px;height:42px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none;font-size:19px}
+.search-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.search-copy b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.search-copy small{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.search-arrow{color:var(--mut);font-size:21px;flex:none}
+.search-hint,.search-empty{padding:28px 10px;text-align:center;color:var(--mut);font-size:14px}
+.search-foot{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);background:var(--bg)}
+body.ic .search-filter{font-size:0;padding:7px 11px}body.ic .search-filter::first-letter{font-size:13px}
+@media(max-width:820px){.search-dialog{width:100%!important;max-width:none!important;height:92dvh;max-height:92dvh;margin:auto auto 0;border-radius:22px 22px 0 0;border-bottom:0;animation:sheetUp .3s ease-out}.search-top{padding:14px 12px 0}.search-results{padding:4px 12px 14px;max-height:none;flex:1}.search-dialog[open]{display:flex;flex-direction:column}.search-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.search-field kbd{display:none}.search-item{padding:10px 5px}}
+@media(min-width:821px){.search-dialog[open]{animation:popIn .2s ease-out}}
 .srow input{flex:1;min-width:200px;max-width:440px;padding-left:36px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a8f98' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 11px center}
 #dSub{width:min(680px,94vw)}
 .les{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;padding:7px 0;border-top:1px dashed var(--line)}
@@ -411,6 +439,7 @@ body.ic #authBtn:not(.authb){min-width:44px;padding-left:12px;padding-right:12px
 <button class="fab" data-a="fabAdd" aria-label="Добавить">+</button>
 </div>
 
+<dialog id="dSearch" class="search-dialog"><div class="search-top"><div class="search-field"><svg width="19" height="19" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5L16 16"/></svg><input id="searchInput" type="search" placeholder="Поиск по всему приложению" autocomplete="off" aria-label="Поиск по всему приложению"><kbd>Esc</kbd><button class="search-clear" data-a="searchClose" aria-label="Закрыть поиск" title="Закрыть">×</button></div><div class="search-filters" id="searchFilters"></div></div><div class="search-results" id="searchResults"><div class="search-hint">Начните вводить название задания, дисциплины, лекции или фамилию преподавателя</div></div><div class="search-foot"><span>↑ ↓ навигация</span><span>Enter открыть</span><span>Esc закрыть</span></div></dialog>
 <dialog id="dTask"><div class="dh" id="dTaskH"></div><div class="db" id="dTaskB"></div><div class="df" id="dTaskF"></div></dialog>
 <dialog id="dSub"><div class="dh" id="dSubH"></div><div class="db" id="dSubB"></div><div class="df" id="dSubF"></div></dialog>
 <dialog id="dEv"><div class="dh" id="dEvH"></div><div class="db" id="dEvB"></div><div class="df" id="dEvF"></div></dialog><dialog id="dSession"><div class="dh" id="dSessionH">Сессия</div><div class="db" id="dSessionB"></div><div class="df" id="dSessionF"></div></dialog>
@@ -620,6 +649,52 @@ function syncTabs(){
   $('q').placeholder=ui.tab==='books'?'Поиск по литературе: название, автор, дисциплина':ui.tab==='links'?'Поиск по ссылкам':ui.tab==='teachers'?'Поиск по преподавателям':ui.tab==='events'?'Поиск по афише':ui.tab==='lectures'?'Поиск по лекциям':'Поиск по заданиям и дисциплинам';
 }
 function bookMatch(b,q){var s=subj(b.sid);return (b.title+' '+b.author+' '+b.kind+' '+(s?s.name:'')).toLowerCase().indexOf(q)>=0}
+var searchQuery='',searchFilter='all',searchActiveIndex=0;
+var SEARCH_FILTERS=[['all','Все'],['tasks','Задания'],['lectures','Лекции'],['books','Книги'],['teachers','Люди'],['events','Афиша'],['links','Ссылки']];
+function openSearch(){
+  searchQuery='';searchFilter='all';searchActiveIndex=0;
+  $('searchInput').value='';
+  renderSearchModal();
+  if(!$('dSearch').open)$('dSearch').showModal();
+  setTimeout(function(){$('searchInput').focus()},30);
+}
+function closeSearch(){if($('dSearch').open)$('dSearch').close()}
+function searchRows(){
+  var q=searchQuery.toLowerCase().trim(),rows=[];
+  if(!q)return rows;
+  S.tasks.forEach(function(x){var sj=subj(x.sid),txt=[x.title,x.desc,sj?sj.name:''].join(' ');if(txt.toLowerCase().indexOf(q)>=0)rows.push({kind:'tasks',id:x.id,title:x.title,meta:'Задания'+(sj?' · '+sj.name:'')+(x.due?' · до '+fdt(x.due):''),icon:'▤',date:x.due||''})});
+  S.lectures.forEach(function(x){var sj=subj(x.sid),txt=[x.title,x.desc,x.teacher,sj?sj.name:'',x.folder||''].join(' ');if(txt.toLowerCase().indexOf(q)>=0)rows.push({kind:'lectures',id:x.id,title:x.title,meta:'Лекции'+(sj?' · '+sj.name:'')+(x.teacher?' · '+x.teacher:'')+(x.date?' · '+fdt(x.date):''),icon:'▤',date:x.date||''})});
+  S.books.forEach(function(x){var sj=subj(x.sid),txt=[x.title,x.author,x.kind,sj?sj.name:''].join(' ');if(txt.toLowerCase().indexOf(q)>=0)rows.push({kind:'books',id:x.id,title:x.title,meta:'Книги'+(sj?' · '+sj.name:'')+(x.author?' · '+x.author:''),icon:'▣',url:x.file&&x.file.d||''})});
+  teacherList().forEach(function(x){if(teacherMatch(x,q))rows.push({kind:'teachers',id:(x.rec&&x.rec.id)||'',title:x.name,meta:'Люди · Преподаватель'+(Object.keys(x.subs).length?' · '+Object.keys(x.subs).map(function(k){return x.subs[k].s.name}).join(', '):''),icon:'♙',name:x.name})});
+  S.events.forEach(function(x){var sj=subj(x.sid);if(evMatch(x,q))rows.push({kind:'events',id:x.id,title:x.title,meta:'Афиша · '+x.kind+(sj?' · '+sj.name:'')+(x.start?' · '+fdt(x.start):''),icon:'▦'})});
+  S.links.forEach(function(x){var sj=subj(x.sid);if(linkMatch(x,q))rows.push({kind:'links',id:x.id,title:x.title,meta:'Ссылки · '+(x.cat||'Прочее')+(sj?' · '+sj.name:''),icon:'↗',url:x.url})});
+  return rows;
+}
+function renderSearchModal(){
+  if(!$('searchResults'))return;
+  var q=searchQuery.toLowerCase().trim(),rows=searchRows(),h='';
+  $('searchFilters').innerHTML=SEARCH_FILTERS.map(function(f){return '<button class="search-filter'+(searchFilter===f[0]?' on':'')+'" data-a="searchFilter" data-id="'+f[0]+'">'+f[1]+'</button>'}).join('');
+  if(!q){$('searchResults').innerHTML='<div class="search-hint">Введите запрос, чтобы найти задания, лекции, книги, ссылки, преподавателей и события</div>';return}
+  var groups=SEARCH_FILTERS.filter(function(f){return f[0]!=='all'&&(searchFilter==='all'||searchFilter===f[0])});
+  var count=0;
+  groups.forEach(function(g){
+    var list=rows.filter(function(x){return x.kind===g[0]}).slice(0,6);
+    if(!list.length)return;
+    count+=list.length;h+='<section class="search-group"><div class="search-group-title">'+g[1]+' <span>('+rows.filter(function(x){return x.kind===g[0]}).length+')</span></div>';
+    h+=list.map(function(x){var act=x.url?'':' data-a="searchResult"';var href=x.url?' href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"':'';return '<'+(x.url?'a':'button')+' class="search-item"'+act+href+' data-kind="'+x.kind+'" data-id="'+esc(x.id)+'"><span class="search-icon" aria-hidden="true">'+x.icon+'</span><span class="search-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.meta)+'</small></span><span class="search-arrow" aria-hidden="true">›</span></'+(x.url?'a':'button')+'>'}).join('');
+    h+='</section>';
+  });
+  $('searchResults').innerHTML=count?h:'<div class="search-empty"><b>Ничего не найдено</b><br>Попробуйте изменить запрос или выбрать другой раздел</div>';
+}
+function openSearchResult(kind,id){
+  closeSearch();
+  if(kind==='tasks'){openView(id);return}
+  if(kind==='lectures'){openLectureView(id);return}
+  if(kind==='events'){openEvView(id);return}
+  if(kind==='teachers'){var t=teacherList().find(function(x){return (x.rec&&x.rec.id||'')===id});ui.tab='teachers';ui.q=t?t.name:searchQuery;$('q').value=ui.q;render();return}
+  if(kind==='books'){var b=S.books.find(function(x){return x.id===id});if(b&&b.file&&b.file.d)window.open(b.file.d,'_blank','noopener');return}
+  if(kind==='links'){var l=S.links.find(function(x){return x.id===id});if(l&&l.url)window.open(l.url,'_blank','noopener');return}
+}
 function renderSearch(){
   var q=ui.q.toLowerCase().trim(),h='';
   var subs=S.subjects.filter(function(s){return hs(s).indexOf(q)>=0});
@@ -2224,7 +2299,10 @@ document.addEventListener('click',function(e){
   else if(a==='logload')loadLog();
   else if(a==='thgen')genThumbs();
   else if(a==='fabAdd'){var fm={tasks:openTask,books:openBook,links:openLink,teachers:openTeach,events:openEv,lectures:openLecture}[ui.tab];if(fm)fm()}
-  else if(a==='sopen'){var so=document.body.classList.toggle('s-open');if(so)$('q').focus();else if(ui.q){ui.q='';$('q').value='';render()}}
+  else if(a==='sopen'){openSearch()}
+  else if(a==='searchClose')closeSearch()
+  else if(a==='searchFilter'){searchFilter=id;renderSearchModal()}
+  else if(a==='searchResult'){openSearchResult(el.dataset.kind,id)}
   else if(a==='sessionOpen')openSession();
   else if(a==='sessionAdd')openSessionForm(null,el.dataset.date||ui.day);
   else if(a==='sessionList')renderSessionList();
@@ -2397,9 +2475,18 @@ document.addEventListener('input',function(e){
   else if(/^[te]PubMode$/.test(el.id)){var pw=$(el.id.charAt(0)+'PubWrap');if(pw)pw.style.display=el.value==='sched'?'':'none'}
   else if(el.id==='vNote'){if(el.value.trim())NOTES[ui.viewId]=el.value;else delete NOTES[ui.viewId];saveDone()}
   else if(el.id==='q'){ui.q=el.value;render()}
+  else if(el.id==='searchInput'){searchQuery=el.value;renderSearchModal()}
   else if(el.id==='cpick'){pickC=el.value;[].forEach.call(document.querySelectorAll('#sw button'),function(b){b.classList.remove('on')});el.parentNode.classList.add('on')}
 });
 document.addEventListener('toggle',function(e){if(e.target.id==='acSet')ui.setOpen=e.target.open},true);
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!$('dSearch').open)openSearch();return}
+  if(e.key==='Escape'&&$('dSearch').open){closeSearch();return}
+  if(e.key==='Enter'&&$('dSearch').open){
+    var first=$('searchResults').querySelector('[data-a="searchResult"]');
+    if(first){e.preventDefault();openSearchResult(first.dataset.kind,first.dataset.id)}
+  }
+});
 window.addEventListener('hashchange',openHash);
 try{matchMedia('(max-width:820px)').addEventListener('change',function(){render()})}catch(e){}
 document.addEventListener('input',function(e){var i=e.target&&e.target.id;if(i==='tMatQ')drawMatList();else if(i==='dnQ'){ui.dnQ=e.target.value;var L=$('dnL');if(L)L.innerHTML=dnList()}});
