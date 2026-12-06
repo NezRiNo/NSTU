@@ -1698,7 +1698,7 @@ function accSettings(){
   var P=PROFILE,hasAv=!!(P.avatar&&P.avatar.t==='img');
   var sel=function(id,label,opts,val){return '<label>'+label+'<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'};
   return '<div style="display:grid;gap:12px">'+
-  '<div style="display:flex;gap:12px;align-items:center">'+(hasAv?avatarH(44):'')+'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="avpick">'+(hasAv?'Заменить фото':'Добавить фото')+'</button>'+(hasAv?'<button class="btn sm" data-a="avreset">Убрать</button>':'')+'</div></div><input type="file" id="avFile" accept="image/*" hidden>'+
+  '<div style="display:grid;gap:8px"><div class="vsec">Профиль</div><div style="display:flex;gap:12px;align-items:center">'+(hasAv?avatarH(44):'')+'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="avpick">'+(hasAv?'Заменить фото':'Добавить фото')+'</button>'+(hasAv?'<button class="btn sm" data-a="avreset">Убрать фото</button>':'')+'</div></div><input type="file" id="avFile" accept="image/*" hidden><label>Отображаемое имя<input id="accDisplayName" maxlength="30" value="'+esc(P.displayName||'')+'" placeholder="'+esc(shownName(USER))+'"></label><div class="sub">Это имя будут видеть в интерфейсе. Ник для входа останется прежним.</div><button class="btn sm" data-a="saveDisplayName" style="justify-self:start">Сохранить имя</button></div>'+
   fsPicker(P.fs||'m')+
   viewOpts()+
   (ADMIN?adminGrid():'')+(canInstall()?'<div><button class="btn sm" data-a="install">Установить приложение</button></div>':'')+'<div style="display:flex;gap:14px;flex-wrap:wrap"><button class="lnk" data-a="chpw" style="padding:0">Сменить пароль</button>'+(ADMIN?'':'<button class="lnk" data-a="delacc" style="padding:0;color:var(--bad)">Удалить аккаунт</button>')+'</div></div>';
@@ -2382,7 +2382,8 @@ async function delSub(el){
 function aerr(m){var e=$('aErr');if(e)e.textContent=m||''}
 function amsgs(m){var e=$('aMsg');if(e)e.textContent=m||''}
 function toEmail(v){v=String(v||'').trim().toLowerCase();return v.indexOf('@')>=0?v:v+'@'+AUTH_DOMAIN}
-function shownName(u){var e=(u&&u.email)||'';var p=e.split('@');return p[1]===AUTH_DOMAIN?p[0]:e}
+function shownName(u){var n=String(PROFILE.displayName||'').trim();if(n)return n;var e=(u&&u.email)||'';var p=e.split('@');return p[1]===AUTH_DOMAIN?p[0]:e}
+function saveDisplayName(){var e=$('accDisplayName'),n=String(e?e.value:'').trim();if(n.length>30){aerr('Имя должно быть не длиннее 30 символов');return}PROFILE.displayName=n;afterProfile();toast(n?'Имя профиля сохранено':'Возвращено имя аккаунта')}
 function accOpen(mode){if(mode)amode=mode;if(!$('dData').open)ui.accView='ov';armed=false;drawAcc();if(!$('dData').open)$('dData').showModal()}
 function drawAcc(){
   var H=$('dDataH'),B=$('dDataB'),F=$('dDataF');
@@ -2577,6 +2578,7 @@ document.addEventListener('click',function(e){
   else if(a==='icsTasks'){var L2=[];S.tasks.forEach(function(x){if(isLive(x)&&!x.done&&x.due&&new Date(x.due)>new Date()){var sj=subj(x.sid);L2=L2.concat(icsEvent(x.id,'Дедлайн: '+x.title+(sj?' ('+sj.name+')':''),x.due,30,'',x.desc,['-P1D','-PT3H']))}});dlIcs('moi-dedlaini.ics',L2)}
   else if(a==='avpick')$('avFile').click();
   else if(a==='avreset'){delete PROFILE.avatar;afterProfile()}
+  else if(a==='saveDisplayName')saveDisplayName();
   else if(a==='accset'){ui.accView='set';drawAcc();if(OWNER)loadAdmins()}
   else if(a==='accback'){armed=false;ui.accView=(ui.accView||'').indexOf('t:')===0?'set':'ov';drawAcc();$('dDataB').scrollTop=0}
   else if(a==='dntoggle'){ui.dn=!ui.dn;render()}
