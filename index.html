@@ -725,7 +725,7 @@ function renderNav(){
   h+='<button class="btn adm" data-a="newSub" style="margin-top:6px;flex:none">Добавить дисциплину</button>';
   $('nav').innerHTML=h;
 }
-function renderFavorites(){var f=favStore(),h='<div class="tools"><b>Избранное</b><span class="sub">'+Object.keys(f).length+' сохранено</span></div>',n=0;[['Задания','task',S.tasks],['Лекции','lecture',S.lectures],['Книги и методички','book',S.books],['Ссылки','link',S.links]].forEach(function(g){var a=g[2].filter(function(x){return visible(x)&&f[g[1]+':'+x.id]});if(!a.length)return;n+=a.length;h+='<div class="grp">'+g[0]+'</div>';if(g[1]==='task')h+=a.map(function(x){return taskH(x,dueInfo(x))}).join('');else if(g[1]==='lecture')h+='<div class="tgrid">'+a.map(lectureH).join('')+'</div>';else if(g[1]==='book')h+=a.map(bookH).join('');else h+='<div class="lgrid">'+a.map(linkH).join('')+'</div>'});if(!n)h+='<div class="empty"><b>Пока ничего нет</b>Нажимайте флажок на карточке, чтобы сохранить важные задания и материалы здесь.</div>';$('main').innerHTML=h}
+function renderFavorites(){var f=favStore(),h='<div class="tools"><button class="btn sm" data-a="favoritesBack" aria-label="Вернуться назад" title="Вернуться назад"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Назад</button><b>Избранное</b><span class="sub">'+Object.keys(f).length+' сохранено</span></div>',n=0;[['Задания','task',S.tasks],['Лекции','lecture',S.lectures],['Книги и методички','book',S.books],['Ссылки','link',S.links]].forEach(function(g){var a=g[2].filter(function(x){return visible(x)&&f[g[1]+':'+x.id]});if(!a.length)return;n+=a.length;h+='<div class="grp">'+g[0]+'</div>';if(g[1]==='task')h+=a.map(function(x){return taskH(x,dueInfo(x))}).join('');else if(g[1]==='lecture')h+='<div class="tgrid">'+a.map(lectureH).join('')+'</div>';else if(g[1]==='book')h+=a.map(bookH).join('');else h+='<div class="lgrid">'+a.map(linkH).join('')+'</div>'});if(!n)h+='<div class="empty"><b>Пока ничего нет</b>Нажимайте флажок на карточке, чтобы сохранить важные задания и материалы здесь.</div>';$('main').innerHTML=h}
 function renderMain(){
   var h='',cur=ui.sub==='all'?null:subj(ui.sub);
   if(ui.sub!=='all'&&!cur){ui.sub='all'}
@@ -2492,7 +2492,7 @@ document.addEventListener('click',function(e){
   var el=e.target.closest('[data-a]');if(!el)return;
   var a=el.dataset.a,id=el.dataset.id,t;
   if(a==='none')return;
-  if(a==='favoritesOpen'){ui.tab='favorites';ui.q='';$('q').value='';render();return}
+  if(a==='favoritesOpen'){if(ui.tab!=='favorites'){ui.favReturn={};['tab','sub','flt','q','day','cal','calOpen','wk','lastMat','fx','dx'].forEach(function(k){if(ui[k]!==undefined)ui.favReturn[k]=ui[k]})}ui.tab='favorites';ui.q='';$('q').value='';render();return}\n  if(a==='favoritesBack'){var back=ui.favReturn||{tab:'tasks'};Object.keys(back).forEach(function(k){ui[k]=back[k]});ui.favReturn=null;$('q').value=ui.q||'';render();return}
   if(a==='favoriteToggle'){toggleFavorite(el.dataset.kind,id);return}
   if(a==='editTask'&&!ADMIN){openView(id);return}
   if(a==='editEv'&&!ADMIN){openEvView(id);return}
