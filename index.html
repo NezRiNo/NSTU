@@ -49,6 +49,17 @@ main{min-width:0}
 .bar{height:6px;background:var(--acc2);border-radius:6px;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--ok)}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.home-overview{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 12px;padding:0 2px}
+.home-overview-title{font-family:Unbounded,Onest,sans-serif;font-size:16px;font-weight:500;letter-spacing:-.02em}
+.home-overview-metrics{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;color:var(--mut);font-size:12px}
+.home-overview-metrics>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.home-overview-metrics b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.home-overview-metrics .overdue,.home-overview-metrics .overdue b{color:var(--bad)}
+.ov-dot{width:6px;height:6px;border-radius:50%;background:var(--acc);flex:none}
+.ov-dot.today{background:var(--warn)}
+.ov-dot.late{background:var(--bad)}
+@media(max-width:520px){.home-overview{align-items:flex-start;flex-direction:column;gap:6px;margin:0 0 10px}.home-overview-title{font-size:15px}.home-overview-metrics{gap:7px 13px;font-size:11px}}
+
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.mat-seg{width:100%}.mat-seg .seg{display:flex;width:100%}.mat-seg .seg button{flex:1;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}@media(max-width:380px){.mat-seg .seg button{font-size:12px;padding-left:5px;padding-right:5px}}
 .seg button{border:0;background:transparent;padding:7px 12px;font-size:14px}
 .seg button.session-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink);white-space:nowrap}.seg button.session-tab svg{display:none;flex:none;stroke:currentColor}.seg button.session-tab .bt{display:inline}.seg button.session-tab:hover{background:color-mix(in srgb,var(--mut) 9%,transparent)}.seg button.session-tab:active,.seg button.session-tab.on{color:var(--acc)!important}body.ic .seg button.session-tab svg{display:block}body.ic .seg button.session-tab .bt{display:none!important}body.ic .seg button.session-tab{min-width:40px;padding-left:11px;padding-right:11px;gap:0}#nbSession{color:var(--mut);gap:2px}#nbSession.on,#nbSession:active{color:var(--acc)!important}#nbSession svg{display:block;stroke:currentColor;flex:none}#nbSession .bt{display:block;font-size:11px;line-height:1.2}body.ic #nbSession svg{display:block}body.ic #nbSession .bt{display:block!important}
@@ -707,6 +718,12 @@ function renderNav(){
   h+='<button class="btn adm" data-a="newSub" style="margin-top:6px;flex:none">Добавить дисциплину</button>';
   $('nav').innerHTML=h;
 }
+function homeOverview(all){
+  var active=all.filter(function(t){return !t.done}),now=new Date(),today=ymd(now);
+  var todayN=active.filter(function(t){return t.due&&t.due.slice(0,10)===today}).length;
+  var overdue=active.filter(function(t){return t.due&&new Date(t.due)<now&&t.due.slice(0,10)!==today}).length;
+  return '<div class="home-overview"><b class="home-overview-title">Задания</b><div class="home-overview-metrics"><span><i class="ov-dot"></i>В работе <b>'+active.length+'</b></span><span><i class="ov-dot today"></i>Сегодня <b>'+todayN+'</b></span>'+(overdue?'<span class="overdue"><i class="ov-dot late"></i>Просрочено <b>'+overdue+'</b></span>':'')+'</div></div>';
+}
 function renderMain(){
   var h='',cur=ui.sub==='all'?null:subj(ui.sub);
   if(ui.sub!=='all'&&!cur){ui.sub='all'}
@@ -734,6 +751,7 @@ function renderMain(){
     kv('Контроль',cur.control)+'</div>'+lessonsH(cur)+(cur.notes?'<div class="notes">'+esc(cur.notes)+'</div>':'')+'</div>';
   }
   h+=bannerH();
+  h+=homeOverview(all);
   h+='<div class="tools"><div class="seg">'+[['active','Активные'],['done','Выполненные'],['all','Все']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button></div>';
   if(ui.flt==='active'||ui.flt==='all')h+=weekBar();
   var list=all.filter(function(t){return ui.flt==='all'||(ui.flt==='done'?t.done:!t.done)});
