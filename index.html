@@ -588,7 +588,7 @@ dialog{border-radius:20px}
 <header>
   <div class="brand"><img src="icon-nstu.png" width="40" height="40" alt="НГТУ+" style="display:block;border-radius:12px"><div><h1>НГТУ+</h1><div class="sub" id="today"></div></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-    <button class="btn ico" data-a="favoritesOpen" aria-label="Избранное" title="Избранное">☆</button>
+    <button class="btn ico" data-a="favoritesOpen" aria-label="Открыть избранное" title="Избранное"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v18"/><path d="M6 4h12l-3 4 3 4H6"/></svg></button>
     <button class="btn ico" data-a="sopen" aria-label="Поиск" title="Поиск"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5L16 16"/></svg></button>
     <button class="btn" data-a="auth" id="authBtn">Войти</button>
   </div>
@@ -628,7 +628,7 @@ var DEF_OPTS={icons:true,progress:true,banner:true,cal:true,desc:true,teach:true
 try{DONE=JSON.parse(localStorage.getItem('uchyoba-done')||'{}')}catch(e){}
 var GUEST_FAV={};try{GUEST_FAV=JSON.parse(localStorage.getItem('uchyoba-favorites')||'{}')}catch(e){}
 function favStore(){return USER?(PROFILE.favorites||(PROFILE.favorites={})):GUEST_FAV}
-function favButton(type,id){var on=!!favStore()[type+':'+id];return '<button class="btn sm fav-toggle'+(on?' on':'')+'" data-a="favoriteToggle" data-kind="'+type+'" data-id="'+esc(id)+'" aria-label="'+(on?'Убрать из избранного':'В избранное')+'" title="'+(on?'Убрать из избранного':'В избранное')+'">'+(on?'★':'☆')+'</button>'}
+function favButton(type,id){var on=!!favStore()[type+':'+id];return '<button class="btn sm fav-toggle'+(on?' on':'')+'" data-a="favoriteToggle" data-kind="'+type+'" data-id="'+esc(id)+'" aria-label="'+(on?'Убрать из избранного':'В избранное')+'" title="'+(on?'Убрать из избранного':'В избранное')+'"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 4h12l-3 4 3 4H6z" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>'}
 function toggleFavorite(type,id){var f=favStore(),k=type+':'+id;if(f[k])delete f[k];else f[k]=1;if(USER){PROFILE.favorites=f;saveDone()}else{try{localStorage.setItem('uchyoba-favorites',JSON.stringify(GUEST_FAV))}catch(e){toast('Не удалось сохранить избранное')}}render()}
 function saveDone(){
   if(USER&&sb){clearTimeout(tmPush);tmPush=setTimeout(pushState,500);return}
@@ -725,7 +725,7 @@ function renderNav(){
   h+='<button class="btn adm" data-a="newSub" style="margin-top:6px;flex:none">Добавить дисциплину</button>';
   $('nav').innerHTML=h;
 }
-function renderFavorites(){var f=favStore(),h='<div class="tools"><b>Избранное</b><span class="sub">'+Object.keys(f).length+' сохранено</span></div>',n=0;[['Задания','task',S.tasks],['Лекции','lecture',S.lectures],['Книги и методички','book',S.books],['Ссылки','link',S.links]].forEach(function(g){var a=g[2].filter(function(x){return visible(x)&&f[g[1]+':'+x.id]});if(!a.length)return;n+=a.length;h+='<div class="grp">'+g[0]+'</div>';if(g[1]==='task')h+=a.map(function(x){return taskH(x,dueInfo(x))}).join('');else if(g[1]==='lecture')h+='<div class="tgrid">'+a.map(lectureH).join('')+'</div>';else if(g[1]==='book')h+=a.map(bookH).join('');else h+='<div class="lgrid">'+a.map(linkH).join('')+'</div>'});if(!n)h+='<div class="empty"><b>Пока ничего нет</b>Нажимайте ☆ на карточках, чтобы сохранять важные задания и материалы здесь.</div>';$('main').innerHTML=h}
+function renderFavorites(){var f=favStore(),h='<div class="tools"><b>Избранное</b><span class="sub">'+Object.keys(f).length+' сохранено</span></div>',n=0;[['Задания','task',S.tasks],['Лекции','lecture',S.lectures],['Книги и методички','book',S.books],['Ссылки','link',S.links]].forEach(function(g){var a=g[2].filter(function(x){return visible(x)&&f[g[1]+':'+x.id]});if(!a.length)return;n+=a.length;h+='<div class="grp">'+g[0]+'</div>';if(g[1]==='task')h+=a.map(function(x){return taskH(x,dueInfo(x))}).join('');else if(g[1]==='lecture')h+='<div class="tgrid">'+a.map(lectureH).join('')+'</div>';else if(g[1]==='book')h+=a.map(bookH).join('');else h+='<div class="lgrid">'+a.map(linkH).join('')+'</div>'});if(!n)h+='<div class="empty"><b>Пока ничего нет</b>Нажимайте флажок на карточке, чтобы сохранить важные задания и материалы здесь.</div>';$('main').innerHTML=h}
 function renderMain(){
   var h='',cur=ui.sub==='all'?null:subj(ui.sub);
   if(ui.sub!=='all'&&!cur){ui.sub='all'}
