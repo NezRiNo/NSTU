@@ -418,8 +418,9 @@ body.ic #authBtn:not(.authb){min-width:44px;padding-left:12px;padding-right:12px
 .atx{min-width:0}.atx b{display:block;font-weight:600;font-size:14px;line-height:1.2}
 .atx small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.3}
 .atb{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--acc);color:var(--bg);font-size:12px;font-weight:600;display:grid;place-items:center}
-.mygrade,.mygrade-form{display:grid;gap:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px;box-shadow:var(--sh)}
-.mygrade>div:first-child strong{font-family:Unbounded,Onest,sans-serif;font-size:23px;font-weight:600;display:block;line-height:1.2}.mygrade>div:first-child small{font-size:11px;color:var(--mut)}
+.mygrade,.mygrade-form{display:grid;gap:7px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px;box-shadow:var(--sh)}
+.mygrade>div:first-child strong{font-family:Unbounded,Onest,sans-serif;font-size:19px;font-weight:600;display:block;line-height:1.2}.mygrade>div:first-child small{font-size:11px;color:var(--mut)}
+.mygrade-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.mygrade-order{display:flex;gap:4px}.mygrade-order .btn{min-width:30px;padding:4px 8px}.mygrade-order .btn:disabled{opacity:.3;cursor:default}
 .mygrade-result{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;color:var(--mut);font-size:13px}.mygrade-result b{font-size:20px;color:var(--ok);font-family:Unbounded,Onest,sans-serif}.mygrade-result b.g3{background:#ffd24d;color:#594000;border-radius:999px;min-width:28px;padding:3px 9px;text-align:center}.mygrade-result b.g4{background:#b8e85b;color:#294900;border-radius:999px;min-width:28px;padding:3px 9px;text-align:center}.mygrade-result b.g5{background:#35c96f;color:#064b27;border-radius:999px;min-width:28px;padding:3px 9px;text-align:center}
 .tv>div{border-top:0!important;padding-top:0!important}.tv>div>.vsec:first-child{display:none}
 .trrow,.lgrow{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}
@@ -1559,9 +1560,9 @@ function gradesView(){
   PROFILE.myGrades=Array.isArray(PROFILE.myGrades)?PROFILE.myGrades:[];
   var h='<div style="display:grid;gap:12px"><div class="sub">Вводи свои баллы вручную. Если у выбранного преподавателя есть разбалловка, отметка появится автоматически.</div>';
   if(PROFILE.myGrades.length){
-    h+=PROFILE.myGrades.map(function(g){
+    h+=PROFILE.myGrades.map(function(g,gi){
       var t=S.teachers.find(function(x){return x.id===g.teacher_id}),grade=gradeFor(g.points,t),sub=subj(g.subject_id);
-      return '<div class="mygrade"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><b>'+esc(gradeSubjectName(g.subject_id))+'</b><div class="sub" style="font-size:12px;margin-top:3px">'+esc(t?t.name:(g.teacher_name||'Преподаватель не выбран'))+'</div></div><div style="text-align:right;flex:none"><strong>'+esc(g.points)+'</strong><small>баллов</small></div></div>'+(grade?'<div class="mygrade-result"><span>Текущая отметка</span><b class="g'+esc(grade)+'">'+grade+'</b></div>':'<div class="sub" style="font-size:12px">Отметка пока не определяется по разбалловке</div>')+'<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn sm" data-a="gradeEdit" data-id="'+esc(g.id)+'">Изменить</button><button class="btn sm dng" data-a="gradeDelete" data-id="'+esc(g.id)+'">Удалить</button></div></div>';
+      return '<div class="mygrade"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><b>'+esc(gradeSubjectName(g.subject_id))+'</b><div class="sub" style="font-size:12px;margin-top:3px">'+esc(t?t.name:(g.teacher_name||'Преподаватель не выбран'))+'</div></div><div style="text-align:right;flex:none"><strong>'+esc(g.points)+'</strong><small>баллов</small></div></div>'+(grade?'<div class="mygrade-result"><span>Текущая отметка</span><b class="g'+esc(grade)+'">'+grade+'</b></div>':'<div class="sub" style="font-size:12px">Отметка пока не определяется по разбалловке</div>')+'<div class="mygrade-actions"><div class="mygrade-order"><button class="btn sm" data-a="gradeMoveUp" data-id="'+esc(g.id)+'" title="Переместить выше" aria-label="Переместить выше" '+(gi===0?'disabled':'')+'>↑</button><button class="btn sm" data-a="gradeMoveDown" data-id="'+esc(g.id)+'" title="Переместить ниже" aria-label="Переместить ниже" '+(gi===PROFILE.myGrades.length-1?'disabled':'')+'>↓</button></div><div style="display:flex;gap:6px"><button class="btn sm" data-a="gradeEdit" data-id="'+esc(g.id)+'">Изменить</button><button class="btn sm dng" data-a="gradeDelete" data-id="'+esc(g.id)+'">Удалить</button></div></div></div>';
     }).join('');
   }else h+='<div class="empty"><b>Пока нет баллов</b>Добавь дисциплину и укажи свой результат.</div>';
   if(ui.gradeDraft){
@@ -2643,6 +2644,7 @@ document.addEventListener('click',function(e){
   else if(a==='gradeEdit'){var gr=(PROFILE.myGrades||[]).find(function(x){return x.id===id});if(gr){ui.gradeDraft={id:gr.id,subject_id:gr.subject_id,teacher_id:gr.teacher_id||'',points:String(gr.points)};drawAcc()}}
   else if(a==='gradeCancel'){ui.gradeDraft=null;drawAcc()}
   else if(a==='gradeSave'){gradeSave()}
+  else if(a==='gradeMoveUp'||a==='gradeMoveDown'){var list=PROFILE.myGrades||[],pos=list.findIndex(function(x){return x.id===id}),next=pos+(a==='gradeMoveUp'?-1:1);if(pos>=0&&next>=0&&next<list.length){var swap=list[pos];list[pos]=list[next];list[next]=swap;PROFILE.myGrades=list;saveDone();drawAcc()}}
   else if(a==='gradeDelete'){if(ui.gradeDeleteConfirm!==id){ui.gradeDeleteConfirm=id;el.textContent='Точно удалить?';return}PROFILE.myGrades=(PROFILE.myGrades||[]).filter(function(x){return x.id!==id});ui.gradeDeleteConfirm='';saveDone();drawAcc();toast('Запись удалена')}
   else if(a==='dntoggle'){ui.dn=!ui.dn;render()}
   else if(a==='dnsub'){ui.dnS=(ui.dnS===id||id==='all')?'all':id;render()}
