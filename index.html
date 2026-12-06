@@ -2640,7 +2640,7 @@ document.addEventListener('click',function(e){
   else if(a==='avpick')$('avFile').click();
   else if(a==='avreset'){delete PROFILE.avatar;afterProfile()}
   else if(a==='accset'){ui.accView='set';drawAcc();if(OWNER)loadAdmins()}
-  else if(a==='accback'){armed=false;ui.gradeDraft=null;ui.gradeDeleteConfirm='';ui.accView=(ui.accView||'').indexOf('t:')===0?'ov':'ov';drawAcc();$('dDataB').scrollTop=0}
+  else if(a==='accback'){armed=false;ui.gradeDraft=null;ui.gradeDeleteConfirm='';ui.accView=ui.accView==='t:grades'?'ov':((ui.accView||'').indexOf('t:')===0?'set':'ov');drawAcc();$('dDataB').scrollTop=0}
   else if(a==='gradeNew'){ui.gradeDraft={id:'',subject_id:'',teacher_id:'',points:''};drawAcc()}
   else if(a==='gradeEdit'){var gr=(PROFILE.myGrades||[]).find(function(x){return x.id===id});if(gr){ui.gradeDraft={id:gr.id,subject_id:gr.subject_id,teacher_id:gr.teacher_id||'',points:String(gr.points)};drawAcc()}}
   else if(a==='gradeCancel'){ui.gradeDraft=null;drawAcc()}
