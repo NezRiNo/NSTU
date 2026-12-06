@@ -753,8 +753,9 @@ function renderMain(){
   var wk=open.filter(function(t){var n=t.due?dayDiff(new Date(t.due)):99;return n>=0&&n<=7}).length;
   var pc=all.length?Math.round(done/all.length*100):0;
   if(cur){
-    h+='<div class="info" style="--c:'+cur.color+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>'+esc(cur.name)+'</h2><button class="btn sm adm" data-a="editSub" data-id="'+cur.id+'">Изменить</button></div><div class="kv">'+
-    kv('Контроль',cur.control)+'</div>'+lessonsH(cur)+(cur.notes?'<div class="notes">'+esc(cur.notes)+'</div>':'')+'</div>';
+    var myResult=USER?(PROFILE.myGrades||[]).find(function(g){return g.subject_id===cur.id}):null;
+    var myMark=myResult?gradeFor(myResult.points,cur):'';
+    h+='<div class="info" style="--c:'+cur.color+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>'+esc(cur.name)+'</h2><button class="btn sm adm" data-a="editSub" data-id="'+cur.id+'">Изменить</button></div>'+(myResult?'<div class="mygrade-result" style="margin-top:8px"><span>Мои баллы: '+esc(myResult.points)+'</span>'+(myMark?'<b class="g'+esc(myMark)+'">'+myMark+'</b>':'<span class="sub">Оценка пока не выставлена</span>')+'</div>':'')+lessonsH(cur)+(cur.notes?'<div class="notes">'+esc(cur.notes)+'</div>':'')+'</div>';
   }
   h+=bannerH();
   h+='<div class="tools"><div class="seg">'+[['active','Активные'],['done','Выполненные'],['all','Все']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button></div>';
@@ -2300,7 +2301,6 @@ function openSub(id){
   $('dSubH').textContent=s?'Редактировать дисциплину':'Новая дисциплина';
   var v=function(k){return esc(s?s[k]:'')};
   $('dSubB').innerHTML='<label>Название<input id="sName" placeholder="Например, Математический анализ" value="'+v('name')+'"></label>'+
-  '<label>Форма контроля<input id="sCtl" list="ctl" placeholder="Экзамен" value="'+v('control')+'"><datalist id="ctl"><option>Экзамен</option><option>Зачёт</option><option>Дифференцированный зачёт</option><option>Курсовая работа</option></datalist></label>'+
   '<div><div class="vsec">Пороги оценок</div><div class="r2"><label>На оценку 3<input id="sGrade3" type="number" min="0" step="any" value="'+esc(s?s.grade3:50)+'"></label><label>На оценку 4<input id="sGrade4" type="number" min="0" step="any" value="'+esc(s?s.grade4:73)+'"></label><label>На оценку 5<input id="sGrade5" type="number" min="0" step="any" value="'+esc(s?s.grade5:87)+'"></label></div><div class="sub" style="margin-top:5px">Стандартные пороги: 50 / 73 / 87. Можно изменить для этой дисциплины.</div></div>'+
   '<div><div class="sub" style="margin-bottom:6px">Занятия: у каждого свой день, время, преподаватель и аудитория</div><div id="lesL" style="display:grid;gap:10px"></div><button class="btn sm" data-a="addLes" style="margin-top:8px">Добавить занятие</button></div>'+
   '<label>Заметки<textarea id="sNotes" placeholder="Требования, критерии оценки, ссылки на материалы">'+v('notes')+'</textarea></label>'+
@@ -2316,7 +2316,7 @@ async function saveSub(){
   var thresholds=[['grade3','sGrade3'],['grade4','sGrade4'],['grade5','sGrade5']].map(function(x){var raw=$(x[1]).value.trim(),v=Number(String(raw).replace(',','.'));return {key:x[0],value:v,raw:raw}});
   for(var ti=0;ti<thresholds.length;ti++){if(!thresholds[ti].raw||!Number.isFinite(thresholds[ti].value)||thresholds[ti].value<0){toast('Укажите корректный порог для оценки '+(ti+3));$(['sGrade3','sGrade4','sGrade5'][ti]).focus();return}}
   if(!(thresholds[0].value<=thresholds[1].value&&thresholds[1].value<=thresholds[2].value)){toast('Пороги должны идти по возрастанию: 3, 4, 5');return}
-  var o={name:n,control:$('sCtl').value.trim(),notes:$('sNotes').value.trim(),color:pickC,lessons:les,grade_3_points:thresholds[0].value,grade_4_points:thresholds[1].value,grade_5_points:thresholds[2].value};
+  var o={name:n,notes:$('sNotes').value.trim(),color:pickC,lessons:les,grade_3_points:thresholds[0].value,grade_4_points:thresholds[1].value,grade_5_points:thresholds[2].value};
   try{
     if(!ui.editS)o.position=S.subjects.reduce(function(m,x){return Math.max(m,x.position||0)},-1)+1;
     var r=ui.editS?await sb.from('subjects').update(o).eq('id',ui.editS):await sb.from('subjects').insert(o).select();
