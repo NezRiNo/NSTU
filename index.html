@@ -580,6 +580,7 @@ dialog{border-radius:20px}
  .task,.book,.lk,.tcard,.evc{border-radius:14px}
  dialog{border-radius:18px}
 }
+.acc-security{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.acc-security .sub{line-height:1.45}
 </style>
 </head>
 <body>
@@ -2460,12 +2461,11 @@ async function loadAccountSecurity(){
   var x=r.data.session,exp=x.expires_at?new Date(x.expires_at*1000):null;
   el.innerHTML='<b>Текущий сеанс активен</b><br>'+(exp?'Токен доступа действителен до '+esc(exp.toLocaleString('ru-RU')):'Срок действия токена не определён');
 }
-async function endOtherAccountSessions(){
-  if(!armed){armed=true;toast('Нажмите ещё раз, чтобы подтвердить завершение остальных сеансов');return}
-  armed=false;
-  var b=document.querySelector('[data-a="endOtherSessions"]');if(b)b.disabled=true;
+async function endOtherAccountSessions(b){
+  if(!armed){armed=true;if(b)b.textContent='Подтвердить завершение сеансов';return}
+  armed=false;if(b){b.disabled=true;b.textContent='Завершаем сеансы…'}
   var r=await sb.auth.signOut({scope:'others'});
-  if(b)b.disabled=false;
+  if(b){b.disabled=false;b.textContent='Завершить сеансы на других устройствах'}
   if(r.error){toast('Не удалось завершить другие сеансы: '+r.error.message);return}
   toast('Все остальные сеансы завершены');loadAccountSecurity();
 }
@@ -2673,7 +2673,7 @@ document.addEventListener('click',function(e){
   else if(a==='doup')doUp();
   else if(a==='dosetpw')doSetPw();
   else if(a==='chpw'){amode='reset';drawAcc()}
-  else if(a==='endOtherSessions')endOtherAccountSessions();
+  else if(a==='endOtherSessions')endOtherAccountSessions(el);
   else if(a==='admreset')admReset();
   else if(a==='logout'){sb.auth.signOut();$('dData').close()}
   else if(a==='delacc'){
