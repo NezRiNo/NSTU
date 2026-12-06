@@ -418,6 +418,9 @@ body.ic #authBtn:not(.authb){min-width:44px;padding-left:12px;padding-right:12px
 .atx{min-width:0}.atx b{display:block;font-weight:600;font-size:14px;line-height:1.2}
 .atx small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.3}
 .atb{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--acc);color:var(--bg);font-size:12px;font-weight:600;display:grid;place-items:center}
+.mygrade,.mygrade-form{display:grid;gap:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px;box-shadow:var(--sh)}
+.mygrade>div:first-child strong{font-family:Unbounded,Onest,sans-serif;font-size:23px;font-weight:600;display:block;line-height:1.2}.mygrade>div:first-child small{font-size:11px;color:var(--mut)}
+.mygrade-result{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;color:var(--mut);font-size:13px}.mygrade-result b{font-size:20px;color:var(--ok);font-family:Unbounded,Onest,sans-serif}
 .tv>div{border-top:0!important;padding-top:0!important}.tv>div>.vsec:first-child{display:none}
 .trrow,.lgrow{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}
 .trrow small,.lgrow small{display:block;color:var(--mut);font-size:12px}
@@ -1509,7 +1512,7 @@ thumbs:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="
 };
 function toolTitle(id){
   if(id==='trash')return 'Корзина'+(S.trash.length?' ('+S.trash.length+')':'');
-  return {log:'Журнал изменений',admins:'Администраторы',backup:'Резервная копия',reset:'Сброс пароля',thumbs:'Превью фото'}[id]||'Настройки';
+  return {grades:'Мои баллы',log:'Журнал изменений',admins:'Администраторы',backup:'Резервная копия',reset:'Сброс пароля',thumbs:'Превью фото'}[id]||'Настройки';
 }
 function atile(id,sub,badge){
   return '<button class="atile" data-a="acctool" data-id="'+id+'"><span class="ati"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AT_ICO[id]+'</svg></span><span class="atx"><b>'+toolTitle(id).replace(/ \(\d+\)$/,'')+'</b><small>'+sub+'</small></span>'+(badge?'<span class="atb">'+badge+'</span>':'')+'</button>';
@@ -1541,7 +1544,49 @@ function backupTools(){
 function resetTools(){
   return '<div style="'+BOX+'"><div class="vsec">Сброс пароля студента</div><div class="r2"><label>Ник<input id="aNick2" autocomplete="off"></label><label>Новый пароль<input id="aPass2" type="text" autocomplete="off"></label></div><button class="btn sm" data-a="admreset" style="justify-self:start">Поставить пароль</button></div>';
 }
+function gradeTeachers(sid){
+  return teacherList().filter(function(o){return o.rec&&o.subs[sid]}).map(function(o){return o.rec});
+}
+function gradeFor(points,teacher){
+  var rows=teacher&&Array.isArray(teacher.grade_breakdown)?teacher.grade_breakdown.slice():[];
+  rows=rows.filter(function(x){return Number.isFinite(Number(x.points))&&['3','4','5'].indexOf(String(x.grade))>=0}).sort(function(a,b){return Number(a.points)-Number(b.points)});
+  var hit=null;
+  rows.forEach(function(x){if(Number(points)>=Number(x.points))hit=x});
+  return hit?String(hit.grade):'';
+}
+function gradeSubjectName(id){var x=subj(id);return x?x.name:'Удалённая дисциплина'}
+function gradesView(){
+  PROFILE.myGrades=Array.isArray(PROFILE.myGrades)?PROFILE.myGrades:[];
+  var h='<div style="display:grid;gap:12px"><div class="sub">Вводи свои баллы вручную. Если у выбранного преподавателя есть разбалловка, отметка появится автоматически.</div>';
+  if(PROFILE.myGrades.length){
+    h+=PROFILE.myGrades.map(function(g){
+      var t=S.teachers.find(function(x){return x.id===g.teacher_id}),grade=gradeFor(g.points,t),sub=subj(g.subject_id);
+      return '<div class="mygrade"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><b>'+esc(gradeSubjectName(g.subject_id))+'</b><div class="sub" style="font-size:12px;margin-top:3px">'+esc(t?t.name:(g.teacher_name||'Преподаватель не выбран'))+'</div></div><div style="text-align:right;flex:none"><strong>'+esc(g.points)+'</strong><small>баллов</small></div></div>'+(grade?'<div class="mygrade-result"><span>Текущая отметка</span><b>'+grade+'</b></div>':'<div class="sub" style="font-size:12px">Отметка пока не определяется по разбалловке</div>')+'<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn sm" data-a="gradeEdit" data-id="'+esc(g.id)+'">Изменить</button><button class="btn sm dng" data-a="gradeDelete" data-id="'+esc(g.id)+'">Удалить</button></div></div>';
+    }).join('');
+  }else h+='<div class="empty"><b>Пока нет баллов</b>Добавь дисциплину и укажи свой результат.</div>';
+  if(ui.gradeDraft){
+    var d=ui.gradeDraft,opts=S.subjects.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===d.subject_id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
+    var ts=gradeTeachers(d.subject_id),topt=ts.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===d.teacher_id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
+    h+='<div class="mygrade-form"><b>'+(d.id?'Изменить результат':'Новая дисциплина')+'</b><label>Дисциплина<select id="gradeSubject"><option value="">Выбери дисциплину</option>'+opts+'</select></label><label>Преподаватель<select id="gradeTeacher"><option value="">Не выбран</option>'+topt+'</select></label><label>Количество баллов<input id="gradePoints" type="number" inputmode="decimal" min="0" step="any" value="'+esc(d.points)+'" placeholder="Например, 78"></label>'+(d.subject_id&&ts.length===0?'<div class="sub">Для этой дисциплины пока нет привязанных преподавателей в разделе «Люди».</div>':'')+'<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn sm" data-a="gradeCancel">Отмена</button><button class="btn sm pri" data-a="gradeSave">Сохранить</button></div></div>';
+  }
+  h+='<button class="btn pri" data-a="gradeNew">＋ Добавить дисциплину</button></div>';
+  return h;
+}
+function gradeSave(){
+  var d=ui.gradeDraft;if(!d)return;
+  var sid=$('gradeSubject').value,tid=$('gradeTeacher').value,raw=$('gradePoints').value;
+  var points=Number(String(raw).replace(',','.'));
+  if(!sid){toast('Выбери дисциплину');return}
+  if(raw.trim()===''||!Number.isFinite(points)||points<0){toast('Введи корректное количество баллов');return}
+  var teacher=S.teachers.find(function(x){return x.id===tid});
+  var row={id:d.id||uid(),subject_id:sid,teacher_id:tid||'',teacher_name:teacher?teacher.name:'',points:points};
+  PROFILE.myGrades=Array.isArray(PROFILE.myGrades)?PROFILE.myGrades:[];
+  var ix=PROFILE.myGrades.findIndex(function(x){return x.id===row.id});
+  if(ix>=0)PROFILE.myGrades[ix]=row;else PROFILE.myGrades.push(row);
+  ui.gradeDraft=null;ui.gradeDeleteConfirm='';saveDone();drawAcc();toast('Баллы сохранены');
+}
 function toolView(id){
+  if(id==='grades')return gradesView();
   if(!ADMIN)return '';
   if(id==='trash')return trashTools();
   if(id==='log')return logTools();
@@ -1685,6 +1730,7 @@ function accOverview(){
     return L.length?'<div class="dsr"><div class="dsrt"><span><i class="sd" style="background:'+esc(sj.color)+'"></i>'+esc(sj.name)+'</span><span>'+d+'/'+L.length+'</span></div><div class="dsrb"><i style="width:'+Math.round(d/L.length*100)+'%;background:'+esc(sj.color)+'"></i></div></div>':'';
   }).join('');
   if(rows)h+='<div style="display:grid;gap:10px"><div class="vsec">По дисциплинам</div>'+rows+'</div>';
+  h+='<button class="atile" data-a="acctool" data-id="grades" style="width:100%;min-height:0;flex-direction:row;align-items:center;gap:12px"><span class="ati"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 15v-3m4 3V7m4 8v-5"/></svg></span><span class="atx"><b>Мои баллы</b><small>Баллы и отметки по дисциплинам</small></span></button>';
   var ng=S.events.filter(function(e){return GOING[e.id]&&!evPast(e)}).length,nt=S.tasks.filter(function(t){return isLive(t)&&!t.done&&t.due&&new Date(t.due)>new Date()}).length;
   h+='<div style="display:grid;gap:8px"><div class="vsec">В календарь телефона</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="icsTasks">Мои дедлайны ('+nt+')</button><button class="btn sm" data-a="icsGo">События «Иду» ('+ng+')</button></div><div class="sub">Файл .ics с напоминаниями за день и за несколько часов.</div></div>';
   return h;
@@ -2594,7 +2640,12 @@ document.addEventListener('click',function(e){
   else if(a==='avpick')$('avFile').click();
   else if(a==='avreset'){delete PROFILE.avatar;afterProfile()}
   else if(a==='accset'){ui.accView='set';drawAcc();if(OWNER)loadAdmins()}
-  else if(a==='accback'){armed=false;ui.accView=(ui.accView||'').indexOf('t:')===0?'set':'ov';drawAcc();$('dDataB').scrollTop=0}
+  else if(a==='accback'){armed=false;ui.gradeDraft=null;ui.gradeDeleteConfirm='';ui.accView=(ui.accView||'').indexOf('t:')===0?'ov':'ov';drawAcc();$('dDataB').scrollTop=0}
+  else if(a==='gradeNew'){ui.gradeDraft={id:'',subject_id:'',teacher_id:'',points:''};drawAcc()}
+  else if(a==='gradeEdit'){var gr=(PROFILE.myGrades||[]).find(function(x){return x.id===id});if(gr){ui.gradeDraft={id:gr.id,subject_id:gr.subject_id,teacher_id:gr.teacher_id||'',points:String(gr.points)};drawAcc()}}
+  else if(a==='gradeCancel'){ui.gradeDraft=null;drawAcc()}
+  else if(a==='gradeSave'){gradeSave()}
+  else if(a==='gradeDelete'){if(ui.gradeDeleteConfirm!==id){ui.gradeDeleteConfirm=id;el.textContent='Точно удалить?';return}PROFILE.myGrades=(PROFILE.myGrades||[]).filter(function(x){return x.id!==id});ui.gradeDeleteConfirm='';saveDone();drawAcc();toast('Запись удалена')}
   else if(a==='dntoggle'){ui.dn=!ui.dn;render()}
   else if(a==='dnsub'){ui.dnS=(ui.dnS===id||id==='all')?'all':id;render()}
   else if(a==='dnwk'){ui.dnW=ui.dnW||{};ui.dnW[id]=el.getAttribute('aria-expanded')!=='true';render()}
@@ -2673,6 +2724,8 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('change',function(e){
+  if(e.target.id==='gradeSubject'){if(ui.gradeDraft){ui.gradeDraft.subject_id=e.target.value;ui.gradeDraft.teacher_id='';drawAcc()}return}
+  if(e.target.id==='gradeTeacher'){if(ui.gradeDraft){ui.gradeDraft.teacher_id=e.target.value;drawAcc()}return}
   if(e.target.id==='lectureSubjectFilter'){ui.lecFilter=e.target.value;if(lectureFolderView&&ui.lecFilter!=='all'&&lectureFolderInfo(lectureFolderView).sid!==ui.lecFilter)lectureFolderView='';renderLectures();return}
   if(e.target.id==='lectureFolderSubject'){drawFolderLectureChoices(e.target.value,[]);return}
   if(e.target.id==='lecSub'){var fs=$('lecFolder'),old=fs?fs.value:'';if(fs)fs.innerHTML=lectureFolderSelect(e.target.value,old);return}
@@ -2698,7 +2751,8 @@ document.addEventListener('change',function(e){
 });
 document.addEventListener('input',function(e){
   var el=e.target;
-  if(el.dataset&&el.dataset.l){var l=les[+el.dataset.i];if(l)l[el.dataset.l]=el.dataset.l==='day'?+el.value:el.value}
+  if(el.id==='gradePoints'){if(ui.gradeDraft)ui.gradeDraft.points=el.value}
+  else if(el.dataset&&el.dataset.l){var l=les[+el.dataset.i];if(l)l[el.dataset.l]=el.dataset.l==='day'?+el.value:el.value}
   else if(el.dataset&&el.dataset.opt){OPTS[el.dataset.opt]=el.checked;PROFILE.opts=Object.assign({},OPTS);try{localStorage.setItem('uchyoba-opts',JSON.stringify(OPTS))}catch(e){}saveDone();render();if($('dData').open&&/^t:/.test(ui.accView||''))drawAcc()}
   else if(el.dataset&&el.dataset.c!==undefined){var cc=cons[+el.dataset.i];if(cc){cc[el.dataset.c]=el.value;if(el.dataset.c==='when')drawCons()}}
   else if(el.id==='tSub'){var tt=$('tTeach');if(tt)tt.innerHTML=teacherOpts(el.value,'')}
