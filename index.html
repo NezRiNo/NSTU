@@ -1067,7 +1067,7 @@ function renderCal(){
     var cnt=(by[k]||[]).length;
     h+='<button class="cd'+(!week&&d.getMonth()!==curMo?' o':'')+(k===td?' t':'')+(k===ui.day?' s':'')+'" data-a="day" data-id="'+k+'" aria-label="'+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(cnt?', заданий: '+cnt:'')+((evBy[k]||[]).length?', событий: '+evBy[k].length:'')+(ses.length?', дат сессии: '+ses.length:'')+'"><span class="n" style="'+ring+'">'+d.getDate()+'</span><span class="dots">'+dots+'</span></button>';
   });
-  h+='</div><div class="cal-legend"><span><i class="cal-legend-today"></i>Сегодня</span><span><i class="cal-legend-task"></i>Задание</span><span><i class="cal-legend-event"></i>Событие</span><span><i class="cal-legend-session"></i>Сессия</span></div>'+((open||ui.wk)?'<button class="btn sm" data-a="ctoday" style="width:100%;margin-top:8px">Сегодня</button>':'')+'</div>';
+  h+='</div>'+((open||ui.wk)?'<button class="btn sm" data-a="ctoday" style="width:100%;margin-top:8px">Сегодня</button>':'')+'</div>';
   $('cal').innerHTML=h;
 }
 function renderDay(){
