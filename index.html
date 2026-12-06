@@ -1700,7 +1700,7 @@ function accSettings(){
   var sel=function(id,label,opts,val){return '<label>'+label+'<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'};
   return '<div style="display:grid;gap:12px">'+
   '<div style="display:grid;gap:8px"><div class="vsec">Фото профиля</div><div style="display:flex;gap:12px;align-items:center">'+(hasAv?avatarH(44):'')+'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="avpick">'+(hasAv?'Заменить фото':'Добавить фото')+'</button>'+(hasAv?'<button class="btn sm" data-a="avreset">Убрать фото</button>':'')+'</div></div><input type="file" id="avFile" accept="image/*" hidden></div>'+
-  '<div class="vsec">Безопасность аккаунта</div><div class="acc-security"><div id="accSessionInfo" class="sub">Проверяем текущий сеанс…</div><button class="btn sm" data-a="endOtherSessions">Завершить сеансы на других устройствах</button><div class="sub">Текущий сеанс останется активным. Список устройств и их местоположение приложение не получает.</div></div>'+
+  '<div class="vsec">Безопасность аккаунта</div><div class="acc-security"><div id="accSessionInfo" class="sub">Проверяем текущий сеанс…</div></div>'+
   fsPicker(P.fs||'m')+
   viewOpts()+
   (ADMIN?adminGrid():'')+(canInstall()?'<div><button class="btn sm" data-a="install">Установить приложение</button></div>':'')+'<div style="display:flex;gap:14px;flex-wrap:wrap"><button class="lnk" data-a="chpw" style="padding:0">Сменить пароль</button>'+(ADMIN?'':'<button class="lnk" data-a="delacc" style="padding:0;color:var(--bad)">Удалить аккаунт</button>')+'</div></div>';
@@ -2461,14 +2461,6 @@ async function loadAccountSecurity(){
   var x=r.data.session,exp=x.expires_at?new Date(x.expires_at*1000):null;
   el.innerHTML='<b>Текущий сеанс активен</b><br>'+(exp?'Токен доступа действителен до '+esc(exp.toLocaleString('ru-RU')):'Срок действия токена не определён');
 }
-async function endOtherAccountSessions(b){
-  if(!armed){armed=true;if(b)b.textContent='Подтвердить завершение сеансов';return}
-  armed=false;if(b){b.disabled=true;b.textContent='Завершаем сеансы…'}
-  var r=await sb.auth.signOut({scope:'others'});
-  if(b){b.disabled=false;b.textContent='Завершить сеансы на других устройствах'}
-  if(r.error){toast('Не удалось завершить другие сеансы: '+r.error.message);return}
-  toast('Все остальные сеансы завершены');loadAccountSecurity();
-}
 async function admReset(){
   aerr('');amsgs('');var n=$('aNick2').value.trim(),p=$('aPass2').value;
   if(!n||p.length<8){aerr('Введите ник и пароль не короче 8 символов');return}
@@ -2672,7 +2664,6 @@ document.addEventListener('click',function(e){
   else if(a==='doup')doUp();
   else if(a==='dosetpw')doSetPw();
   else if(a==='chpw'){amode='reset';drawAcc()}
-  else if(a==='endOtherSessions')endOtherAccountSessions(el);
   else if(a==='admreset')admReset();
   else if(a==='logout'){sb.auth.signOut({scope:'local'});$('dData').close()}
   else if(a==='delacc'){
