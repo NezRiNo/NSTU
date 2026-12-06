@@ -498,6 +498,20 @@ body.ic #authBtn:not(.authb){min-width:44px;padding-left:12px;padding-right:12px
  .ban2 .bc{display:none}
 }
 
+
+/* НГТУ+ lavender dark theme — one consistent theme on desktop and mobile */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#191b20;--grid:#24262d;--card:#23262d;--ink:#eeedf3;--mut:#a6a5b1;
+ --line:#383a45;--acc:#b9aedf;--acc2:#343044;
+ --bad:#f09aa5;--ok:#91c9ad;--warn:#e6bd83;
+ --sh:0 1px 2px rgba(0,0,0,.24),0 6px 18px rgba(0,0,0,.16);
+}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+.btn:hover,.cd:hover,.ch button:hover{background:var(--acc2)}
+.nav.on{background:var(--card)}
+.cd.t .n{color:#211e2a}
+
 /* НГТУ+ medium visual refresh: neutral surfaces and calmer hierarchy */
 :root{
  --bg:#f4f5f6;--grid:#e9eaec;--card:#fff;--ink:#202328;--mut:#747982;
@@ -557,7 +571,6 @@ dialog{border-radius:20px}
   <div class="brand"><img src="icon-nstu.png" width="40" height="40" alt="НГТУ+" style="display:block;border-radius:12px"><div><h1>НГТУ+</h1><div class="sub" id="today"></div></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
     <button class="btn ico" data-a="sopen" aria-label="Поиск" title="Поиск"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5L16 16"/></svg></button>
-    <button class="btn ico" data-a="theme" aria-label="Сменить тему" title="Светлая или тёмная тема"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 2a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
     <button class="btn" data-a="auth" id="authBtn">Войти</button>
   </div>
 </header>
@@ -1590,9 +1603,7 @@ function avatarH(px){
 }
 function applyProfile(){
   if(USER){
-    var h=document.documentElement,th=PROFILE.theme;
-    if(th==='light'||th==='dark'){h.dataset.theme=th;try{localStorage.setItem('uchyoba-theme',th)}catch(e){}}
-    else if(th==='auto'){h.removeAttribute('data-theme');try{localStorage.removeItem('uchyoba-theme')}catch(e){}}
+    var h=document.documentElement;h.dataset.theme='dark';PROFILE.theme='dark';try{localStorage.setItem('uchyoba-theme','dark')}catch(e){}
     if(PROFILE.opts){OPTS=Object.assign({},DEF_OPTS,PROFILE.opts);try{localStorage.setItem('uchyoba-opts',JSON.stringify(OPTS))}catch(e){}}
     h.dataset.fs=PROFILE.fs||'m';try{localStorage.setItem('uchyoba-fs',PROFILE.fs||'m')}catch(e){}
   }
@@ -2600,7 +2611,6 @@ document.addEventListener('click',function(e){
   else if(a==='zoomF'){$('lbi').src=files[+el.dataset.i].d;$('lb').showModal()}
   else if(a==='delTask')delTask(el);
   else if(a==='delSub')delSub(el);
-  else if(a==='theme'){var r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark';try{localStorage.setItem('uchyoba-theme',r.dataset.theme)}catch(e){}if(USER){PROFILE.theme=r.dataset.theme;saveDone()}setTC()}
   else if(a==='auth'){if(sb){if(!USER&&amode==='reset')amode='in';accOpen()}}
   else if(a==='amode'){amode=id;drawAcc()}
   else if(a==='doin')doIn();
@@ -2680,7 +2690,7 @@ document.addEventListener('drop',function(e){var d=e.target.closest&&e.target.cl
 ['dSearch','dTask','dSub','dBook','dLecture','dLink','dTeach','dEv','dDisc','dView','dData','dSession','lb'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)this.close()})});
 try{var o0=JSON.parse(localStorage.getItem('uchyoba-opts'));if(o0)OPTS=Object.assign({},DEF_OPTS,o0)}catch(e){}
 try{var fs0=localStorage.getItem('uchyoba-fs');if(fs0)document.documentElement.dataset.fs=fs0}catch(e){}
-try{var th0=localStorage.getItem('uchyoba-theme');if(th0==='light'||th0==='dark')document.documentElement.dataset.theme=th0}catch(e){}
+document.documentElement.dataset.theme='dark';try{localStorage.setItem('uchyoba-theme','dark')}catch(e){}
 try{var cs0=JSON.parse(localStorage.getItem('uchyoba-cache'));if(cs0&&cs0.subjects){S={subjects:cs0.subjects,tasks:cs0.tasks||[],books:cs0.books||[],links:cs0.links||[],teachers:cs0.teachers||[],events:cs0.events||[],lectures:cs0.lectures||[],trash:[],cfg:cs0.cfg||{}};S.tasks.forEach(function(t){t.done=!!DONE[t.id]});LOADING=false}}catch(e){}
 render();
 (function(){var pend=0,app=document.querySelector('.app');refreshAuthBtn();decorate();new MutationObserver(function(){if(!pend)pend=requestAnimationFrame(function(){pend=0;decorate()})}).observe(app,{childList:true,subtree:true})})();
