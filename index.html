@@ -790,7 +790,7 @@ function taskH(t,di){
   (t.files||[]).forEach(function(f,i){
     if(f.t.indexOf('image/')===0)th+=OPTS.thumbs?'<img class="th" loading="lazy" data-a="zoom" data-id="'+t.id+'" data-i="'+i+'" src="'+esc(f.th||f.d)+'" alt="'+esc(f.n)+'">':'';
     else if(f.ref)fl+=refChip(f,true);
-    else fl+='<a class="file" href="'+f.d+'" download="'+esc(f.n)+'" data-a="none">'+esc(f.n)+'</a>';
+    else fl+='<a class="file" href="'+esc(f.d)+'" download="'+esc(f.n)+'" data-a="none">'+esc(f.n)+'</a>';
   });
   var badges=pubBadge(t)+(t.prio==='h'?'<span class="pr h">Важно</span>':t.prio==='l'?'<span class="pr">Не срочно</span>':'')+(NOTES[t.id]?'<span class="pr">Заметка</span>':'');
   var chk='<button class="chk" data-a="toggle" data-id="'+t.id+'" aria-label="Отметить выполненным">'+(t.done?'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5l3 3 7-7" stroke="#fff" stroke-width="2" fill="none"/></svg>':'')+'</button>';
