@@ -243,8 +243,7 @@ body.admin .grip{display:inline-block}
 .avs{display:inline-grid;place-items:center;border-radius:50%;object-fit:cover;flex:none;overflow:hidden;line-height:1}
 .authb{display:inline-flex;gap:8px;align-items:center}
 .bar2{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--ok)}
-.soon{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:6px}.acc-tabs{display:flex;gap:6px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px}.acc-tabs button{flex:1;min-width:0;border:0;border-radius:9px;padding:9px 10px;background:transparent;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}.acc-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}@media(max-width:520px){.acc-tabs button{padding:10px 6px}.acc-next-item{padding:9px 10px}}.acc-next{display:grid;gap:9px}.acc-next-list{display:grid;gap:7px}.acc-next-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}.acc-next-item>i{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none}.acc-next-item>span{display:grid;gap:3px;min-width:0}.acc-next-item b{font-size:13px;font-weight:600;overflow-wrap:anywhere}.acc-next-item small{font-size:12px;color:var(--mut);overflow-wrap:anywhere}.acc-next-empty{padding:12px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:13px;text-align:center}
-html[data-fs="l"] body{zoom:1.12}html[data-fs="xl"] body{zoom:1.25}
+.soon{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:6px}html[data-fs="l"] body{zoom:1.12}html[data-fs="xl"] body{zoom:1.25}
 .acd summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}.acd[open] summary{margin-bottom:10px}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .btn.pri:hover{background:var(--acc);filter:brightness(1.08)}
@@ -1685,19 +1684,8 @@ function accOverview(){
     return L.length?'<div class="dsr"><div class="dsrt"><span><i class="sd" style="background:'+esc(sj.color)+'"></i>'+esc(sj.name)+'</span><span>'+d+'/'+L.length+'</span></div><div class="dsrb"><i style="width:'+Math.round(d/L.length*100)+'%;background:'+esc(sj.color)+'"></i></div></div>':'';
   }).join('');
   if(rows)h+='<div style="display:grid;gap:10px"><div class="vsec">По дисциплинам</div>'+rows+'</div>';
-  var upcoming=soonList();
-  h+='<section class="acc-next"><div class="vsec">Ближайшее</div>'+(upcoming.length?'<div class="acc-next-list">'+upcoming.slice(0,5).map(function(x){return '<div class="acc-next-item"><i style="background:'+esc(x.c||'var(--acc)')+'"></i><span><b>'+esc(x.title)+'</b><small>'+esc(x.label)+'</small></span></div>'}).join('')+'</div>':'<div class="acc-next-empty">Пока нет ближайших дедлайнов и событий</div>')+'</section>';
   var ng=S.events.filter(function(e){return GOING[e.id]&&!evPast(e)}).length,nt=S.tasks.filter(function(t){return isLive(t)&&!t.done&&t.due&&new Date(t.due)>new Date()}).length;
   h+='<div style="display:grid;gap:8px"><div class="vsec">В календарь телефона</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="icsTasks">Мои дедлайны ('+nt+')</button><button class="btn sm" data-a="icsGo">События «Иду» ('+ng+')</button></div><div class="sub">Файл .ics с напоминаниями за день и за несколько часов.</div></div>';
-  return h;
-}
-function accActivity(){
-  var items=soonList();
-  var tasks=items.filter(function(x){return x.k==='task'}).length,events=items.filter(function(x){return x.k==='ev'}).length;
-  var h='<div style="display:grid;gap:12px"><div class="ovs"><div class="ovc"><b>'+tasks+'</b><span>дедлайнов</span></div><div class="ovc"><b>'+events+'</b><span>событий</span></div><div class="ovc"><b>'+items.length+'</b><span>всего</span></div></div>';
-  h+='<div class="vsec">Предстоящая активность</div>';
-  h+=items.length?'<div class="acc-next-list">'+items.slice(0,20).map(function(x){return '<div class="acc-next-item"><i style="background:'+esc(x.c||'var(--acc)')+'"></i><span><b>'+esc(x.title)+'</b><small>'+esc(x.label)+'</small></span></div>'}).join('')+'</div>':'<div class="acc-next-empty">Пока нет предстоящих дедлайнов и событий</div>';
-  h+='<div class="sub">Здесь отображаются ваши активные задания и события, на которые вы записались.</div></div>';
   return h;
 }
 function fsPicker(cur){
@@ -2406,10 +2394,10 @@ function drawAcc(){
     F.innerHTML=cancel+'<button class="btn pri" data-a="dosetpw">Сохранить</button>';return;
   }
   if(USER){
-    var av=ui.accView||'ov',tool=av.indexOf('t:')===0?av.slice(2):'',setv=av==='set'||!!tool,activity=av==='activity';
+    var av=ui.accView||'ov',tool=av.indexOf('t:')===0?av.slice(2):'',setv=av==='set'||!!tool;
     var gear='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 5h8M13 5h1M2 11h1M6 11h8"/><circle cx="11.5" cy="5" r="1.5"/><circle cx="4.5" cy="11" r="1.5"/></svg>';
     H.innerHTML=setv?'<span style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="min-width:0;overflow-wrap:anywhere">'+(tool?esc(toolTitle(tool)):'Настройки')+'</span><button class="btn sm" data-a="accback" style="flex:none">‹ Назад</button></span>':'<span style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="display:inline-flex;gap:10px;align-items:center;min-width:0">'+avatarH(34)+'<span style="min-width:0;overflow-wrap:anywhere">'+esc(shownName(USER))+(ADMIN?' <span class="pr h">Администратор</span>':'')+'</span></span><button class="btn sm" data-a="accset" style="display:inline-flex;gap:6px;align-items:center;flex:none">'+gear+'Настройки</button></span>';
-    B.innerHTML=(tool?'<div class="tv" style="display:grid;gap:14px">'+toolView(tool)+'</div>':setv?accSettings():'<div class="acc-tabs"><button class="'+(!activity?'on':'')+'" data-a="accview" data-id="ov">Обзор</button><button class="'+(activity?'on':'')+'" data-a="accview" data-id="activity">Активность</button></div>'+(activity?accActivity():accOverview()))+msgs;
+    B.innerHTML=(tool?'<div class="tv" style="display:grid;gap:14px">'+toolView(tool)+'</div>':setv?accSettings():accOverview())+msgs;
     F.innerHTML=cancel+'<button class="btn pri" data-a="logout">Выйти</button>';return;
   }
   var v0=$('aNick')?$('aNick').value:'';
@@ -2590,7 +2578,6 @@ document.addEventListener('click',function(e){
   else if(a==='avpick')$('avFile').click();
   else if(a==='avreset'){delete PROFILE.avatar;afterProfile()}
   else if(a==='accset'){ui.accView='set';drawAcc();if(OWNER)loadAdmins()}
-  else if(a==='accview'){ui.accView=id==='activity'?'activity':'ov';drawAcc();$('dDataB').scrollTop=0}
   else if(a==='accback'){armed=false;ui.accView=(ui.accView||'').indexOf('t:')===0?'set':'ov';drawAcc();$('dDataB').scrollTop=0}
   else if(a==='dntoggle'){ui.dn=!ui.dn;render()}
   else if(a==='dnsub'){ui.dnS=(ui.dnS===id||id==='all')?'all':id;render()}
