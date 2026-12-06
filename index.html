@@ -159,7 +159,7 @@ aside{gap:14px}
 .cd{border:0;background:transparent;border-radius:8px;padding:2px 0;min-height:36px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
 .cd:hover{background:var(--acc2)}
 .cd.o{opacity:.4}
-.cd.s{background:var(--acc2);box-shadow:inset 0 0 0 2px var(--acc)}
+.cd.s{background:color-mix(in srgb,var(--acc) 7%,transparent);box-shadow:none}
 .cd .n{width:25px;height:25px;line-height:21px;border-radius:7px;font-weight:500;box-sizing:border-box}
 .cd.t .n{background:var(--acc);color:var(--bg);font-weight:700}
 .dots{display:flex;gap:2px;justify-content:center;height:6px}
@@ -444,9 +444,9 @@ body.ic #authBtn:not(.authb){min-width:44px;padding-left:12px;padding-right:12px
 .cd{min-width:0;min-height:40px;border:0;border-radius:8px;padding:2px 0;gap:2px;overflow:visible;transition:background .14s ease,box-shadow .14s ease}
 .cd .n{width:25px;height:25px;line-height:21px;border-radius:7px;font-size:12px;font-weight:500;box-sizing:border-box;flex:none}
 .cd.o{opacity:.38}
-.cd.s{background:var(--acc2);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.cd.s{background:color-mix(in srgb,var(--acc) 7%,transparent);box-shadow:none}
 .cd.t .n{background:var(--acc);color:#191b20;font-weight:700}
-.cd.t.s{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.cd.t.s{box-shadow:none}
 .cd:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .dots{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:7px;min-width:0;max-width:100%;overflow:hidden;flex-wrap:nowrap;white-space:nowrap}
 .dots i{display:block;width:6px;height:6px;min-width:6px;max-width:6px;flex:0 0 6px;border-radius:50%;background:var(--c);box-sizing:border-box}
@@ -1081,9 +1081,9 @@ function renderCal(){
   var h='<div class="calw"><div class="ch"><button data-a="'+nav+'" data-id="-1" aria-label="Назад">‹</button><button class="ct" data-a="ctog" aria-expanded="'+open+'">'+title.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})+' '+(open?'▴':'▾')+'</button><button data-a="'+nav+'" data-id="1" aria-label="Вперёд">›</button></div><div class="cg">'+DAYS.map(function(d){return '<div class="wd">'+d+'</div>'}).join('');
   days.forEach(function(d){
     var k=ymd(d),L=(by[k]||[]).slice().sort(function(a,b){return a.done-b.done}).slice(0,4);
-    var ses=(sesBy[k]||[]),colors=sessionColorSet(k),ring='',sessionConsult=ses.length>0&&ses.every(function(e){return String(e.title||e.kind||'').toLowerCase()==='консультация';}),sessionBorder=sessionConsult?'dashed':'solid';
-    if(colors.length===1)ring='border:2px '+sessionBorder+' '+colors[0]+';border-radius:7px;outline:2px solid var(--card);outline-offset:1px;box-shadow:0 0 0 1px rgba(255,255,255,.28);background:color-mix(in srgb, '+colors[0]+' 18%, var(--card));';
-    else if(colors.length>1){var stops=colors.map(function(color,j){return color+' '+(j*100/colors.length)+'% '+((j+1)*100/colors.length)+'%'}).join(','),softStops=colors.map(function(color,j){return 'color-mix(in srgb, '+color+' 18%, var(--card)) '+(j*100/colors.length)+'% '+((j+1)*100/colors.length)+'%'}).join(',');ring='border:2px '+sessionBorder+' transparent;outline:2px solid var(--card);outline-offset:1px;box-shadow:0 0 0 1px rgba(255,255,255,.28);border-radius:7px;background:conic-gradient('+softStops+') padding-box,conic-gradient('+stops+') border-box;'}
+    var ses=(sesBy[k]||[]),colors=sessionColorSet(k),ring='',sessionConsult=ses.length>0&&ses.every(function(e){return String(e.title||e.kind||'').trim().toLowerCase()==='консультация';}),sessionBorder=sessionConsult?'dashed':'solid';
+    if(colors.length===1)ring='border:2px '+sessionBorder+' '+colors[0]+';border-radius:7px;background:color-mix(in srgb, '+colors[0]+' 16%, var(--card));';
+    else if(colors.length>1){var stops=colors.map(function(color,j){return color+' '+(j*100/colors.length)+'% '+((j+1)*100/colors.length)+'%'}).join(','),softStops=colors.map(function(color,j){return 'color-mix(in srgb, '+color+' 13%, var(--card)) '+(j*100/colors.length)+'% '+((j+1)*100/colors.length)+'%'}).join(',');ring='border:2px '+sessionBorder+' '+colors[0]+';border-radius:7px;background:linear-gradient(135deg,'+softStops+');';}
     var markerItems=L.map(function(t){var s=subj(t.sid);return '<i style="--c:'+(s?s.color:'#8a8f98')+(t.done?';opacity:.38':'')+'"></i>'}).concat((evBy[k]||[]).map(function(e){return '<i class="rg" style="--c:'+(EK[e.kind]||EK['Другое'])+'"></i>'}));var dots=markerItems.length>4?markerItems.slice(0,3).join('')+'<i class="more" aria-label="Есть ещё события"></i>':markerItems.join('');
     var cnt=(by[k]||[]).length;
     h+='<button class="cd'+(!week&&d.getMonth()!==curMo?' o':'')+(k===td?' t':'')+(k===ui.day?' s':'')+'" data-a="day" data-id="'+k+'" aria-label="'+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(cnt?', заданий: '+cnt:'')+((evBy[k]||[]).length?', событий: '+evBy[k].length:'')+(ses.length?', дат сессии: '+ses.length:'')+'"><span class="n" style="'+ring+'">'+d.getDate()+'</span><span class="dots">'+dots+'</span></button>';
