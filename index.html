@@ -213,7 +213,6 @@ dialog{max-height:94dvh}.db{max-height:calc(94dvh - 140px)}
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);border-left:5px solid var(--c);min-width:0}
 .av{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--c) 20%,transparent);display:grid;place-items:center;font-weight:700;flex:none}
 .trow{font-size:14px;margin-top:8px;overflow-wrap:anywhere}.trow small{display:block;color:var(--mut);font-size:12px}.trow a{color:var(--acc)}
-.gradebox{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font-size:13px}.gradehead{color:var(--mut);font-size:12px;margin-bottom:5px}.graderows{display:flex;flex-wrap:wrap;gap:5px}.gradeitem{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);white-space:nowrap}.gradeitem b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;padding:2px 8px;border-radius:999px;font-weight:700;line-height:1.35}.gradeitem.g3 b{background:#ffd24d;color:#594000}.gradeitem.g4 b{background:#b8e85b;color:#294900}.gradeitem.g5 b{background:#35c96f;color:#064b27}.gradeedit{display:grid;gap:8px}.graderow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}.graderow label{min-width:0}.graderow select,.graderow input{width:100%;min-width:0}.gradeedithead{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;color:var(--mut);font-size:12px}.gradeempty{color:var(--mut);font-size:12px}
 @media (max-width:820px){.srow .seg button{font-size:13px;padding:9px 4px;white-space:nowrap}}
 #dTeach{width:min(680px,94vw)}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
@@ -660,11 +659,11 @@ async function load(){
   LOADERR='';
   var TR=[];
   function live(rows,type,tk){return (rows||[]).filter(function(r){if(r.deleted_at){TR.push({type:type,id:r.id,title:r[tk]||'',at:r.deleted_at,files:r.files||(r.file&&r.file.p?[r.file]:[])});return false}return true})}
-  S.subjects=a.data.map(function(r){return {id:r.id,name:r.name,color:r.color,control:r.control,notes:r.notes,lessons:r.lessons||[],position:r.position||0}}).sort(function(x,y){return x.position-y.position});
+  S.subjects=a.data.map(function(r){return {id:r.id,name:r.name,color:r.color,control:r.control,notes:r.notes,lessons:r.lessons||[],position:r.position||0,grade3:Number.isFinite(Number(r.grade_3_points))?Number(r.grade_3_points):50,grade4:Number.isFinite(Number(r.grade_4_points))?Number(r.grade_4_points):73,grade5:Number.isFinite(Number(r.grade_5_points))?Number(r.grade_5_points):87}}).sort(function(x,y){return x.position-y.position});
   S.tasks=live(b.data,'task','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,desc:r.descr,due:r.due?toLocal(new Date(r.due)):'',prio:r.prio,teacher:r.teacher||'',draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived,done:!!DONE[r.id],files:r.files||[]}});
   S.books=live(c.data,'book','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,author:r.author,kind:r.kind,file:r.file||{},draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
   S.links=live(d.data,'link','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,url:r.url,desc:r.descr,cat:r.category,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
-  S.teachers=e2.error?[]:live(e2.data,'teacher','name').map(function(r){return {id:r.id,name:r.name,dept:r.dept,email:r.email,phone:r.phone,room:r.room,consult:r.consult,notes:r.notes,subject_ids:r.subject_ids||[],consults:r.consults||[],grade_breakdown:Array.isArray(r.grade_breakdown)?r.grade_breakdown:[]}});
+  S.teachers=e2.error?[]:live(e2.data,'teacher','name').map(function(r){return {id:r.id,name:r.name,dept:r.dept,email:r.email,phone:r.phone,room:r.room,consult:r.consult,notes:r.notes,subject_ids:r.subject_ids||[],consults:r.consults||[]}});
   S.events=e3.error?[]:live(e3.data,'event','title').map(function(r){return {id:r.id,kind:r.kind,title:r.title,desc:r.descr,start:r.start_at?toLocal(new Date(r.start_at)):'',place:r.place,regDeadline:r.reg_deadline?toLocal(new Date(r.reg_deadline)):'',regUrl:r.reg_url,sid:r.subject_id,files:r.files||[],pinned:!!r.pinned,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
   GOING_N=(!e4.error&&e4.data)?e4.data:{};
   S.lectures=live(e5.data,'lecture','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,desc:r.descr||'',teacher:r.teacher||'',date:r.lecture_date||'',links:r.links||[],files:r.files||[],folder:r.folder_name||'',folderSid:r.folder_subject_id||r.subject_id,draft:!!r.draft,publishAt:r.publish_at||'',archived:!!r.archived}});
@@ -1307,68 +1306,6 @@ async function delLink(el){
 }
 
 /* ---------- преподаватели ---------- */
-var TEACHER_GRADES={};
-try{TEACHER_GRADES=JSON.parse(localStorage.getItem('uchyoba-teacher-grades')||'{}')||{}}catch(e){TEACHER_GRADES={}}
-function gradeKey(name){return nk(name)}
-function parseGradeLines(text){
-  return String(text||'').split(/\n/).map(function(line){
-    var m=line.trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:-|–|—|:)\s*([345])$/);
-    if(!m)return null;
-    var pts=Number(m[1].replace(',','.')),grade=m[2];
-    if(!Number.isFinite(pts)||pts<0)return null;
-    return {points:pts,grade:grade};
-  }).filter(Boolean).sort(function(a,b){return a.points-b.points});
-}
-function gradeText(rows){return (rows||[]).map(function(x){return x.points+' - '+x.grade}).join('\n')}
-function teacherGradeBlock(source){
-  var rows=Array.isArray(source)?source:[];
-  rows=rows.filter(function(x){return x&&Number.isFinite(Number(x.points))&&Number(x.points)>=0&&['3','4','5'].indexOf(String(x.grade))>=0}).slice().sort(function(a,b){return Number(a.points)-Number(b.points)});
-  if(!rows.length)return '';
-  return '<div class="gradebox"><div class="gradehead">Разбалловка</div><div class="graderows">'+rows.map(function(x){var g=String(x.grade);return '<span class="gradeitem g'+esc(g)+'">'+esc(x.points)+' баллов <b>'+esc(g)+'</b></span>'}).join('')+'</div></div>';
-}
-async function migrateLegacyTeacherGrades(){
-  if(!ADMIN||!sb||!Object.keys(TEACHER_GRADES).length)return;
-  var unresolved=false,changed=false;
-  try{
-    for(var key of Object.keys(TEACHER_GRADES)){
-      var teacher=S.teachers.find(function(t){return gradeKey(t.name)===key});
-      if(!teacher){unresolved=true;continue}
-      if(Array.isArray(teacher.grade_breakdown)&&teacher.grade_breakdown.length)continue;
-      var rows=TEACHER_GRADES[key];
-      if(!Array.isArray(rows)||!rows.length)continue;
-      var r=await sb.from('teachers').update({grade_breakdown:rows}).eq('id',teacher.id);
-      if(r.error)throw r.error;
-      changed=true;
-    }
-    if(!unresolved){
-      localStorage.removeItem('uchyoba-teacher-grades');
-      TEACHER_GRADES={};
-    }
-    if(changed)await load();
-  }catch(e){toast('Не удалось перенести старую разбалловку: '+(e.message||e))}
-}
-var gradeEditRows=[];
-function readGradeEditor(){
-  var root=$('pGradeRows');if(!root)return gradeEditRows.slice();
-  return Array.prototype.map.call(root.querySelectorAll('.graderow'),function(row){return {points:row.querySelector('[data-g="points"]').value.trim(),grade:row.querySelector('[data-g="grade"]').value}});
-}
-function drawGradeEditor(){
-  var root=$('pGradeRows');if(!root)return;
-  root.innerHTML=gradeEditRows.map(function(x,i){return '<div class="graderow"><label><span class="vsec">Баллы</span><input data-g="points" inputmode="decimal" placeholder="Например, 50" value="'+esc(x.points===undefined?'':x.points)+'"></label><label><span class="vsec">Оценка</span><select data-g="grade"><option value="3"'+(String(x.grade)==='3'?' selected':'')+'>3</option><option value="4"'+(String(x.grade)==='4'?' selected':'')+'>4</option><option value="5"'+(String(x.grade)==='5'?' selected':'')+'>5</option></select></label><button class="btn sm" type="button" title="Удалить строку" aria-label="Удалить строку" data-a="gradeRm" data-i="'+i+'">×</button></div>'}).join('');
-}
-function addGradeRow(){gradeEditRows=readGradeEditor().map(function(x){return {points:x.points,grade:x.grade}});gradeEditRows.push({points:'',grade:'3'});drawGradeEditor()}
-function removeGradeRow(i){gradeEditRows=readGradeEditor().map(function(x){return {points:x.points,grade:x.grade}});gradeEditRows.splice(i,1);drawGradeEditor()}
-function collectGradeRows(){
-  var raw=readGradeEditor(),out=[];
-  for(var i=0;i<raw.length;i++){
-    var x=raw[i];if(!String(x.points).trim())continue;
-    var pts=Number(String(x.points).replace(',','.'));
-    if(!Number.isFinite(pts)||pts<0){toast('Укажите корректное число баллов');return null;}
-    if(['3','4','5'].indexOf(String(x.grade))<0){toast('Выберите оценку 3, 4 или 5');return null;}
-    out.push({points:pts,grade:String(x.grade)});
-  }
-  out.sort(function(a,b){return a.points-b.points});return out;
-}
 function nk(n){return String(n).toLowerCase().replace(/[.,]/g,' ').replace(/\s+/g,' ').trim()}
 function teacherList(){
   var map={};
@@ -1390,7 +1327,7 @@ function teacherH(o){
   var chips=keys.map(function(k){var x=o.subs[k];return '<span class="chip" style="--c:'+x.s.color+'">'+esc(x.s.name)+(x.types.length?': '+esc(x.types.join(', ').toLowerCase()):'')+'</span>'}).join(' ');
   var row=function(t,v){return v?'<div class="trow"><small>'+t+'</small>'+v+'</div>':''};
   return '<div class="tcard" style="--c:'+c+'"><div style="display:flex;gap:12px;align-items:center"><div class="av">'+esc(ini)+'</div><div style="min-width:0"><div class="lt">'+esc(o.name)+'</div>'+(r.dept?'<div class="ld">'+esc(r.dept)+'</div>':'')+'</div></div>'+(chips?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+chips+'</div>':'')+
-  row('Консультации и пересдачи',consBlock(r))+row('Кабинет',esc(r.room||''))+row('Почта',r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'')+row('Телефон',r.phone?'<a href="tel:'+esc(r.phone.replace(/[^\d+]/g,''))+'">'+esc(r.phone)+'</a>':'')+(r.notes?'<div class="trow" style="color:var(--mut)">'+esc(r.notes)+'</div>':'')+teacherGradeBlock(r.grade_breakdown)+
+  row('Консультации и пересдачи',consBlock(r))+row('Кабинет',esc(r.room||''))+row('Почта',r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'')+row('Телефон',r.phone?'<a href="tel:'+esc(r.phone.replace(/[^\d+]/g,''))+'">'+esc(r.phone)+'</a>':'')+(r.notes?'<div class="trow" style="color:var(--mut)">'+esc(r.notes)+'</div>':'')+
   '<div style="margin-top:10px"><button class="btn sm adm" data-a="editTeach" data-id="'+(o.rec?o.rec.id:'')+'" data-n="'+esc(o.name)+'">'+(o.rec?'Изменить':'Дополнить данные')+'</button></div></div>';
 }
 function renderTeachers(){
@@ -1447,23 +1384,21 @@ function openTeach(id,name){
   $('dTeachH').textContent=r?'Данные преподавателя':'Преподаватель';
   $('dTeachB').innerHTML='<label>ФИО<input id="pName" placeholder="Иванова Е. П." value="'+(r?esc(r.name):esc(name||''))+'"></label><div class="sub">Пишите ФИО так же, как в занятиях, тогда карточка свяжется с дисциплинами. Публикуйте только рабочие контакты.</div>'+
   '<label>Кафедра или должность<input id="pDept" placeholder="Например, кафедра высшей математики" value="'+v('dept')+'"></label>'+
-  '<div><div class="vsec">Разбалловка</div><div id="pGradeRows" class="gradeedit"></div><button class="btn sm" type="button" data-a="gradeAdd" style="margin-top:8px">＋ Добавить оценку</button><div class="sub" style="margin-top:5px">Укажите баллы и выберите оценку для каждой строки.</div></div>'+
+
   '<div><div class="vsec">Дисциплины преподавателя</div><div class="pills" id="pSubs"></div><div class="sub" style="margin-top:6px">Дисциплины из занятий добавляются сами, здесь можно добавить остальные.</div></div>'+
   '<div class="r2"><label>Почта<input id="pMail" type="email" inputmode="email" value="'+v('email')+'"></label><label>Телефон<input id="pPhone" type="tel" value="'+v('phone')+'"></label></div>'+
   '<label>Кабинет<input id="pRoom" placeholder="Например, 8-520" value="'+v('room')+'"></label>'+
   '<div><div class="vsec">Консультации, пересдачи, приём</div><div id="consL" style="display:grid;gap:10px"></div><button class="btn sm" data-a="addCons" style="margin-top:8px">Добавить строку</button></div>'+
   '<label>Примечание к приёму<textarea id="pCons" style="min-height:60px" placeholder="Например, писать за день до встречи">'+v('consult')+'</textarea></label>'+
   '<label>Заметки<textarea id="pNotes" style="min-height:60px" placeholder="Как лучше связаться, особенности приёма">'+v('notes')+'</textarea></label>';
-  gradeEditRows=(r&&Array.isArray(r.grade_breakdown)?r.grade_breakdown:[]).map(function(x){return {points:String(x.points),grade:String(x.grade)}});
-  drawPills();drawCons();drawGradeEditor();
+  drawPills();drawCons();
   $('dTeachF').innerHTML=(r?'<button class="btn dng" data-a="delTeach" style="margin-right:auto">Удалить</button>':'')+'<button class="btn" data-a="close" data-t="dTeach">Отмена</button><button class="btn pri" data-a="saveTeach">Сохранить</button>';
   $('dTeach').showModal();
 }
 async function saveTeach(){
   var name=$('pName').value.trim();
   if(!name){$('pName').focus();toast('Введите ФИО');return}
-  var grades=collectGradeRows();if(grades===null)return;
-  var row={name:name,dept:$('pDept').value.trim(),email:$('pMail').value.trim(),phone:$('pPhone').value.trim(),room:$('pRoom').value.trim(),consult:$('pCons').value.trim(),notes:$('pNotes').value.trim(),subject_ids:tsel,consults:cons,grade_breakdown:grades};
+  var row={name:name,dept:$('pDept').value.trim(),email:$('pMail').value.trim(),phone:$('pPhone').value.trim(),room:$('pRoom').value.trim(),consult:$('pCons').value.trim(),notes:$('pNotes').value.trim(),subject_ids:tsel,consults:cons};
   try{
     var r=ui.editP?await sb.from('teachers').update(row).eq('id',ui.editP):await sb.from('teachers').insert(row);
     if(r.error)throw r.error;
@@ -1545,42 +1480,36 @@ function backupTools(){
 function resetTools(){
   return '<div style="'+BOX+'"><div class="vsec">Сброс пароля студента</div><div class="r2"><label>Ник<input id="aNick2" autocomplete="off"></label><label>Новый пароль<input id="aPass2" type="text" autocomplete="off"></label></div><button class="btn sm" data-a="admreset" style="justify-self:start">Поставить пароль</button></div>';
 }
-function gradeTeachers(sid){
-  return teacherList().filter(function(o){return o.rec&&o.subs[sid]}).map(function(o){return o.rec});
-}
-function gradeFor(points,teacher){
-  var rows=teacher&&Array.isArray(teacher.grade_breakdown)?teacher.grade_breakdown.slice():[];
-  rows=rows.filter(function(x){return Number.isFinite(Number(x.points))&&['3','4','5'].indexOf(String(x.grade))>=0}).sort(function(a,b){return Number(a.points)-Number(b.points)});
-  var hit=null;
-  rows.forEach(function(x){if(Number(points)>=Number(x.points))hit=x});
-  return hit?String(hit.grade):'';
+function gradeFor(points,subject){
+  if(!subject)return '';
+  var p3=Number.isFinite(Number(subject.grade3))?Number(subject.grade3):50,p4=Number.isFinite(Number(subject.grade4))?Number(subject.grade4):73,p5=Number.isFinite(Number(subject.grade5))?Number(subject.grade5):87;
+  var value=Number(points);if(!Number.isFinite(value))return '';
+  if(value>=p5)return '5';if(value>=p4)return '4';if(value>=p3)return '3';return '';
 }
 function gradeSubjectName(id){var x=subj(id);return x?x.name:'Удалённая дисциплина'}
 function gradesView(){
   PROFILE.myGrades=Array.isArray(PROFILE.myGrades)?PROFILE.myGrades:[];
-  var h='<div style="display:grid;gap:12px"><div class="sub">Вводи свои баллы вручную. Если у выбранного преподавателя есть разбалловка, отметка появится автоматически.</div>';
+  var h='<div style="display:grid;gap:12px"><div class="sub">Вводи свои баллы вручную. Оценка рассчитывается по порогам выбранной дисциплины.</div>';
   if(PROFILE.myGrades.length){
     h+=PROFILE.myGrades.map(function(g,gi){
-      var t=S.teachers.find(function(x){return x.id===g.teacher_id}),grade=gradeFor(g.points,t),sub=subj(g.subject_id);
-      return '<div class="mygrade"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><b>'+esc(gradeSubjectName(g.subject_id))+'</b><div class="sub" style="font-size:12px;margin-top:3px">'+esc(t?t.name:(g.teacher_name||'Преподаватель не выбран'))+'</div></div><div style="text-align:right;flex:none"><strong>'+esc(g.points)+'</strong><small>баллов</small></div></div>'+(grade?'<div class="mygrade-result"><span>Текущая отметка</span><b class="g'+esc(grade)+'">'+grade+'</b></div>':'<div class="sub" style="font-size:12px">Отметка пока не определяется по разбалловке</div>')+'<div class="mygrade-actions"><div class="mygrade-order"><button class="btn sm" data-a="gradeMoveUp" data-id="'+esc(g.id)+'" title="Переместить выше" aria-label="Переместить выше" '+(gi===0?'disabled':'')+'>↑</button><button class="btn sm" data-a="gradeMoveDown" data-id="'+esc(g.id)+'" title="Переместить ниже" aria-label="Переместить ниже" '+(gi===PROFILE.myGrades.length-1?'disabled':'')+'>↓</button></div><div style="display:flex;gap:6px"><button class="btn sm" data-a="gradeEdit" data-id="'+esc(g.id)+'">Изменить</button><button class="btn sm dng" data-a="gradeDelete" data-id="'+esc(g.id)+'">Удалить</button></div></div></div>';
+      var subject=subj(g.subject_id),grade=gradeFor(g.points,subject);
+      return '<div class="mygrade"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><b>'+esc(gradeSubjectName(g.subject_id))+'</b></div><div style="text-align:right;flex:none"><strong>'+esc(g.points)+'</strong><small>баллов</small></div></div>'+(grade?'<div class="mygrade-result"><span>Текущая отметка</span><b class="g'+esc(grade)+'">'+grade+'</b></div>':'<div class="sub" style="font-size:12px">Пока не хватает баллов для оценки</div>')+'<div class="mygrade-actions"><div class="mygrade-order"><button class="btn sm" data-a="gradeMoveUp" data-id="'+esc(g.id)+'" title="Переместить выше" aria-label="Переместить выше" '+(gi===0?'disabled':'')+'>↑</button><button class="btn sm" data-a="gradeMoveDown" data-id="'+esc(g.id)+'" title="Переместить ниже" aria-label="Переместить ниже" '+(gi===PROFILE.myGrades.length-1?'disabled':'')+'>↓</button></div><div style="display:flex;gap:6px"><button class="btn sm" data-a="gradeEdit" data-id="'+esc(g.id)+'">Изменить</button><button class="btn sm dng" data-a="gradeDelete" data-id="'+esc(g.id)+'">Удалить</button></div></div></div>';
     }).join('');
   }else h+='<div class="empty"><b>Пока нет баллов</b>Добавь дисциплину и укажи свой результат.</div>';
   if(ui.gradeDraft){
     var d=ui.gradeDraft,opts=S.subjects.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===d.subject_id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
-    var ts=gradeTeachers(d.subject_id),topt=ts.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===d.teacher_id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
-    h+='<div class="mygrade-form"><b>'+(d.id?'Изменить результат':'Новая дисциплина')+'</b><label>Дисциплина<select id="gradeSubject"><option value="">Выбери дисциплину</option>'+opts+'</select></label><label>Преподаватель<select id="gradeTeacher"><option value="">Не выбран</option>'+topt+'</select></label><label>Количество баллов<input id="gradePoints" type="number" inputmode="decimal" min="0" step="any" value="'+esc(d.points)+'" placeholder="Например, 78"></label>'+(d.subject_id&&ts.length===0?'<div class="sub">Для этой дисциплины пока нет привязанных преподавателей в разделе «Люди».</div>':'')+'<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn sm" data-a="gradeCancel">Отмена</button><button class="btn sm pri" data-a="gradeSave">Сохранить</button></div></div>';
+    h+='<div class="mygrade-form"><b>'+(d.id?'Изменить результат':'Новая дисциплина')+'</b><label>Дисциплина<select id="gradeSubject"><option value="">Выбери дисциплину</option>'+opts+'</select></label><label>Количество баллов<input id="gradePoints" type="number" inputmode="decimal" min="0" step="any" value="'+esc(d.points)+'" placeholder="Например, 78"></label>'+'<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn sm" data-a="gradeCancel">Отмена</button><button class="btn sm pri" data-a="gradeSave">Сохранить</button></div></div>';
   }
   h+='<button class="btn pri" data-a="gradeNew">＋ Добавить дисциплину</button></div>';
   return h;
 }
 function gradeSave(){
   var d=ui.gradeDraft;if(!d)return;
-  var sid=$('gradeSubject').value,tid=$('gradeTeacher').value,raw=$('gradePoints').value;
+  var sid=$('gradeSubject').value,raw=$('gradePoints').value;
   var points=Number(String(raw).replace(',','.'));
   if(!sid){toast('Выбери дисциплину');return}
   if(raw.trim()===''||!Number.isFinite(points)||points<0){toast('Введи корректное количество баллов');return}
-  var teacher=S.teachers.find(function(x){return x.id===tid});
-  var row={id:d.id||uid(),subject_id:sid,teacher_id:tid||'',teacher_name:teacher?teacher.name:'',points:points};
+  var row={id:d.id||uid(),subject_id:sid,points:points};
   PROFILE.myGrades=Array.isArray(PROFILE.myGrades)?PROFILE.myGrades:[];
   var ix=PROFILE.myGrades.findIndex(function(x){return x.id===row.id});
   if(ix>=0)PROFILE.myGrades[ix]=row;else PROFILE.myGrades.push(row);
@@ -2372,7 +2301,7 @@ function openSub(id){
   var v=function(k){return esc(s?s[k]:'')};
   $('dSubB').innerHTML='<label>Название<input id="sName" placeholder="Например, Математический анализ" value="'+v('name')+'"></label>'+
   '<label>Форма контроля<input id="sCtl" list="ctl" placeholder="Экзамен" value="'+v('control')+'"><datalist id="ctl"><option>Экзамен</option><option>Зачёт</option><option>Дифференцированный зачёт</option><option>Курсовая работа</option></datalist></label>'+
-  '<div><div class="sub" style="margin-bottom:6px">Занятия: у каждого свой день, время, преподаватель и аудитория</div><div id="lesL" style="display:grid;gap:10px"></div><button class="btn sm" data-a="addLes" style="margin-top:8px">Добавить занятие</button></div>'+
+  '<div><div class="vsec">Пороги оценок</div><div class="r2"><label>На оценку 3<input id="sGrade3" type="number" min="0" step="any" value="'+esc(s?s.grade3:50)+'"></label><label>На оценку 4<input id="sGrade4" type="number" min="0" step="any" value="'+esc(s?s.grade4:73)+'"></label><label>На оценку 5<input id="sGrade5" type="number" min="0" step="any" value="'+esc(s?s.grade5:87)+'"></label></div><div class="sub" style="margin-top:5px">Стандартные пороги: 50 / 73 / 87. Можно изменить для этой дисциплины.</div></div>'+\n  '<div><div class="sub" style="margin-bottom:6px">Занятия: у каждого свой день, время, преподаватель и аудитория</div><div id="lesL" style="display:grid;gap:10px"></div><button class="btn sm" data-a="addLes" style="margin-top:8px">Добавить занятие</button></div>'+
   '<label>Заметки<textarea id="sNotes" placeholder="Требования, критерии оценки, ссылки на материалы">'+v('notes')+'</textarea></label>'+
   '<div><div class="sub" style="margin-bottom:6px">Цвет дисциплины</div><div class="sw" id="sw"></div></div>';
   drawSw();drawLes();
@@ -2383,7 +2312,10 @@ function drawSw(){$('sw').innerHTML=COLORS.map(function(c){return '<button style
 async function saveSub(){
   var n=$('sName').value.trim();
   if(!n){$('sName').focus();toast('Введите название дисциплины');return}
-  var o={name:n,control:$('sCtl').value.trim(),notes:$('sNotes').value.trim(),color:pickC,lessons:les};
+  var thresholds=[['grade3','sGrade3'],['grade4','sGrade4'],['grade5','sGrade5']].map(function(x){var raw=$(x[1]).value.trim(),v=Number(String(raw).replace(',','.'));return {key:x[0],value:v,raw:raw}});
+  for(var ti=0;ti<thresholds.length;ti++){if(!thresholds[ti].raw||!Number.isFinite(thresholds[ti].value)||thresholds[ti].value<0){toast('Укажите корректный порог для оценки '+(ti+3));$(['sGrade3','sGrade4','sGrade5'][ti]).focus();return}}
+  if(!(thresholds[0].value<=thresholds[1].value&&thresholds[1].value<=thresholds[2].value)){toast('Пороги должны идти по возрастанию: 3, 4, 5');return}
+  var o={name:n,control:$('sCtl').value.trim(),notes:$('sNotes').value.trim(),color:pickC,lessons:les,grade_3_points:thresholds[0].value,grade_4_points:thresholds[1].value,grade_5_points:thresholds[2].value};
   try{
     if(!ui.editS)o.position=S.subjects.reduce(function(m,x){return Math.max(m,x.position||0)},-1)+1;
     var r=ui.editS?await sb.from('subjects').update(o).eq('id',ui.editS):await sb.from('subjects').insert(o).select();
@@ -2541,7 +2473,6 @@ async function afterAuth(){
   document.body.classList.toggle('admin',ADMIN);
   await loadMine();
   await loadSessionEvents();
-  if(ADMIN)await migrateLegacyTeacherGrades();
   applyProfile();
   if(USER&&!ui.startDone){ui.startDone=true;}
   refreshAuthBtn();
@@ -2562,7 +2493,7 @@ document.addEventListener('click',function(e){
   if(a==='editTask'&&!ADMIN){openView(id);return}
   if(a==='editEv'&&!ADMIN){openEvView(id);return}
   if(a==='toggleV'){t=S.tasks.find(function(x){return x.id===id});t.done=!t.done;if(t.done)DONE[id]=1;else delete DONE[id];saveDone();$('dView').close();render();return}
-  if(!ADMIN&&/^(newTask|editTask|newSub|editSub|saveTask|saveSub|delTask|delSub|newBook|editBook|saveBook|delBook|addLes|rmLes|newLink|editLink|saveLink|delLink|newTeach|editTeach|saveTeach|delTeach|gradeAdd|gradeRm|addCons|rmCons|tsub|newEv|editEv|saveEv|delEv|rmEF|newLecture|editLecture|saveLecture|delLecture|rmLectureFile|createLectureFolder|saveLectureFolder|renameLectureFolder|removeLectureFolder)$/.test(a))return;
+  if(!ADMIN&&/^(newTask|editTask|newSub|editSub|saveTask|saveSub|delTask|delSub|newBook|editBook|saveBook|delBook|addLes|rmLes|newLink|editLink|saveLink|delLink|newTeach|editTeach|saveTeach|delTeach|addCons|rmCons|tsub|newEv|editEv|saveEv|delEv|rmEF|newLecture|editLecture|saveLecture|delLecture|rmLectureFile|createLectureFolder|saveLectureFolder|renameLectureFolder|removeLectureFolder)$/.test(a))return;
   if(a==='sub'){if($('dDisc').open)$('dDisc').close();ui.sub=id;ui.q='';$('q').value='';ui.fx='casc';render()}
   else if(a==='tab'){var ot=TABORDER.indexOf(ui.tab);ui.tab=id==='mat'?(ui.lastMat||'books'):id;if(ui.tab==='books'||ui.tab==='links'||ui.tab==='lectures')ui.lastMat=ui.tab;var nt=TABORDER.indexOf(ui.tab);if(nt!==ot){ui.fx='slide';ui.dx=nt>ot?16:-16}else ui.fx='casc';render()}
   else if(a==='cmo'){ui.cal=new Date(ui.cal.getFullYear(),ui.cal.getMonth()+(+id),1);renderCal()}
@@ -2640,8 +2571,8 @@ document.addEventListener('click',function(e){
   else if(a==='avreset'){delete PROFILE.avatar;afterProfile()}
   else if(a==='accset'){ui.accView='set';drawAcc();if(OWNER)loadAdmins()}
   else if(a==='accback'){armed=false;ui.gradeDraft=null;ui.gradeDeleteConfirm='';ui.accView=ui.accView==='t:grades'?'ov':((ui.accView||'').indexOf('t:')===0?'set':'ov');drawAcc();$('dDataB').scrollTop=0}
-  else if(a==='gradeNew'){ui.gradeDraft={id:'',subject_id:'',teacher_id:'',points:''};drawAcc()}
-  else if(a==='gradeEdit'){var gr=(PROFILE.myGrades||[]).find(function(x){return x.id===id});if(gr){ui.gradeDraft={id:gr.id,subject_id:gr.subject_id,teacher_id:gr.teacher_id||'',points:String(gr.points)};drawAcc()}}
+  else if(a==='gradeNew'){ui.gradeDraft={id:'',subject_id:'',points:''};drawAcc()}
+  else if(a==='gradeEdit'){var gr=(PROFILE.myGrades||[]).find(function(x){return x.id===id});if(gr){ui.gradeDraft={id:gr.id,subject_id:gr.subject_id,points:String(gr.points)};drawAcc()}}
   else if(a==='gradeCancel'){ui.gradeDraft=null;drawAcc()}
   else if(a==='gradeSave'){gradeSave()}
   else if(a==='gradeMoveUp'||a==='gradeMoveDown'){var list=PROFILE.myGrades||[],pos=list.findIndex(function(x){return x.id===id}),next=pos+(a==='gradeMoveUp'?-1:1);if(pos>=0&&next>=0&&next<list.length){var swap=list[pos];list[pos]=list[next];list[next]=swap;PROFILE.myGrades=list;saveDone();drawAcc()}}
@@ -2724,8 +2655,7 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('change',function(e){
-  if(e.target.id==='gradeSubject'){if(ui.gradeDraft){ui.gradeDraft.subject_id=e.target.value;ui.gradeDraft.teacher_id='';drawAcc()}return}
-  if(e.target.id==='gradeTeacher'){if(ui.gradeDraft){ui.gradeDraft.teacher_id=e.target.value;drawAcc()}return}
+  if(e.target.id==='gradeSubject'){if(ui.gradeDraft){ui.gradeDraft.subject_id=e.target.value;drawAcc()}return}
   if(e.target.id==='lectureSubjectFilter'){ui.lecFilter=e.target.value;if(lectureFolderView&&ui.lecFilter!=='all'&&lectureFolderInfo(lectureFolderView).sid!==ui.lecFilter)lectureFolderView='';renderLectures();return}
   if(e.target.id==='lectureFolderSubject'){drawFolderLectureChoices(e.target.value,[]);return}
   if(e.target.id==='lecSub'){var fs=$('lecFolder'),old=fs?fs.value:'';if(fs)fs.innerHTML=lectureFolderSelect(e.target.value,old);return}
