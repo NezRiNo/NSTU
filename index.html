@@ -2601,7 +2601,6 @@ document.addEventListener('click',function(e){
   else if(a==='icsTasks'){var L2=[];S.tasks.forEach(function(x){if(isLive(x)&&!x.done&&x.due&&new Date(x.due)>new Date()){var sj=subj(x.sid);L2=L2.concat(icsEvent(x.id,'Дедлайн: '+x.title+(sj?' ('+sj.name+')':''),x.due,30,'',x.desc,['-P1D','-PT3H']))}});dlIcs('moi-dedlaini.ics',L2)}
   else if(a==='avpick')$('avFile').click();
   else if(a==='avreset'){delete PROFILE.avatar;afterProfile()}
-  else if(a==='saveDisplayName')saveDisplayName();
   else if(a==='accset'){ui.accView='set';drawAcc();if(OWNER)loadAdmins()}
   else if(a==='accback'){armed=false;ui.accView=(ui.accView||'').indexOf('t:')===0?'set':'ov';drawAcc();$('dDataB').scrollTop=0}
   else if(a==='dntoggle'){ui.dn=!ui.dn;render()}
@@ -2675,11 +2674,11 @@ document.addEventListener('click',function(e){
   else if(a==='chpw'){amode='reset';drawAcc()}
   else if(a==='endOtherSessions')endOtherAccountSessions(el);
   else if(a==='admreset')admReset();
-  else if(a==='logout'){sb.auth.signOut();$('dData').close()}
+  else if(a==='logout'){sb.auth.signOut({scope:'local'});$('dData').close()}
   else if(a==='delacc'){
     if(!armed){armed=true;el.textContent='Точно удалить аккаунт и данные?';return}
     armed=false;
-    sb.rpc('delete_my_account').then(function(r){if(r.error){toast('Не удалось удалить: '+r.error.message);return}sb.auth.signOut();$('dData').close();toast('Аккаунт удалён')});
+    sb.rpc('delete_my_account').then(function(r){if(r.error){toast('Не удалось удалить: '+r.error.message);return}sb.auth.signOut({scope:'local'});$('dData').close();toast('Аккаунт удалён')});
   }
 });
 document.addEventListener('change',function(e){
