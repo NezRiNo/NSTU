@@ -1698,7 +1698,8 @@ function accSettings(){
   var P=PROFILE,hasAv=!!(P.avatar&&P.avatar.t==='img');
   var sel=function(id,label,opts,val){return '<label>'+label+'<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'};
   return '<div style="display:grid;gap:12px">'+
-  '<div style="display:grid;gap:8px"><div class="vsec">Профиль</div><div style="display:flex;gap:12px;align-items:center">'+(hasAv?avatarH(44):'')+'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="avpick">'+(hasAv?'Заменить фото':'Добавить фото')+'</button>'+(hasAv?'<button class="btn sm" data-a="avreset">Убрать фото</button>':'')+'</div></div><input type="file" id="avFile" accept="image/*" hidden><label>Отображаемое имя<input id="accDisplayName" maxlength="30" value="'+esc(P.displayName||'')+'" placeholder="'+esc(shownName(USER))+'"></label><div class="sub">Это имя будут видеть в интерфейсе. Ник для входа останется прежним.</div><button class="btn sm" data-a="saveDisplayName" style="justify-self:start">Сохранить имя</button></div>'+
+  '<div style="display:grid;gap:8px"><div class="vsec">Фото профиля</div><div style="display:flex;gap:12px;align-items:center">'+(hasAv?avatarH(44):'')+'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="avpick">'+(hasAv?'Заменить фото':'Добавить фото')+'</button>'+(hasAv?'<button class="btn sm" data-a="avreset">Убрать фото</button>':'')+'</div></div><input type="file" id="avFile" accept="image/*" hidden></div>'+
+  '<div class="vsec">Безопасность аккаунта</div><div class="acc-security"><div id="accSessionInfo" class="sub">Проверяем текущий сеанс…</div><button class="btn sm" data-a="endOtherSessions">Завершить сеансы на других устройствах</button><div class="sub">Текущий сеанс останется активным. Список устройств и их местоположение приложение не получает.</div></div>'+
   fsPicker(P.fs||'m')+
   viewOpts()+
   (ADMIN?adminGrid():'')+(canInstall()?'<div><button class="btn sm" data-a="install">Установить приложение</button></div>':'')+'<div style="display:flex;gap:14px;flex-wrap:wrap"><button class="lnk" data-a="chpw" style="padding:0">Сменить пароль</button>'+(ADMIN?'':'<button class="lnk" data-a="delacc" style="padding:0;color:var(--bad)">Удалить аккаунт</button>')+'</div></div>';
@@ -2382,8 +2383,7 @@ async function delSub(el){
 function aerr(m){var e=$('aErr');if(e)e.textContent=m||''}
 function amsgs(m){var e=$('aMsg');if(e)e.textContent=m||''}
 function toEmail(v){v=String(v||'').trim().toLowerCase();return v.indexOf('@')>=0?v:v+'@'+AUTH_DOMAIN}
-function shownName(u){var n=String(PROFILE.displayName||'').trim();if(n)return n;var e=(u&&u.email)||'';var p=e.split('@');return p[1]===AUTH_DOMAIN?p[0]:e}
-function saveDisplayName(){var e=$('accDisplayName'),n=String(e?e.value:'').trim();if(n.length>30){aerr('Имя должно быть не длиннее 30 символов');return}PROFILE.displayName=n;afterProfile();toast(n?'Имя профиля сохранено':'Возвращено имя аккаунта')}
+function shownName(u){var e=(u&&u.email)||'';var p=e.split('@');return p[1]===AUTH_DOMAIN?p[0]:e}
 function accOpen(mode){if(mode)amode=mode;if(!$('dData').open)ui.accView='ov';armed=false;drawAcc();if(!$('dData').open)$('dData').showModal()}
 function drawAcc(){
   var H=$('dDataH'),B=$('dDataB'),F=$('dDataF');
@@ -2391,7 +2391,7 @@ function drawAcc(){
   var msgs='<div id="aErr" style="color:var(--bad);font-size:14px"></div><div id="aMsg" style="color:var(--ok);font-size:14px"></div>';
   if(amode==='reset'&&USER){
     H.textContent='Смена пароля';
-    B.innerHTML='<label>Новый пароль (не короче 8 символов)<input id="aPass" type="password" autocomplete="new-password"></label>'+msgs;
+    B.innerHTML='<label>Текущий пароль<input id="aCurrentPass" type="password" autocomplete="current-password"></label><label>Новый пароль (не короче 8 символов)<input id="aPass" type="password" autocomplete="new-password"></label>'+msgs;
     F.innerHTML=cancel+'<button class="btn pri" data-a="dosetpw">Сохранить</button>';return;
   }
   if(USER){
@@ -2399,6 +2399,7 @@ function drawAcc(){
     var gear='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 5h8M13 5h1M2 11h1M6 11h8"/><circle cx="11.5" cy="5" r="1.5"/><circle cx="4.5" cy="11" r="1.5"/></svg>';
     H.innerHTML=setv?'<span style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="min-width:0;overflow-wrap:anywhere">'+(tool?esc(toolTitle(tool)):'Настройки')+'</span><button class="btn sm" data-a="accback" style="flex:none">‹ Назад</button></span>':'<span style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="display:inline-flex;gap:10px;align-items:center;min-width:0">'+avatarH(34)+'<span style="min-width:0;overflow-wrap:anywhere">'+esc(shownName(USER))+(ADMIN?' <span class="pr h">Администратор</span>':'')+'</span></span><button class="btn sm" data-a="accset" style="display:inline-flex;gap:6px;align-items:center;flex:none">'+gear+'Настройки</button></span>';
     B.innerHTML=(tool?'<div class="tv" style="display:grid;gap:14px">'+toolView(tool)+'</div>':setv?accSettings():accOverview())+msgs;
+    if(setv&&!tool)setTimeout(loadAccountSecurity,0);
     F.innerHTML=cancel+'<button class="btn pri" data-a="logout">Выйти</button>';return;
   }
   var v0=$('aNick')?$('aNick').value:'';
@@ -2440,11 +2441,33 @@ async function doUp(){
   MERGE=false;aerr('В Supabase включено подтверждение почты. Его нужно выключить: Authentication, Sign In / Providers, Email.');
 }
 async function doSetPw(){
-  aerr('');amsgs('');var pw=$('aPass').value;
-  if(pw.length<8){aerr('Пароль должен быть не короче 8 символов');return}
+  aerr('');amsgs('');
+  var current=$('aCurrentPass').value,pw=$('aPass').value;
+  if(!current){aerr('Введите текущий пароль для подтверждения');return}
+  if(pw.length<8){aerr('Новый пароль должен быть не короче 8 символов');return}
+  if(pw===current){aerr('Новый пароль должен отличаться от текущего');return}
+  var vr=await sb.auth.signInWithPassword({email:USER.email,password:current});
+  if(vr.error){aerr('Текущий пароль неверный');return}
   var r=await sb.auth.updateUser({password:pw});
   if(r.error){aerr(mapErr(r.error.message));return}
   amode='in';$('dData').close();toast('Пароль изменён');
+}
+async function loadAccountSecurity(){
+  var el=$('accSessionInfo');if(!el||!sb)return;
+  var r=await sb.auth.getSession();
+  if(!el.isConnected)return;
+  if(r.error||!r.data||!r.data.session){el.textContent='Не удалось получить сведения о текущем сеансе';return}
+  var x=r.data.session,exp=x.expires_at?new Date(x.expires_at*1000):null;
+  el.innerHTML='<b>Текущий сеанс активен</b><br>'+(exp?'Токен доступа действителен до '+esc(exp.toLocaleString('ru-RU')):'Срок действия токена не определён');
+}
+async function endOtherAccountSessions(){
+  if(!armed){armed=true;toast('Нажмите ещё раз, чтобы подтвердить завершение остальных сеансов');return}
+  armed=false;
+  var b=document.querySelector('[data-a="endOtherSessions"]');if(b)b.disabled=true;
+  var r=await sb.auth.signOut({scope:'others'});
+  if(b)b.disabled=false;
+  if(r.error){toast('Не удалось завершить другие сеансы: '+r.error.message);return}
+  toast('Все остальные сеансы завершены');loadAccountSecurity();
 }
 async function admReset(){
   aerr('');amsgs('');var n=$('aNick2').value.trim(),p=$('aPass2').value;
@@ -2650,6 +2673,7 @@ document.addEventListener('click',function(e){
   else if(a==='doup')doUp();
   else if(a==='dosetpw')doSetPw();
   else if(a==='chpw'){amode='reset';drawAcc()}
+  else if(a==='endOtherSessions')endOtherAccountSessions();
   else if(a==='admreset')admReset();
   else if(a==='logout'){sb.auth.signOut();$('dData').close()}
   else if(a==='delacc'){
