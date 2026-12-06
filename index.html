@@ -668,7 +668,7 @@ async function load(){
   try{localStorage.setItem('uchyoba-cache',JSON.stringify(S))}catch(e){}
 }
 async function loadSessionEvents(){
-  if(!USER||!sb){SESSION_EVENTS=[];return}
+  if(!sb){SESSION_EVENTS=[];return}
   try{
     var r=await sb.from('session_events').select('id,subject_id,starts_at,title,kind').order('starts_at');
     if(r.error)throw r.error;
@@ -994,17 +994,18 @@ function renderSessionList(){
     var future=items.filter(function(e){return sessionDayKey(e)>=now}),past=items.filter(function(e){return sessionDayKey(e)<now});
     function rows(arr){return arr.map(function(e){
       var d=sessionDate(e.starts_at),sj=subj(e.subject_id),color=sj?sj.color:'var(--line)';
-      return '<div class="session-row"><div class="session-color" style="background:'+color+'"></div><div class="session-date">'+d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}).replace('.','')+'<small>'+d.toLocaleDateString('ru-RU',{weekday:'short'})+'</small></div><div class="session-info"><b>'+esc(e.title||e.kind||'Экзамен')+'</b><small>'+esc(sj?sj.name:'Без дисциплины')+'</small></div><button class="btn ico sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить" title="Изменить">✎</button><button class="btn ico sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить" title="Удалить">×</button></div>';
+      var actions=ADMIN?'<button class="btn ico sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить" title="Изменить">✎</button><button class="btn ico sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить" title="Удалить">×</button>':'';
+      return '<div class="session-row"><div class="session-color" style="background:'+color+'"></div><div class="session-date">'+d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}).replace('.','')+'<small>'+d.toLocaleDateString('ru-RU',{weekday:'short'})+'</small></div><div class="session-info"><b>'+esc(e.title||e.kind||'Экзамен')+'</b><small>'+esc(sj?sj.name:'Без дисциплины')+'</small></div>'+actions+'</div>';
     }).join('')}
     if(future.length)h+='<div class="grp" style="margin-top:0">Предстоящие</div>'+rows(future);
     if(past.length)h+='<div class="grp">Прошедшие</div>'+rows(past);
   }
   $('dSessionB').innerHTML=h;
-  $('dSessionF').innerHTML=(USER?'<button class="btn pri" data-a="sessionAdd"><span class="bt">Добавить дату</span><span class="bi" aria-hidden="true">＋</span></button>':'')+'<button class="btn" data-a="sessionClose"><span class="bt">Закрыть</span><span class="bi" aria-hidden="true">×</span></button>';
+  $('dSessionF').innerHTML=(ADMIN?'<button class="btn pri" data-a="sessionAdd"><span class="bt">Добавить дату</span><span class="bi" aria-hidden="true">＋</span></button>':'')+'<button class="btn" data-a="sessionClose"><span class="bt">Закрыть</span><span class="bi" aria-hidden="true">×</span></button>';
   if(!$('dSession').open)$('dSession').showModal();
 }
 function openSessionForm(id,day){
-  if(!USER){toast('Войдите в аккаунт, чтобы добавить дату сессии');accOpen('in');return}
+  if(!ADMIN){toast('Добавлять и изменять даты сессии может только администратор');return}
   var e=id?SESSION_EVENTS.find(function(x){return x.id===id}):null;
   sessionEdit=e?e.id:null;
   var date=e?sessionDayKey(e):(day||ui.day||ymd(new Date()));
@@ -1018,6 +1019,7 @@ function openSessionForm(id,day){
   if(!$('dSession').open)$('dSession').showModal();
 }
 async function saveSessionEvent(){
+  if(!ADMIN){toast('Сохранять даты сессии может только администратор');return}
   if(sessionBusy)return;
   var date=$('seDate').value,sid=$('seSubject').value||null,title=$('seTitle').value;
   if(!date){toast('Выберите дату');return}
@@ -1042,6 +1044,7 @@ async function saveSessionEvent(){
   finally{sessionBusy=false;if(saveButton)saveButton.disabled=false}
 }
 async function deleteSessionEvent(id){
+  if(!ADMIN){toast('Удалять даты сессии может только администратор');return}
   if(sessionBusy||!confirm('Убрать дату сессии из календаря?'))return;
   sessionBusy=true;
   try{
@@ -1091,11 +1094,12 @@ function renderCal(){
 function renderDay(){
   var cur=ui.sub==='all'?null:subj(ui.sub),d=new Date(ui.day+'T00:00'),wd=(d.getDay()+6)%7;
   var list=S.tasks.filter(function(t){return visible(t)&&t.due&&t.due.slice(0,10)===ui.day&&(!cur||t.sid===cur.id)}).sort(function(a,b){return new Date(a.due)-new Date(b.due)});
-  var h='<div class="tools"><b>'+d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+'</b><span class="sp"></span><button class="btn sm" data-a="sessionAdd" data-date="'+ui.day+'"><span class="bt">Добавить дату сессии</span><span class="bi" aria-hidden="true">＋</span></button><button class="btn sm" data-a="dayoff">Показать все задания</button></div>';
+  var h='<div class="tools"><b>'+d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+'</b><span class="sp"></span>'+(ADMIN?'<button class="btn sm" data-a="sessionAdd" data-date="'+ui.day+'"><span class="bt">Добавить дату сессии</span><span class="bi" aria-hidden="true">＋</span></button>':'')+'<button class="btn sm" data-a="dayoff">Показать все задания</button></div>';
   var sesList=SESSION_EVENTS.filter(function(e){return sessionDayKey(e)===ui.day&&(!cur||!e.subject_id||e.subject_id===cur.id)});
   if(sesList.length)h+='<div class="grp">Сессия</div>'+sesList.map(function(e){
     var sj=subj(e.subject_id),col=sj?sj.color:'var(--acc)';
-    return '<div class="task" style="--c:'+col+'"><div class="tb" style="cursor:default"><div class="tt">'+esc(e.title||e.kind||'Экзамен')+(sj?': '+esc(sj.name):'')+'</div><div class="meta"><span>'+esc(d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}))+'</span></div></div><div class="bact"><button class="btn sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить дату сессии" title="Изменить"><span class="bt">Изменить</span><span class="bi">✎</span></button><button class="btn sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить дату сессии" title="Удалить"><span class="bt">Удалить</span><span class="bi">×</span></button></div></div>';
+    var actions=ADMIN?'<div class="bact"><button class="btn sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить дату сессии" title="Изменить"><span class="bt">Изменить</span><span class="bi">✎</span></button><button class="btn sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить дату сессии" title="Удалить"><span class="bt">Удалить</span><span class="bi">×</span></button></div>':'';
+    return '<div class="task" style="--c:'+col+'"><div class="tb" style="cursor:default"><div class="tt">'+esc(e.title||e.kind||'Экзамен')+(sj?': '+esc(sj.name):'')+'</div><div class="meta"><span>'+esc(d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}))+'</span></div></div>'+actions+'</div>';
   }).join('');
   h+='<div class="grp">Дедлайны</div>'+(list.length?list.map(function(t){return taskH(t,dueInfo(t))}).join(''):'<div class="empty"><b>На этот день заданий нет</b>Выберите другой день в календаре.</div>');
   var evd=S.events.filter(function(e){return visible(e)&&e.start&&e.start.slice(0,10)===ui.day&&(!cur||!e.sid||e.sid===cur.id)});
