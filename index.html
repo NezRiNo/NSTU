@@ -989,7 +989,7 @@ function renderSessionList(){
   var now=ymd(new Date()),items=SESSION_EVENTS.slice().sort(function(a,b){return sessionDayKey(a).localeCompare(sessionDayKey(b))});
   $('dSessionH').textContent='Сессия';
   var h='';
-  if(!items.length)h='<div class="empty" style="padding:24px 12px"><b>Дат пока нет</b>Добавьте экзамены и консультации — они появятся здесь и в основном календаре.</div>';
+  if(!items.length)h=ADMIN?'<div class="empty" style="padding:24px 12px"><b>Дат пока нет</b>Добавьте экзамены и консультации — они появятся здесь и в основном календаре.</div>':'<div class="empty" style="padding:24px 12px"><b>Даты пока не добавлены</b>Администратор добавит экзамены и консультации — они появятся здесь и в основном календаре.</div>';
   else{
     var future=items.filter(function(e){return sessionDayKey(e)>=now}),past=items.filter(function(e){return sessionDayKey(e)<now});
     function rows(arr){return arr.map(function(e){
