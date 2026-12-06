@@ -2301,7 +2301,8 @@ function openSub(id){
   var v=function(k){return esc(s?s[k]:'')};
   $('dSubB').innerHTML='<label>Название<input id="sName" placeholder="Например, Математический анализ" value="'+v('name')+'"></label>'+
   '<label>Форма контроля<input id="sCtl" list="ctl" placeholder="Экзамен" value="'+v('control')+'"><datalist id="ctl"><option>Экзамен</option><option>Зачёт</option><option>Дифференцированный зачёт</option><option>Курсовая работа</option></datalist></label>'+
-  '<div><div class="vsec">Пороги оценок</div><div class="r2"><label>На оценку 3<input id="sGrade3" type="number" min="0" step="any" value="'+esc(s?s.grade3:50)+'"></label><label>На оценку 4<input id="sGrade4" type="number" min="0" step="any" value="'+esc(s?s.grade4:73)+'"></label><label>На оценку 5<input id="sGrade5" type="number" min="0" step="any" value="'+esc(s?s.grade5:87)+'"></label></div><div class="sub" style="margin-top:5px">Стандартные пороги: 50 / 73 / 87. Можно изменить для этой дисциплины.</div></div>'+\n  '<div><div class="sub" style="margin-bottom:6px">Занятия: у каждого свой день, время, преподаватель и аудитория</div><div id="lesL" style="display:grid;gap:10px"></div><button class="btn sm" data-a="addLes" style="margin-top:8px">Добавить занятие</button></div>'+
+  '<div><div class="vsec">Пороги оценок</div><div class="r2"><label>На оценку 3<input id="sGrade3" type="number" min="0" step="any" value="'+esc(s?s.grade3:50)+'"></label><label>На оценку 4<input id="sGrade4" type="number" min="0" step="any" value="'+esc(s?s.grade4:73)+'"></label><label>На оценку 5<input id="sGrade5" type="number" min="0" step="any" value="'+esc(s?s.grade5:87)+'"></label></div><div class="sub" style="margin-top:5px">Стандартные пороги: 50 / 73 / 87. Можно изменить для этой дисциплины.</div></div>'+
+  '<div><div class="sub" style="margin-bottom:6px">Занятия: у каждого свой день, время, преподаватель и аудитория</div><div id="lesL" style="display:grid;gap:10px"></div><button class="btn sm" data-a="addLes" style="margin-top:8px">Добавить занятие</button></div>'+
   '<label>Заметки<textarea id="sNotes" placeholder="Требования, критерии оценки, ссылки на материалы">'+v('notes')+'</textarea></label>'+
   '<div><div class="sub" style="margin-bottom:6px">Цвет дисциплины</div><div class="sw" id="sw"></div></div>';
   drawSw();drawLes();
@@ -2604,8 +2605,6 @@ document.addEventListener('click',function(e){
   else if(a==='soon'){$('dData').close();if(el.dataset.k==='task')openView(id);else openEvView(id)}
   else if(a==='evf'){ui.evf=id;ui.fx='casc';render()}
   else if(a==='tsub'){var ix=tsel.indexOf(id);if(ix<0)tsel.push(id);else tsel.splice(ix,1);drawPills()}
-  else if(a==='gradeAdd')addGradeRow();
-  else if(a==='gradeRm')removeGradeRow(+el.dataset.i);
   else if(a==='addCons'){cons.push({type:'Консультация',when:'all',day:'',from:'',to:'',weeks:'',date:'',room:'',note:''});drawCons()}
   else if(a==='rmCons'){cons.splice(+el.dataset.i,1);drawCons()}
   else if(a==='addLes'){les.push({type:'Лекция',day:0,from:'08:30',to:'10:05',week:'all',teacher:'',room:''});drawLes()}
