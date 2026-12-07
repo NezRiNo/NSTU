@@ -96,9 +96,23 @@ textarea{min-height:80px;resize:vertical}
 .att{display:flex;flex-wrap:wrap;gap:8px}
 .att>div{position:relative}
 .att .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:14px;line-height:1;padding:0}
-#lb{width:min(94vw,900px);background:transparent;border:0;box-shadow:none}
-#lb img{max-width:100%;max-height:86vh;display:block;margin:0 auto;border-radius:12px}
-#lb .btn{display:block;margin:10px auto 0}
+#lb{width:100vw;height:100dvh;max-width:none;max-height:none;margin:auto;border:0;border-radius:0;padding:0;background:var(--bg);color:var(--ink);box-shadow:none;overflow:hidden}
+#lb::backdrop{background:rgba(8,10,14,.94)}
+.media-viewer{display:flex;flex-direction:column}
+.mv-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:1px solid var(--line);min-height:58px}
+.mv-name{min-width:0;flex:1;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-count{font-size:12px;color:var(--mut);white-space:nowrap}
+.mv-tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid var(--line)}
+.mv-tools .btn{min-width:38px;padding:6px 10px}
+.mv-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:12px;touch-action:pan-y;background:var(--bg)}
+#viewerImage{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;transform-origin:center center;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:grab}
+#viewerImage.dragging{cursor:grabbing}
+#viewerFrame{width:100%;height:100%;border:0;border-radius:10px;background:#fff}
+.mv-fallback{max-width:520px;text-align:center;padding:24px;display:grid;justify-items:center;gap:12px}
+.mv-fallback .file{font-size:15px;overflow-wrap:anywhere}
+.mv-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.mv-foot .sub{font-size:12px}
+@media(max-width:820px){#lb{width:100vw;height:100dvh}.mv-head{padding-left:12px;padding-right:12px}.mv-tools{gap:6px}.mv-tools .btn{min-width:36px;padding:6px 8px}.mv-stage{padding:8px}.mv-foot{padding-left:12px;padding-right:12px}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:99}
 @media (max-width:820px){
 .app{grid-template-columns:minmax(0,1fr);padding:14px 12px 60px}
@@ -615,12 +629,24 @@ dialog{border-radius:20px}
 <dialog id="dBook"><div class="dh" id="dBookH"></div><div class="db" id="dBookB"></div><div class="df" id="dBookF"></div></dialog><dialog id="dLecture"><div class="dh" id="dLectureH"></div><div class="db" id="dLectureB"></div><div class="df" id="dLectureF"></div></dialog>
 <dialog id="dFolder"><div class="dh" id="dFolderH">Папка лекций</div><div class="db" id="dFolderB"></div><div class="df" id="dFolderF"></div></dialog>
 <dialog id="dData"><div class="dh" id="dDataH"></div><div class="db" id="dDataB"></div><div class="df" id="dDataF"></div></dialog>
-<dialog id="lb"><img id="lbi" alt="Вложение"><button class="btn" data-a="close" data-t="lb">Закрыть</button></dialog>
+<dialog id="lb" class="media-viewer" aria-label="Просмотр файла">
+ <div class="mv-head"><div class="mv-name" id="viewerName">Файл</div><div class="mv-count" id="viewerCount"></div><button class="btn sm" type="button" data-a="viewerClose" aria-label="Закрыть просмотр">✕</button></div>
+ <div class="mv-tools" id="viewerTools">
+  <button class="btn sm" id="viewerPrev" type="button" data-a="viewerPrev" aria-label="Предыдущий файл">←</button>
+  <button class="btn sm" type="button" data-a="viewerZoomOut" aria-label="Уменьшить">−</button>
+  <button class="btn sm" type="button" data-a="viewerReset">100%</button>
+  <button class="btn sm" type="button" data-a="viewerZoomIn" aria-label="Увеличить">+</button>
+  <button class="btn sm" id="viewerNext" type="button" data-a="viewerNext" aria-label="Следующий файл">→</button>
+ </div>
+ <div class="mv-stage" id="viewerStage"><img id="viewerImage" alt="Вложение" hidden><iframe id="viewerFrame" title="Просмотр документа" hidden></iframe><div class="mv-fallback" id="viewerFallback" hidden></div></div>
+ <div class="mv-foot"><span class="sub" id="viewerHint">Используйте стрелки для переключения</span><a class="btn sm" id="viewerDownload" href="#" download data-a="none">Скачать</a></div>
+</dialog>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.js"></script>
 <script>
 (function(){
+var viewerItems=[],viewerIndex=0,viewerScale=1,viewerX=0,viewerY=0,viewerDrag=null;
 var COLORS=['#c8102e','#e0457b','#d6492b','#e0701a','#e0a81e','#a3b81f','#6aa84f','#1f8a4c','#16a085','#16798a','#1e88e5','#3d4ee0','#5b3fd1','#8a4fe0','#b03fb5','#7a1f3d','#6d4c41','#2b2f36','#6b7a8f','#9aa3ad'];
 var SB_URL='https://pvmzyispfthecczgnntb.supabase.co';
 var SB_KEY='sb_publishable_e5D6HGi0xMIBgZ0z2hM3mg_BsJYJTrm';
@@ -1139,8 +1165,9 @@ function openLectureView(id){
  var l=S.lectures.find(function(x){return x.id===id});if(!l)return;
  var s=subj(l.sid),imgs='',other='',links=(l.links||[]).filter(Boolean);
  (l.files||[]).forEach(function(f,i){
-  if(!f.cover&&f.t&&f.t.indexOf('image/')===0)imgs+='<img class="lec-slide" loading="lazy" data-a="zoomLecture" data-id="'+l.id+'" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">';
-  else if(f.d)other+='<a class="file" href="'+esc(f.d)+'" target="_blank" rel="noopener noreferrer">'+esc(f.n)+'</a>';
+  if(f.cover)return;
+  if(f.t&&f.t.indexOf('image/')===0)imgs+='<img class="lec-slide" loading="lazy" data-a="viewLectureFile" data-id="'+l.id+'" data-i="'+i+'" src="'+esc(f.th||f.d)+'" alt="'+esc(f.n)+'">';
+  else if(f.d)other+='<button class="file" type="button" data-a="viewLectureFile" data-id="'+l.id+'" data-i="'+i+'">'+esc(f.n)+'</button>';
  });
  $('dViewH').textContent=l.title;
  var cover=(l.files||[]).find(function(f){return f.cover&&f.d});
@@ -2004,8 +2031,8 @@ function openEvView(id){
   var e=S.events.find(function(x){return x.id===id});if(!e)return;
   var s=subj(e.sid),col=EK[e.kind]||EK['Другое'],ri=regInfo(e),imgs='',fl='';
   (e.files||[]).forEach(function(f,i){
-    if(f.t.indexOf('image/')===0)imgs+='<img class="vimg" data-a="zoomE" data-id="'+e.id+'" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">';
-    else fl+='<a class="file" href="'+esc(f.d)+'" target="_blank" rel="noopener noreferrer">'+esc(f.n)+'</a> ';
+    if(f.t&&f.t.indexOf('image/')===0)imgs+='<img class="vimg" data-a="viewEventFile" data-id="'+e.id+'" data-i="'+i+'" src="'+esc(f.th||f.d)+'" alt="'+esc(f.n)+'">';
+    else fl+='<button class="file" type="button" data-a="viewEventFile" data-id="'+e.id+'" data-i="'+i+'">'+esc(f.n)+'</button> ';
   });
   var row=function(t,v){return v?'<div><div class="vsec">'+t+'</div>'+v+'</div>':''};
   $('dViewH').textContent=e.title;
@@ -2205,6 +2232,92 @@ function drawMatList(){
   L.innerHTML=h||'<div class="sub">'+(q?'Ничего не найдено.':'В разделе «Материалы» пока ничего нет.')+'</div>';
 }
 
+/* ---------- единый просмотрщик файлов ---------- */
+function openAttachmentViewer(list,index){
+  viewerItems=(list||[]).filter(function(f){return f&&f.d&&!f.cover});
+  if(!viewerItems.length)return;
+  var original=list&&list[index],target=viewerItems.indexOf(original);
+  viewerIndex=target>=0?target:Math.max(0,Math.min(viewerItems.length-1,index||0));
+  renderAttachmentViewer();
+  if(!$('lb').open)$('lb').showModal();
+}
+function renderAttachmentViewer(){
+  var f=viewerItems[viewerIndex];if(!f)return;
+  viewerScale=1;viewerX=0;viewerY=0;
+  $('viewerName').textContent=f.n||'Файл';
+  $('viewerCount').textContent=viewerItems.length>1?(viewerIndex+1)+' / '+viewerItems.length:'';
+  $('viewerImage').hidden=true;$('viewerFrame').hidden=true;$('viewerFallback').hidden=true;
+  $('viewerFrame').removeAttribute('src');$('viewerImage').removeAttribute('src');
+  $('viewerDownload').href=f.d;$('viewerDownload').download=f.n||'file';
+  var isImage=f.t&&f.t.indexOf('image/')===0;
+  var isPdf=f.t==='application/pdf'||/\.pdf$/i.test(f.n||'');
+  var isText=f.t==='text/plain'||f.t==='text/html';
+  $('viewerTools').style.display=isImage?'flex':'none';
+  $('viewerHint').textContent=isImage?'Увеличьте фото кнопками или перетащите его':'';
+  if(isImage){
+    $('viewerImage').src=f.d;$('viewerImage').alt=f.n||'Изображение';$('viewerImage').hidden=false;
+    $('viewerImage').style.transform='translate(0px,0px) scale(1)';
+    $('viewerImage').onerror=function(){$('viewerImage').hidden=true;viewerFallback(f,'Не удалось отобразить изображение. Файл можно скачать.')};
+  }else if(isPdf||isText){
+    $('viewerFrame').src=f.d;$('viewerFrame').hidden=false;
+    $('viewerHint').textContent=isPdf?'PDF-документ':'Текстовый документ';
+  }else{
+    viewerFallback(f,'Предпросмотр этого формата не поддерживается в браузере. Скачайте файл или откройте его подходящей программой.');
+  }
+  $('viewerPrev').disabled=viewerIndex<=0;
+  $('viewerNext').disabled=viewerIndex>=viewerItems.length-1;
+}
+function viewerFallback(f,message){
+  $('viewerFallback').hidden=false;
+  $('viewerFallback').innerHTML='<div style="font-size:38px">▤</div><b>'+esc(f.n||'Файл')+'</b><div class="sub">'+esc(message)+'</div><a class="btn pri" href="'+esc(f.d)+'" download="'+esc(f.n||'file')+'">Скачать файл</a>';
+}
+function viewerStep(delta){
+  var next=viewerIndex+delta;if(next<0||next>=viewerItems.length)return;
+  viewerIndex=next;renderAttachmentViewer();
+}
+function viewerReset(){
+  viewerScale=1;viewerX=0;viewerY=0;
+  var im=$('viewerImage');if(!im.hidden)im.style.transform='translate(0px,0px) scale(1)';
+  $('viewerHint').textContent='Масштаб 100%';
+}
+function viewerZoom(factor){
+  if($('viewerImage').hidden)return;
+  viewerScale=Math.max(1,Math.min(4,viewerScale*factor));
+  if(viewerScale===1){viewerX=0;viewerY=0}
+  $('viewerImage').style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+')';
+  $('viewerHint').textContent='Масштаб '+Math.round(viewerScale*100)+'% · перетаскивайте фото';
+}
+function viewerPointerDown(e){
+  if($('lb').open&&!$('viewerImage').hidden&&viewerScale>1){
+    viewerDrag={x:e.clientX-viewerX,y:e.clientY-viewerY};
+    $('viewerImage').classList.add('dragging');
+    try{$('viewerImage').setPointerCapture(e.pointerId)}catch(err){}
+  }
+}
+function viewerPointerMove(e){
+  if(!viewerDrag)return;
+  viewerX=e.clientX-viewerDrag.x;viewerY=e.clientY-viewerDrag.y;
+  $('viewerImage').style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+')';
+}
+function viewerPointerUp(){viewerDrag=null;$('viewerImage').classList.remove('dragging')}
+$('viewerImage').addEventListener('pointerdown',viewerPointerDown);
+$('viewerImage').addEventListener('pointermove',viewerPointerMove);
+$('viewerImage').addEventListener('pointerup',viewerPointerUp);
+$('viewerImage').addEventListener('pointercancel',viewerPointerUp);
+$('viewerStage').addEventListener('touchstart',function(e){if(viewerScale>1||e.touches.length!==1)return;viewerDrag={swipe:true,x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+$('viewerStage').addEventListener('touchend',function(e){
+  if(!viewerDrag||!viewerDrag.swipe)return;
+  var dx=e.changedTouches[0].clientX-viewerDrag.x,dy=e.changedTouches[0].clientY-viewerDrag.y;
+  viewerDrag=null;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25)viewerStep(dx<0?1:-1);
+},{passive:true});
+$('lb').addEventListener('click',function(e){if(e.target===$('lb'))$('lb').close()});
+document.addEventListener('keydown',function(e){
+  if(!$('lb').open)return;
+  if(e.key==='ArrowRight')viewerStep(1);
+  else if(e.key==='ArrowLeft')viewerStep(-1);
+});
+
 /* ---------- просмотр задания ---------- */
 function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'})}
 function openView(id){
@@ -2213,8 +2326,8 @@ function openView(id){
   var imgs='',fl='',rl='',teachers=[];
   (t.files||[]).forEach(function(f,i){
     if(f.ref){rl+=refChip(f);return}
-    if(f.t.indexOf('image/')===0)imgs+='<img class="vimg" data-a="zoom" data-id="'+t.id+'" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">';
-    else fl+='<a class="file" href="'+esc(f.d)+'" target="_blank" rel="noopener noreferrer">'+esc(f.n)+'</a> ';
+    if(f.t&&f.t.indexOf('image/')===0)imgs+='<img class="vimg" data-a="viewTaskFile" data-id="'+t.id+'" data-i="'+i+'" src="'+esc(f.th||f.d)+'" alt="'+esc(f.n)+'">';
+    else fl+='<button class="file" type="button" data-a="viewTaskFile" data-id="'+t.id+'" data-i="'+i+'">'+esc(f.n)+'</button> ';
   });
   (s.lessons||[]).forEach(function(l){if(l.teacher&&teachers.indexOf(l.teacher)<0)teachers.push(l.teacher)});
   ui.viewId=t.id;ui.viewEv=null;
@@ -2563,16 +2676,18 @@ document.addEventListener('click',function(e){
   else if(a==='pickLecture')$('lecFile').click();
   else if(a==='pickLectureCover')$('lecCoverFile').click();
   else if(a==='rmLectureFile'){lectureFiles.splice(+el.dataset.i,1);drawLectureAtt()}
-  else if(a==='zoomLectureFile'){$('lbi').src=lectureFiles[+el.dataset.i].d;$('lb').showModal()}
-  else if(a==='zoomLecture'){var lx=S.lectures.find(function(x){return x.id===id});if(lx&&lx.files[+el.dataset.i]){$('lbi').src=lx.files[+el.dataset.i].d;$('lb').showModal()}}
+  else if(a==='zoomLectureFile')openAttachmentViewer(lectureFiles,+el.dataset.i);
+  else if(a==='zoomLecture'){var lx=S.lectures.find(function(x){return x.id===id});if(lx)openAttachmentViewer(lx.files||[],+el.dataset.i)}
+  else if(a==='viewLectureFile'){var lxv=S.lectures.find(function(x){return x.id===id});if(lxv)openAttachmentViewer((lxv.files||[]).filter(function(f){return !f.cover&&f.d}), (lxv.files||[]).filter(function(f){return !f.cover&&f.d}).findIndex(function(f){return f===lxv.files[+el.dataset.i]}))}
   else if(a==='newEv')openEv();
   else if(a==='editEv')openEv(id);
   else if(a==='saveEv')saveEv();
   else if(a==='delEv')delEv(el);
   else if(a==='pickEv')$('eFile').click();
   else if(a==='rmEF'){evFiles.splice(+el.dataset.i,1);drawEvAtt()}
-  else if(a==='zoomEF'){$('lbi').src=evFiles[+el.dataset.i].d;$('lb').showModal()}
-  else if(a==='zoomE'){t=S.events.find(function(x){return x.id===id});$('lbi').src=t.files[+el.dataset.i].d;$('lb').showModal()}
+  else if(a==='zoomEF')openAttachmentViewer(evFiles,+el.dataset.i);
+  else if(a==='zoomE'){t=S.events.find(function(x){return x.id===id});if(t)openAttachmentViewer(t.files||[],+el.dataset.i)}
+  else if(a==='viewEventFile'){var evv=S.events.find(function(x){return x.id===id});if(evv)openAttachmentViewer(evv.files||[],+el.dataset.i)}
   else if(a==='evopen')openEvView(id);
   else if(a==='going'){
     if(!USER){accOpen('in');return}
@@ -2638,6 +2753,12 @@ document.addEventListener('click',function(e){
   else if(a==='saveTask')saveTask();
   else if(a==='saveSub')saveSub();
   else if(a==='color'){pickC=id;drawSw()}
+  else if(a==='viewerClose')$('lb').close();
+  else if(a==='viewerPrev')viewerStep(-1);
+  else if(a==='viewerNext')viewerStep(1);
+  else if(a==='viewerZoomIn')viewerZoom(1.25);
+  else if(a==='viewerZoomOut')viewerZoom(1/1.25);
+  else if(a==='viewerReset')viewerReset();
   else if(a==='close')$(el.dataset.t).close();
   else if(a==='toggle'){
     t=S.tasks.find(function(x){return x.id===id});
@@ -2651,8 +2772,9 @@ document.addEventListener('click',function(e){
   else if(a==='q'){var i=$('tDue');if(id==='x')i.value='';else{var d=new Date();d.setDate(d.getDate()+(+id));d.setHours(23,59,0,0);i.value=toLocal(d)}}
   else if(a==='pick')$('tFile').click();
   else if(a==='rmF'){files.splice(+el.dataset.i,1);drawAtt()}
-  else if(a==='zoom'){t=S.tasks.find(function(x){return x.id===id});$('lbi').src=t.files[+el.dataset.i].d;$('lb').showModal()}
-  else if(a==='zoomF'){$('lbi').src=files[+el.dataset.i].d;$('lb').showModal()}
+  else if(a==='zoom'){t=S.tasks.find(function(x){return x.id===id});if(t)openAttachmentViewer(t.files||[],+el.dataset.i)}
+  else if(a==='zoomF')openAttachmentViewer(files,+el.dataset.i);
+  else if(a==='viewTaskFile'){var tv=S.tasks.find(function(x){return x.id===id});if(tv)openAttachmentViewer(tv.files||[],+el.dataset.i)}
   else if(a==='delTask')delTask(el);
   else if(a==='delSub')delSub(el);
   else if(a==='auth'){if(sb){if(!USER&&amode==='reset')amode='in';accOpen()}}
