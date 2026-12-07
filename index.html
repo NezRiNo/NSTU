@@ -2309,30 +2309,32 @@ function viewerZoom(factor){
   var r=$('viewerStage').getBoundingClientRect();
   viewerZoomAt(factor,r.left+r.width/2,r.top+r.height/2);
 }
+function viewerPanBounds(){
+  var stage=$('viewerStage'),im=$('viewerImage'),r=im.getBoundingClientRect();
+  var baseW=r.width/viewerScale,baseH=r.height/viewerScale;
+  return {x:Math.max(0,(baseW*viewerScale-(stage.clientWidth-24))/2),y:Math.max(0,(baseH*viewerScale-(stage.clientHeight-24))/2)};
+}
 function viewerPointerDown(e){
   if(e.pointerType==='touch'||viewerScale<=1||e.button!==0||e.target!==$('viewerImage'))return;
-  viewerDrag={pointerId:e.pointerId,x:e.clientX,startX:viewerX};
+  viewerDrag={pointerId:e.pointerId,x:e.clientX,y:e.clientY,startX:viewerX,startY:viewerY};
   $('viewerImage').classList.add('dragging');
-  try{$('viewerStage').setPointerCapture(e.pointerId)}catch(err){}
   e.preventDefault();
 }
 function viewerPointerMove(e){
   if(!viewerDrag||e.pointerId!==viewerDrag.pointerId||e.pointerType==='touch')return;
-  var stage=$('viewerStage'),im=$('viewerImage');
-  var baseWidth=im.getBoundingClientRect().width/viewerScale;
-  var innerWidth=stage.clientWidth-24;
-  var maxX=Math.max(0,(baseWidth*viewerScale-innerWidth)/2);
-  viewerX=Math.max(-maxX,Math.min(maxX,viewerDrag.startX+e.clientX-viewerDrag.x));
+  var b=viewerPanBounds();
+  viewerX=Math.max(-b.x,Math.min(b.x,viewerDrag.startX+e.clientX-viewerDrag.x));
+  viewerY=Math.max(-b.y,Math.min(b.y,viewerDrag.startY+e.clientY-viewerDrag.y));
   viewerApplyTransform();
 }
 function viewerPointerUp(e){
   if(viewerDrag&&e&&e.pointerId!==viewerDrag.pointerId)return;
   viewerDrag=null;$('viewerImage').classList.remove('dragging');
 }
-$('viewerStage').addEventListener('pointerdown',viewerPointerDown);
-$('viewerStage').addEventListener('pointermove',viewerPointerMove);
-$('viewerStage').addEventListener('pointerup',viewerPointerUp);
-$('viewerStage').addEventListener('pointercancel',viewerPointerUp);
+$('viewerImage').addEventListener('pointerdown',viewerPointerDown);
+document.addEventListener('pointermove',viewerPointerMove);
+document.addEventListener('pointerup',viewerPointerUp);
+document.addEventListener('pointercancel',viewerPointerUp);
 var viewerPinch=null;
 $('viewerStage').addEventListener('wheel',function(e){
   if(!$('lb').open||$('viewerImage').hidden)return;
@@ -2346,11 +2348,22 @@ $('viewerStage').addEventListener('touchstart',function(e){
     var a=e.touches[0],b=e.touches[1],dx=b.clientX-a.clientX,dy=b.clientY-a.clientY;
     viewerPinch={distance:Math.hypot(dx,dy),scale:viewerScale};
     e.preventDefault();
-  }else if(e.touches.length===1&&!viewerPinch&&viewerScale<=1){
-    viewerDrag={swipe:true,x:e.touches[0].clientX,y:e.touches[0].clientY};
+  }else if(e.touches.length===1&&!viewerPinch){
+    if(viewerScale>1){
+      viewerDrag={pan:true,x:e.touches[0].clientX,y:e.touches[0].clientY,startX:viewerX,startY:viewerY};
+      e.preventDefault();
+    }else{
+      viewerDrag={swipe:true,x:e.touches[0].clientX,y:e.touches[0].clientY};
+    }
   }
 },{passive:false});
 $('viewerStage').addEventListener('touchmove',function(e){
+  if(viewerDrag&&viewerDrag.pan&&e.touches.length===1){
+    var t=e.touches[0],b=viewerPanBounds();
+    viewerX=Math.max(-b.x,Math.min(b.x,viewerDrag.startX+t.clientX-viewerDrag.x));
+    viewerY=Math.max(-b.y,Math.min(b.y,viewerDrag.startY+t.clientY-viewerDrag.y));
+    viewerApplyTransform();e.preventDefault();return;
+  }
   if(!viewerPinch||e.touches.length!==2)return;
   var a=e.touches[0],b=e.touches[1],dx=b.clientX-a.clientX,dy=b.clientY-a.clientY;
   var distance=Math.hypot(dx,dy),midX=(a.clientX+b.clientX)/2,midY=(a.clientY+b.clientY)/2;
@@ -2361,6 +2374,7 @@ $('viewerStage').addEventListener('touchmove',function(e){
 },{passive:false});
 $('viewerStage').addEventListener('touchend',function(e){
   if(viewerPinch){if(e.touches.length<2)viewerPinch=null;return}
+  if(viewerDrag&&viewerDrag.pan){viewerDrag=null;return}
   if(!viewerDrag||!viewerDrag.swipe)return;
   var touch=e.changedTouches[0],dx=touch.clientX-viewerDrag.x,dy=touch.clientY-viewerDrag.y;
   viewerDrag=null;
