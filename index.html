@@ -1282,7 +1282,7 @@ function openLecture(id){
  $('dLectureF').innerHTML=(l?'<button class="btn dng" data-a="delLecture" style="margin-right:auto">Удалить</button>':'')+'<button class="btn" data-a="close" data-t="dLecture">Отмена</button><button class="btn pri" data-a="saveLecture">Сохранить</button>';
  $('dLecture').showModal();
 }
-function drawLectureAtt(){$('lecAtt').innerHTML=lectureFiles.map(function(f,i){return '<div>'+(f.t&&f.t.indexOf('image/')===0?'<img class="th" data-a="zoomLectureFile" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">':'<span class="file">'+esc(f.n)+'</span>')+'<button class="x" data-a="rmLectureFile" data-i="'+i+'" aria-label="Убрать вложение">×</button></div>'}).join('')}
+function drawLectureAtt(){$('lecAtt').innerHTML=lectureFiles.map(function(f,i){return '<div>'+(f.t&&f.t.indexOf('image/')===0?'<img class="th" data-a="zoomLectureFile" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">':'<button class="file" type="button" data-a="zoomLectureFile" data-i="'+i+'">'+esc(f.n)+'</button>')+'<button class="x" data-a="rmLectureFile" data-i="'+i+'" aria-label="Убрать вложение">×</button></div>'}).join('')}
 function addLectureFiles(list){Promise.all(Array.prototype.map.call(list,comp)).then(function(rows){rows.forEach(function(x){if(x)lectureFiles.push(x)});drawLectureAtt()})}
 function setLectureCover(file){if(!file)return;if(file.t.indexOf('image/')!==0){toast('Для обложки выберите изображение');return}lectureCover=Object.assign({cover:true,enabled:true,posX:50,posY:50,zoom:1},file);coverEnabled=true;$('lecCoverEnabled').checked=true;drawLectureCover()}
 async function saveLecture(){
@@ -2063,7 +2063,7 @@ function openEv(id){
 }
 function drawEvAtt(){
   $('eAtt').innerHTML=evFiles.map(function(f,i){
-    return '<div>'+(f.t.indexOf('image/')===0?'<img class="th" data-a="zoomEF" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">':'<span class="file">'+esc(f.n)+'</span>')+'<button class="x" data-a="rmEF" data-i="'+i+'" aria-label="Убрать вложение">×</button></div>';
+    return '<div>'+(f.t.indexOf('image/')===0?'<img class="th" data-a="zoomEF" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">':'<button class="file" type="button" data-a="zoomEF" data-i="'+i+'">'+esc(f.n)+'</button>')+'<button class="x" data-a="rmEF" data-i="'+i+'" aria-label="Убрать вложение">×</button></div>';
   }).join('');
 }
 function addEvFiles(list){
@@ -2365,7 +2365,7 @@ function openTask(id){
 }
 function drawAtt(){
   $('tAtt').innerHTML=files.map(function(f,i){
-    return '<div>'+(f.ref?'<span class="file ref'+(refOf(f).gone?' gone':'')+'">'+esc(refOf(f).k+': '+refOf(f).n)+'</span>':f.t.indexOf('image/')===0?'<img class="th" data-a="zoomF" data-i="'+i+'" src="'+f.d+'" alt="'+esc(f.n)+'">':'<span class="file">'+esc(f.n)+'</span>')+'<button class="x" data-a="rmF" data-i="'+i+'" aria-label="Убрать вложение">×</button></div>';
+    return '<div>'+(f.ref?'<span class="file ref'+(refOf(f).gone?' gone':'')+'">'+esc(refOf(f).k+': '+refOf(f).n)+'</span>':f.t.indexOf('image/')===0?'<img class="th" data-a="zoomF" data-i="'+i+'" src="'+f.d+'" alt="'+esc(f.n)+'">':'<button class="file" type="button" data-a="zoomF" data-i="'+i+'">'+esc(f.n)+'</button>')+'<button class="x" data-a="rmF" data-i="'+i+'" aria-label="Убрать вложение">×</button></div>';
   }).join('');
 }
 function comp(f){
