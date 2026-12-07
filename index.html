@@ -108,6 +108,8 @@ textarea{min-height:80px;resize:vertical}
 .mv-tools .btn{min-width:38px;padding:6px 10px}
 .mv-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px;touch-action:pan-y;background:var(--bg)}
 #viewerImage{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;transform-origin:center center;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:default}
+#viewerImage[style*="scale("]{cursor:grab}
+#viewerImage.dragging{cursor:grabbing}
 #viewerFrame{display:block;flex:1;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:10px;background:#fff}
 .mv-fallback{max-width:520px;text-align:center;padding:24px;display:grid;justify-items:center;gap:12px}
 .mv-fallback .file{font-size:15px;overflow-wrap:anywhere}
@@ -2292,7 +2294,7 @@ function viewerReset(){
 function viewerApplyTransform(){
   var im=$('viewerImage');
   im.style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+')';
-  $('viewerHint').textContent='Масштаб '+Math.round(viewerScale*100)+'% · '+(viewerScale>1?'перетаскивайте фото':'колесико или жест двумя пальцами для увеличения');
+  $('viewerHint').textContent='Масштаб '+Math.round(viewerScale*100)+'% · '+(viewerScale>1?'двигайте фото влево и вправо':'колесико или жест двумя пальцами для увеличения');
   $('viewerReset').textContent=Math.round(viewerScale*100)+'%';
 }
 function viewerZoomAt(factor,clientX,clientY){
@@ -2308,11 +2310,22 @@ function viewerZoom(factor){
   viewerZoomAt(factor,r.left+r.width/2,r.top+r.height/2);
 }
 function viewerPointerDown(e){
-  if(e.pointerType==='touch')return;
-  viewerDrag=null;
+  if(e.pointerType==='touch'||viewerScale<=1||e.button!==0)return;
+  viewerDrag={x:e.clientX,startX:viewerX};
+  $('viewerImage').classList.add('dragging');
+  try{$('viewerImage').setPointerCapture(e.pointerId)}catch(err){}
+  e.preventDefault();
 }
-function viewerPointerMove(){}
-function viewerPointerUp(){viewerDrag=null}
+function viewerPointerMove(e){
+  if(!viewerDrag||e.pointerType==='touch')return;
+  var stage=$('viewerStage'),im=$('viewerImage');
+  var maxX=Math.max(0,(im.offsetWidth*viewerScale-stage.clientWidth)/2);
+  viewerX=Math.max(-maxX,Math.min(maxX,viewerDrag.startX+e.clientX-viewerDrag.x));
+  viewerApplyTransform();
+}
+function viewerPointerUp(){
+  viewerDrag=null;$('viewerImage').classList.remove('dragging');
+}
 $('viewerImage').addEventListener('pointerdown',viewerPointerDown);
 $('viewerImage').addEventListener('pointermove',viewerPointerMove);
 $('viewerImage').addEventListener('pointerup',viewerPointerUp);
