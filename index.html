@@ -2287,14 +2287,26 @@ function viewerStep(delta){
 function viewerReset(){
   viewerScale=1;viewerX=0;viewerY=0;
   var im=$('viewerImage');if(!im.hidden)im.style.transform='translate(0px,0px) scale(1)';
+  $('viewerReset').textContent='100%';
   $('viewerHint').textContent='Масштаб 100%';
 }
-function viewerZoom(factor){
+function viewerApplyTransform(){
+  var im=$('viewerImage');
+  im.style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+')';
+  $('viewerHint').textContent='Масштаб '+Math.round(viewerScale*100)+'% · '+(viewerScale>1?'перетаскивайте фото':'колесико или жест двумя пальцами для увеличения');
+  $('viewerReset').textContent=Math.round(viewerScale*100)+'%';
+}
+function viewerZoomAt(factor,clientX,clientY){
   if($('viewerImage').hidden)return;
-  viewerScale=Math.max(1,Math.min(4,viewerScale*factor));
-  if(viewerScale===1){viewerX=0;viewerY=0}
-  $('viewerImage').style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+')';
-  $('viewerHint').textContent='Масштаб '+Math.round(viewerScale*100)+'% · перетаскивайте фото';
+  var stage=$('viewerStage').getBoundingClientRect(),cx=clientX-stage.left-stage.width/2,cy=clientY-stage.top-stage.height/2;
+  var next=Math.max(1,Math.min(4,viewerScale*factor)),ratio=next/viewerScale;
+  if(next===1){viewerX=0;viewerY=0}
+  else{viewerX=cx-(cx-viewerX)*ratio;viewerY=cy-(cy-viewerY)*ratio}
+  viewerScale=next;viewerApplyTransform();
+}
+function viewerZoom(factor){
+  var r=$('viewerStage').getBoundingClientRect();
+  viewerZoomAt(factor,r.left+r.width/2,r.top+r.height/2);
 }
 function viewerPointerDown(e){
   if($('lb').open&&!$('viewerImage').hidden&&viewerScale>1){
@@ -2313,13 +2325,40 @@ $('viewerImage').addEventListener('pointerdown',viewerPointerDown);
 $('viewerImage').addEventListener('pointermove',viewerPointerMove);
 $('viewerImage').addEventListener('pointerup',viewerPointerUp);
 $('viewerImage').addEventListener('pointercancel',viewerPointerUp);
-$('viewerStage').addEventListener('touchstart',function(e){if(viewerScale>1||e.touches.length!==1)return;viewerDrag={swipe:true,x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+var viewerPinch=null;
+$('viewerStage').addEventListener('wheel',function(e){
+  if(!$('lb').open||$('viewerImage').hidden)return;
+  e.preventDefault();
+  viewerZoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+},{passive:false});
+$('viewerStage').addEventListener('touchstart',function(e){
+  if($('viewerImage').hidden)return;
+  if(e.touches.length===2){
+    viewerDrag=null;
+    var a=e.touches[0],b=e.touches[1],dx=b.clientX-a.clientX,dy=b.clientY-a.clientY;
+    viewerPinch={distance:Math.hypot(dx,dy),scale:viewerScale};
+    e.preventDefault();
+  }else if(e.touches.length===1&&!viewerPinch&&viewerScale<=1){
+    viewerDrag={swipe:true,x:e.touches[0].clientX,y:e.touches[0].clientY};
+  }
+},{passive:false});
+$('viewerStage').addEventListener('touchmove',function(e){
+  if(!viewerPinch||e.touches.length!==2)return;
+  var a=e.touches[0],b=e.touches[1],dx=b.clientX-a.clientX,dy=b.clientY-a.clientY;
+  var distance=Math.hypot(dx,dy),midX=(a.clientX+b.clientX)/2,midY=(a.clientY+b.clientY)/2;
+  var stage=$('viewerStage').getBoundingClientRect(),cx=midX-stage.left-stage.width/2,cy=midY-stage.top-stage.height/2;
+  var next=Math.max(1,Math.min(4,viewerPinch.scale*distance/viewerPinch.distance)),ratio=next/viewerScale;
+  if(next===1){viewerX=0;viewerY=0}else{viewerX=cx-(cx-viewerX)*ratio;viewerY=cy-(cy-viewerY)*ratio}
+  viewerScale=next;viewerApplyTransform();e.preventDefault();
+},{passive:false});
 $('viewerStage').addEventListener('touchend',function(e){
+  if(viewerPinch){if(e.touches.length<2)viewerPinch=null;return}
   if(!viewerDrag||!viewerDrag.swipe)return;
-  var dx=e.changedTouches[0].clientX-viewerDrag.x,dy=e.changedTouches[0].clientY-viewerDrag.y;
+  var touch=e.changedTouches[0],dx=touch.clientX-viewerDrag.x,dy=touch.clientY-viewerDrag.y;
   viewerDrag=null;
   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25)viewerStep(dx<0?1:-1);
-},{passive:true});
+},{passive:false});
+$('viewerStage').addEventListener('touchcancel',function(){viewerPinch=null;viewerDrag=null},{passive:true});
 $('lb').addEventListener('click',function(e){if(e.target===$('lb'))$('lb').close()});
 document.addEventListener('keydown',function(e){
   if(!$('lb').open)return;
