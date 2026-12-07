@@ -1189,8 +1189,8 @@ function folderAction(action,id,label,icon,cls){return '<button class="btn sm '+
 function lectureMonthKey(value){
  var v=String(value||'').trim(),m;
  if(!v)return '';
- if((m=v.match(/^(\\d{4})-(\\d{1,2})/)))return m[1]+'-'+('0'+m[2]).slice(-2);
- if((m=v.match(/^(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{4})$/)))return m[3]+'-'+('0'+m[2]).slice(-2);
+ if((m=v.match(/^(\d{4})-(\d{1,2})/)))return m[1]+'-'+('0'+m[2]).slice(-2);
+ if((m=v.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/)))return m[3]+'-'+('0'+m[2]).slice(-2);
  var d=new Date(v);return isNaN(d.getTime())?'':d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);
 }
 function renderLectures(){
