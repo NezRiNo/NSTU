@@ -62,7 +62,7 @@ main{min-width:0}
 .grp{margin:18px 0 8px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
 .grp.bad{color:var(--bad)}
 .task{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--sh);border-left:5px solid var(--c)}
-.task.done{opacity:.6}.task.done .tt{text-decoration:line-through}
+.task.done{opacity:.72}.task.done .tt{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--mut);text-decoration-skip-ink:auto}
 .chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--mut);background:transparent;flex:none;margin-top:2px;display:grid;place-items:center;padding:0;color:#fff}
 .task.done .chk{background:var(--ok);border-color:var(--ok)}
 .tb{flex:1;min-width:0;cursor:pointer}
@@ -354,7 +354,7 @@ body.admin .fab{display:grid;place-items:center;position:fixed;right:16px;bottom
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes sw{from{opacity:0;transform:translateX(var(--dx,14px))}to{opacity:1;transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
-@keyframes strike{to{width:100%}}
+
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
 @keyframes fade{from{opacity:0}}
 @keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
@@ -364,8 +364,6 @@ body.admin .fab{display:grid;place-items:center;position:fixed;right:16px;bottom
 .task.fx-done{opacity:.55;transform:translateY(4px);transition-delay:.25s}
 .task.fx-done .chk{background:var(--ok);border-color:var(--ok)}
 .task.fx-done .chk svg path{stroke-dasharray:16;stroke-dashoffset:16;animation:draw .28s .05s forwards}
-.ttx{position:relative}
-.task.fx-done .ttx::after{content:"";position:absolute;left:0;top:55%;height:2px;background:var(--mut);width:0;animation:strike .3s .15s forwards}
 .chk{transition:transform .15s,background .2s,border-color .2s}.chk:active{transform:scale(.88)}
 .btn:active{transform:scale(.97)}
 .seg button{transition:background .2s,color .2s}.mat-lecture-icon{width:16px;height:16px;display:none;vertical-align:-3px;margin-right:5px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}body.ic .mat-lecture-icon{display:inline-block}.mat-seg .seg button.on .mat-lecture-icon{stroke:var(--bg)}
