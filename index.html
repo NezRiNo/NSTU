@@ -2309,6 +2309,7 @@ function viewerZoom(factor){
   viewerZoomAt(factor,r.left+r.width/2,r.top+r.height/2);
 }
 function viewerPointerDown(e){
+  if(e.pointerType==='touch')return;
   if($('lb').open&&!$('viewerImage').hidden&&viewerScale>1){
     viewerDrag={x:e.clientX-viewerX,y:e.clientY-viewerY};
     $('viewerImage').classList.add('dragging');
@@ -2316,11 +2317,14 @@ function viewerPointerDown(e){
   }
 }
 function viewerPointerMove(e){
-  if(!viewerDrag)return;
+  if(e.pointerType==='touch'||!viewerDrag||viewerDrag.swipe)return;
   viewerX=e.clientX-viewerDrag.x;viewerY=e.clientY-viewerDrag.y;
   $('viewerImage').style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+')';
 }
-function viewerPointerUp(){viewerDrag=null;$('viewerImage').classList.remove('dragging')}
+function viewerPointerUp(e){
+  if(e&&e.pointerType==='touch')return;
+  viewerDrag=null;$('viewerImage').classList.remove('dragging');
+}
 $('viewerImage').addEventListener('pointerdown',viewerPointerDown);
 $('viewerImage').addEventListener('pointermove',viewerPointerMove);
 $('viewerImage').addEventListener('pointerup',viewerPointerUp);
