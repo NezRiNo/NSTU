@@ -633,9 +633,9 @@ dialog{border-radius:20px}
  <div class="mv-head"><div class="mv-name" id="viewerName">Файл</div><div class="mv-count" id="viewerCount"></div><button class="btn sm" type="button" data-a="viewerClose" aria-label="Закрыть просмотр">✕</button></div>
  <div class="mv-tools" id="viewerTools">
   <button class="btn sm" id="viewerPrev" type="button" data-a="viewerPrev" aria-label="Предыдущий файл">←</button>
-  <button class="btn sm" type="button" data-a="viewerZoomOut" aria-label="Уменьшить">−</button>
+  <span id="viewerImageTools" style="display:inline-flex;align-items:center;gap:8px"><button class="btn sm" type="button" data-a="viewerZoomOut" aria-label="Уменьшить">−</button>
   <button class="btn sm" type="button" data-a="viewerReset">100%</button>
-  <button class="btn sm" type="button" data-a="viewerZoomIn" aria-label="Увеличить">+</button>
+  <button class="btn sm" type="button" data-a="viewerZoomIn" aria-label="Увеличить">+</button></span>
   <button class="btn sm" id="viewerNext" type="button" data-a="viewerNext" aria-label="Следующий файл">→</button>
  </div>
  <div class="mv-stage" id="viewerStage"><img id="viewerImage" alt="Вложение" hidden><iframe id="viewerFrame" title="Просмотр документа" hidden></iframe><div class="mv-fallback" id="viewerFallback" hidden></div></div>
@@ -2252,7 +2252,7 @@ function renderAttachmentViewer(){
   var isImage=f.t&&f.t.indexOf('image/')===0;
   var isPdf=f.t==='application/pdf'||/\.pdf$/i.test(f.n||'');
   var isText=f.t==='text/plain'||f.t==='text/html';
-  $('viewerTools').style.display=isImage?'flex':'none';
+  $('viewerTools').style.display='flex';$('viewerImageTools').style.display=isImage?'inline-flex':'none';
   $('viewerHint').textContent=isImage?'Увеличьте фото кнопками или перетащите его':'';
   if(isImage){
     $('viewerImage').src=f.d;$('viewerImage').alt=f.n||'Изображение';$('viewerImage').hidden=false;
