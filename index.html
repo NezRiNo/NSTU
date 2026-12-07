@@ -2310,26 +2310,29 @@ function viewerZoom(factor){
   viewerZoomAt(factor,r.left+r.width/2,r.top+r.height/2);
 }
 function viewerPointerDown(e){
-  if(e.pointerType==='touch'||viewerScale<=1||e.button!==0)return;
-  viewerDrag={x:e.clientX,startX:viewerX};
+  if(e.pointerType==='touch'||viewerScale<=1||e.button!==0||e.target!==$('viewerImage'))return;
+  viewerDrag={pointerId:e.pointerId,x:e.clientX,startX:viewerX};
   $('viewerImage').classList.add('dragging');
-  try{$('viewerImage').setPointerCapture(e.pointerId)}catch(err){}
+  try{$('viewerStage').setPointerCapture(e.pointerId)}catch(err){}
   e.preventDefault();
 }
 function viewerPointerMove(e){
-  if(!viewerDrag||e.pointerType==='touch')return;
+  if(!viewerDrag||e.pointerId!==viewerDrag.pointerId||e.pointerType==='touch')return;
   var stage=$('viewerStage'),im=$('viewerImage');
-  var maxX=Math.max(0,(im.offsetWidth*viewerScale-stage.clientWidth)/2);
+  var baseWidth=im.getBoundingClientRect().width/viewerScale;
+  var innerWidth=stage.clientWidth-24;
+  var maxX=Math.max(0,(baseWidth*viewerScale-innerWidth)/2);
   viewerX=Math.max(-maxX,Math.min(maxX,viewerDrag.startX+e.clientX-viewerDrag.x));
   viewerApplyTransform();
 }
-function viewerPointerUp(){
+function viewerPointerUp(e){
+  if(viewerDrag&&e&&e.pointerId!==viewerDrag.pointerId)return;
   viewerDrag=null;$('viewerImage').classList.remove('dragging');
 }
-$('viewerImage').addEventListener('pointerdown',viewerPointerDown);
-$('viewerImage').addEventListener('pointermove',viewerPointerMove);
-$('viewerImage').addEventListener('pointerup',viewerPointerUp);
-$('viewerImage').addEventListener('pointercancel',viewerPointerUp);
+$('viewerStage').addEventListener('pointerdown',viewerPointerDown);
+$('viewerStage').addEventListener('pointermove',viewerPointerMove);
+$('viewerStage').addEventListener('pointerup',viewerPointerUp);
+$('viewerStage').addEventListener('pointercancel',viewerPointerUp);
 var viewerPinch=null;
 $('viewerStage').addEventListener('wheel',function(e){
   if(!$('lb').open||$('viewerImage').hidden)return;
