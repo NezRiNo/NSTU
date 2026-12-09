@@ -619,6 +619,12 @@ dialog{border-radius:20px}
 @media(max-width:820px){.lec-row-card{padding:9px!important;gap:8px}.lec-row-open{gap:9px}.lec-row-thumb{width:48px;height:42px}.lec-row-title{font-size:12px}.lec-row-meta{font-size:10px;gap:7px}.lec-row-actions{gap:1px}.lec-row-actions .btn,.lec-row-actions .fav-toggle{width:30px;height:30px;min-width:30px!important;min-height:30px!important}}
 @media(max-width:420px){.lec-row-card{gap:6px}.lec-row-thumb{width:42px;height:40px}.lec-row-open{gap:7px}.lec-row-meta{gap:6px}.lec-row-desc,.lec-row-extras{display:none}.lec-row-actions .btn{width:28px;height:28px;min-width:28px!important}.lec-row-actions .fav-toggle{width:28px;height:28px;min-width:28px!important;min-height:28px!important}}
 
+
+/* Переключатель обложки: компактная строка вместо растянутого поля */
+label.lec-cover-toggle{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:max-content;max-width:100%;font-size:13px;color:var(--mut);cursor:pointer;line-height:1.4}
+label.lec-cover-toggle input[type="checkbox"]{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;min-width:16px;margin:0;padding:0;flex:none;accent-color:var(--acc)}
+label.lec-cover-toggle span{display:inline-block}
+.lec-slide{image-rendering:auto}
 </style>
 </head>
 <body>
@@ -837,7 +843,7 @@ function dueShort(t){
 function taskH(t,di){
   var s=subj(t.sid)||{name:'Без дисциплины',color:'#6b7a8f'},th='',fl='',ds=dueShort(t);
   (t.files||[]).forEach(function(f,i){
-    if(f.t.indexOf('image/')===0)th+=OPTS.thumbs?'<img class="th" loading="lazy" data-a="zoom" data-id="'+t.id+'" data-i="'+i+'" src="'+esc(f.th||f.d)+'" alt="'+esc(f.n)+'">':'';
+    if(f.t.indexOf('image/')===0)th+=OPTS.thumbs?'<img class="th" loading="lazy" data-a="zoom" data-id="'+t.id+'" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">':'';
     else if(f.ref)fl+=refChip(f,true);
     else fl+='<a class="file" href="'+esc(f.d)+'" download="'+esc(f.n)+'" data-a="none">'+esc(f.n)+'</a>';
   });
