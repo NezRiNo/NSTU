@@ -625,6 +625,11 @@ label.lec-cover-toggle{display:flex;align-items:center;justify-content:flex-star
 label.lec-cover-toggle input[type="checkbox"]{appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;min-width:16px;margin:0;padding:0;flex:none;accent-color:var(--acc)}
 label.lec-cover-toggle span{display:inline-block}
 .lec-slide{image-rendering:auto}
+
+/* Исправленное выравнивание переключателя обложки */
+label.lec-cover-toggle{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:max-content!important;max-width:100%;margin:0;white-space:nowrap}
+label.lec-cover-toggle input#lecCoverEnabled{display:block!important;position:static!important;float:none!important;width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;margin:0!important;padding:0!important;flex:0 0 16px!important}
+label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 </style>
 </head>
 <body>
@@ -1196,7 +1201,7 @@ function openLectureView(id){
  var s=subj(l.sid),imgs='',other='',links=(l.links||[]).filter(Boolean);
  (l.files||[]).forEach(function(f,i){
   if(f.cover)return;
-  if(f.t&&f.t.indexOf('image/')===0)imgs+='<img class="lec-slide" loading="lazy" data-a="viewLectureFile" data-id="'+l.id+'" data-i="'+i+'" src="'+esc(f.th||f.d)+'" alt="'+esc(f.n)+'">';
+  if(f.t&&f.t.indexOf('image/')===0)imgs+='<img class="lec-slide" decoding="async" data-a="viewLectureFile" data-id="'+l.id+'" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">';
   else if(f.d)other+='<button class="file" type="button" data-a="viewLectureFile" data-id="'+l.id+'" data-i="'+i+'">'+esc(f.n)+'</button>';
  });
  $('dViewH').textContent=l.title;
@@ -1340,7 +1345,27 @@ function openLecture(id){
  $('dLecture').showModal();
 }
 function drawLectureAtt(){$('lecAtt').innerHTML=lectureFiles.map(function(f,i){return '<div>'+(f.t&&f.t.indexOf('image/')===0?'<img class="th" data-a="zoomLectureFile" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">':'<button class="file" type="button" data-a="zoomLectureFile" data-i="'+i+'">'+esc(f.n)+'</button>')+'<button class="x" data-a="rmLectureFile" data-i="'+i+'" aria-label="Убрать вложение">×</button></div>'}).join('')}
-function addLectureFiles(list){Promise.all(Array.prototype.map.call(list,comp)).then(function(rows){rows.forEach(function(x){if(x)lectureFiles.push(x)});drawLectureAtt()})}
+function compLecture(f){
+ if(!f||!f.type)return Promise.resolve(null);
+ if(f.type.indexOf('image/')!==0)return comp(f);
+ return new Promise(function(resolve){
+  var reader=new FileReader();
+  reader.onload=function(){
+   var data=reader.result,im=new Image();
+   im.onload=function(){
+    var k=Math.min(1,240/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    resolve({n:f.name||'фото',t:f.type||'image/jpeg',d:data,th:c.toDataURL('image/jpeg',.72)});
+   };
+   im.onerror=function(){resolve({n:f.name||'фото',t:f.type||'image/jpeg',d:data})};
+   im.src=data;
+  };
+  reader.onerror=function(){toast('Не удалось прочитать изображение');resolve(null)};
+  reader.readAsDataURL(f);
+ });
+}
+function addLectureFiles(list){Promise.all(Array.prototype.map.call(list,compLecture)).then(function(rows){rows.forEach(function(x){if(x)lectureFiles.push(x)});drawLectureAtt()})}
 function setLectureCover(file){if(!file)return;if(file.t.indexOf('image/')!==0){toast('Для обложки выберите изображение');return}lectureCover=Object.assign({cover:true,enabled:true,posX:50,posY:50,zoom:1},file);coverEnabled=true;$('lecCoverEnabled').checked=true;drawLectureCover()}
 async function saveLecture(){
  var title=$('lecTitle').value.trim(),sid=$('lecSub').value;
