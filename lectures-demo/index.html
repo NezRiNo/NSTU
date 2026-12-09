@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>НГТУ+ — демонстрация лекций</title>
+<link rel="icon" href="../icon-nstu.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17191c;--grid:#1e2024;--card:#212429;--ink:#eeeeec;--mut:#a0a3aa;--line:#33363d;--acc:#ff6b7d;--acc2:#3a2227;--bad:#ff8a96;--ok:#4cc884;--sh:0 1px 2px rgba(0,0,0,.3);font-family:Onest,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);line-height:1.45}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:1180px;margin:auto;padding:20px 16px 70px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px 20px}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:4px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:40px;height:40px;border-radius:12px}.brand h1{font:700 19px Unbounded,Onest,sans-serif;margin:0}.sub{color:var(--mut);font-size:13px}.head-actions{display:flex;gap:8px}.btn{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:8px 13px;font-weight:500;transition:.16s}.btn:hover{background:var(--acc2);border-color:color-mix(in srgb,var(--acc) 24%,var(--line))}.btn.primary{background:var(--acc);border-color:var(--acc);color:#17191c;font-weight:700}.btn.primary:hover{filter:brightness(1.06)}.btn.icon{width:38px;height:38px;padding:0;display:grid;place-items:center}
+.srow{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-width:0}.seg{display:flex;gap:3px;padding:4px;border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:0}.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;color:var(--mut);white-space:nowrap}.seg button.on{background:var(--acc2);color:var(--acc)}.global-search{margin-left:auto;max-width:260px;min-width:140px}
+aside{display:flex;flex-direction:column;gap:14px;align-self:start;min-width:0}.sidebox{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px}.side-title{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.07em;text-transform:uppercase;margin:2px 8px 9px}.nav{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:1px solid transparent;background:transparent;border-radius:11px;padding:10px 11px;color:var(--mut);margin:2px 0}.nav svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}.nav.active{color:var(--acc);background:var(--acc2);border-color:color-mix(in srgb,var(--acc) 17%,transparent)}.nav .nav-count{margin-left:auto;font-size:11px;color:var(--mut)}
+main{min-width:0}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 16px}.page-head h2{font:500 21px Unbounded,Onest,sans-serif;margin:0 0 5px}.page-head p{margin:0;color:var(--mut);font-size:13px}.filter{width:auto;min-width:170px;background:var(--card)}
+.breadcrumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--mut);font-size:13px}.crumb{border:0;background:none;color:var(--mut);padding:2px 0}.crumb:hover,.crumb.current{color:var(--acc)}.crumb.current{font-weight:600}.slash{color:#62666e}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:17px}.searchbox{position:relative;flex:1;min-width:190px}.searchbox svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;stroke:var(--mut);fill:none;stroke-width:1.8}.searchbox input{padding-left:38px;width:100%}input,select{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 11px;min-height:40px}
+.section-head{display:flex;align-items:center;gap:9px;margin:0 0 10px}.section-head h3{font-size:15px;margin:0;font-weight:600}.count{font-size:11px;color:var(--mut);padding:3px 8px;border:1px solid var(--line);border-radius:20px}
+.folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:22px}.folder{position:relative;display:flex;align-items:center;gap:11px;min-width:0;padding:13px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;transition:background .16s,border-color .16s,transform .16s,opacity .16s;box-shadow:var(--sh)}.folder:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));transform:translateY(-1px)}.folder.dragging{opacity:.4}.folder.over{background:var(--acc2);border-color:var(--acc);transform:translateY(-2px)}.folder-ico{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:var(--acc2);color:var(--acc);flex:none}.folder-ico svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.folder-copy{min-width:0;flex:1}.folder-copy b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.folder-copy small{display:block;color:var(--mut);font-size:11px;margin-top:3px}.arrow{font-size:21px;color:var(--mut);flex:none}.folder-menu{position:absolute;right:8px;top:7px;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:var(--mut);opacity:0}.folder:hover .folder-menu,.folder:focus-within .folder-menu{opacity:1}.folder-menu:hover{background:var(--acc2);color:var(--acc)}
+.lecture-groups{display:grid;gap:13px}.month-label{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 7px}.month-label:after{content:"";height:1px;background:var(--line);flex:1}.lecture-list{display:grid;gap:7px}.lecture{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:13px;min-width:0;transition:border-color .15s,transform .15s}.lecture:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line));transform:translateY(-1px)}.thumb{width:58px;height:48px;border-radius:9px;background:linear-gradient(145deg,#393d46,#272b33);display:grid;place-items:center;color:#e5b7c0;flex:none;overflow:hidden}.thumb svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.35}.lecture-copy{min-width:0;flex:1}.lecture-copy b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lecture-copy small{display:flex;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:11px;margin-top:4px}.lecture-actions{display:flex;gap:5px;flex:none}.icon-action{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--mut)}.icon-action:hover,.icon-action.saved{background:var(--acc2);color:var(--acc)}.icon-action svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--mut);font-size:13px}.empty b{display:block;color:var(--ink);margin-bottom:4px;font-size:14px}
+.hint{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:11px;margin-top:12px}.hint svg{width:15px;height:15px;stroke:var(--acc);fill:none;flex:none}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:0;width:min(420px,calc(100vw - 28px));box-shadow:0 18px 60px #0008}dialog::backdrop{background:#0009}.modal-head{padding:16px 18px 0;font:500 16px Unbounded,Onest,sans-serif}.modal-body{padding:14px 18px;display:grid;gap:10px}.modal-body label{display:grid;gap:5px;color:var(--mut);font-size:12px}.modal-actions{padding:12px 18px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.mobile-bottom{display:none}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);padding:12px 12px calc(78px + env(safe-area-inset-bottom));gap:11px}.srow{overflow:auto;align-items:center}.seg{flex:none}.seg button{padding:7px 9px;font-size:12px}.global-search{display:none}aside{flex-direction:row;overflow:auto;gap:7px;padding-bottom:2px}.sidebox{display:flex;align-items:center;gap:4px;padding:5px;flex:none}.side-title{display:none}.nav{width:auto;white-space:nowrap;padding:8px 10px;margin:0;font-size:12px}.nav svg{width:16px;height:16px}.sidebox.subjects{display:none}.page-head{margin-bottom:12px}.page-head h2{font-size:18px}.folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:18px}.folder{padding:10px 9px;gap:8px}.folder-ico{width:34px;height:34px}.folder-copy b{font-size:12px}.folder-copy small{font-size:10px}.folder-menu{opacity:1}.toolbar{gap:7px}.toolbar .btn{font-size:12px;padding:8px 10px}.toolbar select{max-width:130px}.lecture{padding:9px;gap:9px}.thumb{width:48px;height:42px}.lecture-copy b{font-size:12px}.lecture-copy small{font-size:10px;gap:7px}.lecture-actions{gap:1px}.icon-action{width:30px;height:32px}.mobile-bottom{position:fixed;display:grid;grid-template-columns:repeat(5,1fr);left:0;right:0;bottom:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line);z-index:5}.mobile-bottom button{border:0;background:none;color:var(--mut);display:grid;justify-items:center;gap:3px;font-size:10px}.mobile-bottom button.active{color:var(--acc)}.mobile-bottom svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}}
+@media(max-width:420px){.folder-grid{grid-template-columns:1fr}.page-head{align-items:center}.filter{min-width:0;max-width:142px;font-size:11px}.toolbar .searchbox{flex-basis:100%}.toolbar select{flex:1;max-width:none}.toolbar .btn{flex:1}.lecture-actions .icon-action:first-child{display:none}.thumb{width:42px;height:40px}.lecture-copy small span:first-child{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><img src="icon-nstu.png" alt="НГТУ+"><div><h1>НГТУ+</h1><div class="sub">Демонстрация интерфейса</div></div></div>
+ <div class="head-actions"><button class="btn icon" aria-label="Избранное" title="Избранное"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"/></svg></button><button class="btn icon" aria-label="Поиск" title="Поиск"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="5.5"/><path d="m12.5 12.5 3.5 3.5"/></svg></button><button class="btn">Профиль</button></div>
+</header>
+<div class="srow"><div class="seg"><button>Задания</button><button class="on">Материалы</button><button>Преподаватели</button><button>Афиша</button><button>Сессия</button></div><input class="global-search" placeholder="Поиск по приложению"></div>
+<aside>
+ <div class="sidebox"><div class="side-title">Разделы</div><button class="nav"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Главная</button><button class="nav"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>Задания</button><button class="nav active"><svg viewBox="0 0 24 24"><path d="M4 5h6l2 2h8v12H4zM4 9h16"/></svg>Материалы</button><button class="nav"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .7 3 2.5 3 5"/></svg>Люди</button><button class="nav"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M7 2v4m10-4v4M3 9h18"/></svg>Афиша</button></div>
+ <div class="sidebox subjects"><div class="side-title">Дисциплины</div><button class="nav active" style="color:var(--ink)"><span style="width:8px;height:8px;border-radius:50%;background:#c78aff"></span>Высшая математика</button><button class="nav"><span style="width:8px;height:8px;border-radius:50%;background:#70b9e8"></span>Физика</button><button class="nav"><span style="width:8px;height:8px;border-radius:50%;background:#e5ad68"></span>Информатика</button></div>
+</aside>
+<main>
+ <div class="page-head"><div><h2>Лекции</h2><p>Материалы занятий по дисциплинам</p></div><select class="filter" id="subject"><option>Все дисциплины</option><option selected>Высшая математика</option><option>Физика</option><option>Информатика</option></select></div>
+ <div class="breadcrumbs" id="breadcrumbs"></div>
+ <div class="toolbar"><div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="filter" placeholder="Найти лекцию или папку"></div><select id="sort"><option value="new">Сначала новые</option><option value="old">Сначала старые</option><option value="name">По названию</option></select><button class="btn" id="newFolder">＋ Новая папка</button><button class="btn primary" id="newLecture">＋ Добавить лекцию</button></div>
+ <div class="section-head"><h3 id="foldersTitle">Папки</h3><span class="count" id="folderCount">3</span><span style="flex:1"></span><span class="sub" style="font-size:11px">Перетаскивай папки друг в друга</span></div>
+ <div class="folder-grid" id="folders"></div>
+ <div class="section-head"><h3 id="lecturesTitle">Лекции без папки</h3><span class="count" id="lectureCount"></span></div>
+ <div class="lecture-groups" id="lectures"></div>
+ <div class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>Это отдельная демонстрация: изменения здесь не затрагивают реальные лекции и базу данных.</span></div>
+</main>
+</div>
+<nav class="mobile-bottom"><button><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H4V10"/></svg>Главная</button><button><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8"/></svg>Задания</button><button class="active"><svg viewBox="0 0 24 24"><path d="M4 5h6l2 2h8v12H4z"/></svg>Материалы</button><button><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6"/></svg>Люди</button><button><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/></svg>Афиша</button></nav>
+<dialog id="folderDialog"><div class="modal-head">Новая папка</div><div class="modal-body"><label>Название папки<input id="folderName" maxlength="60" placeholder="Например, Производные"></label><label>Расположение<select id="folderParent"></select></label></div><div class="modal-actions"><button class="btn" id="cancelFolder">Отмена</button><button class="btn primary" id="saveFolder">Создать папку</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const folderSvg='<svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
+const noteSvg='<svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4M8 12h7M8 16h7"/></svg>';
+let folders=[
+{id:1,name:'Пределы',parent:null,subject:'Высшая математика'},
+{id:2,name:'Производные',parent:null,subject:'Высшая математика'},
+{id:3,name:'Интегралы',parent:null,subject:'Высшая математика'},
+{id:4,name:'Односторонние пределы',parent:1,subject:'Высшая математика'},
+{id:5,name:'Таблицы и формулы',parent:2,subject:'Высшая математика'}
+];
+let lectures=[
+{id:1,title:'Определение предела функции',date:'2026-12-10',teacher:'Иванов И.И.',folder:1},
+{id:2,title:'Односторонние пределы',date:'2026-12-08',teacher:'Иванов И.И.',folder:4},
+{id:3,title:'Непрерывность функции',date:'2026-12-05',teacher:'Иванов И.И.',folder:1},
+{id:4,title:'Таблица производных',date:'2026-11-28',teacher:'Петрова А.С.',folder:5},
+{id:5,title:'Введение в математический анализ',date:'2026-11-20',teacher:'Иванов И.И.',folder:null}
+];
+let current=null,dragged=null,nextId=6;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function descendants(id){let out=[];let walk=p=>folders.filter(f=>f.parent===p).forEach(f=>{out.push(f.id);walk(f.id)});walk(id);return out}
+function pathTo(id){let a=[];while(id){let f=folders.find(x=>x.id===id);if(!f)break;a.unshift(f);id=f.parent}return a}
+function countFolder(id){return lectures.filter(l=>l.folder===id).length}
+function folderTreeCount(id){return folders.filter(f=>f.parent===id).length}
+function render(){
+ const path=pathTo(current),parent=current;
+ $('breadcrumbs').innerHTML='<button class="crumb" data-crumb="root">Все лекции</button>'+path.map((f,i)=>'<span class="slash">/</span><button class="crumb '+(i===path.length-1?'current':'')+'" data-crumb="'+f.id+'">'+esc(f.name)+'</button>').join('');
+ $('breadcrumbs').querySelectorAll('[data-crumb]').forEach(b=>b.onclick=()=>{current=b.dataset.crumb==='root'?null:Number(b.dataset.crumb);render()});
+ let children=folders.filter(f=>f.parent===parent);
+ $('foldersTitle').textContent=parent?'Вложенные папки':'Папки';$('folderCount').textContent=children.length;
+ $('folders').innerHTML=children.map(f=>'<div class="folder" draggable="true" data-id="'+f.id+'" data-drop="'+f.id+'"><span class="folder-ico">'+folderSvg+'</span><span class="folder-copy"><b>'+esc(f.name)+'</b><small>'+((countFolder(f.id)+folderTreeCount(f.id))?((countFolder(f.id)?countFolder(f.id)+' лекц.':'')+(folderTreeCount(f.id)?(countFolder(f.id)?' · ':'')+folderTreeCount(f.id)+' пап.':'')):'Пустая папка')+'</small></span><span class="arrow">›</span><button class="folder-menu" aria-label="Открыть папку">•••</button></div>').join('');
+ $('folders').querySelectorAll('.folder').forEach(el=>{
+  const id=Number(el.dataset.id);el.addEventListener('click',e=>{if(e.target.closest('.folder-menu'))return;current=id;render()});
+  el.addEventListener('dragstart',e=>{dragged=id;el.classList.add('dragging');e.dataTransfer.setData('text/plain',String(id));e.dataTransfer.effectAllowed='move'});
+  el.addEventListener('dragend',()=>{dragged=null;document.querySelectorAll('.folder').forEach(x=>x.classList.remove('dragging','over'))});
+  el.addEventListener('dragover',e=>{e.preventDefault();if(dragged&&dragged!==id&&!descendants(dragged).includes(id))el.classList.add('over')});
+  el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{e.preventDefault();let from=dragged||Number(e.dataTransfer.getData('text/plain'));if(!from||from===id||descendants(from).includes(id))return;let a=folders.find(x=>x.id===from);if(a){a.parent=id;render()}});
+ });
+ let q=$('filter').value.toLowerCase().trim(),items=lectures.filter(l=>l.folder===parent&&(!q||(l.title+' '+l.teacher).toLowerCase().includes(q)));
+ let sort=$('sort').value;items.sort((a,b)=>sort==='name'?a.title.localeCompare(b.title):sort==='old'?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
+ $('lecturesTitle').textContent=parent?'Лекции в папке':'Лекции без папки';$('lectureCount').textContent=items.length;
+ if(!items.length){$('lectures').innerHTML='<div class="empty"><b>'+(parent?'В этой папке пока нет лекций':'Пока нет лекций без папки')+'</b>'+(parent?'Можно добавить лекцию или создать вложенную папку.':'Добавь лекцию или открой одну из папок выше.')+'</div>'}
+ else{
+  let groups={};items.forEach(l=>{let d=new Date(l.date+'T12:00:00'),key=d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});(groups[key]||(groups[key]=[])).push(l)});
+  $('lectures').innerHTML=Object.entries(groups).map(([m,ls])=>'<section><div class="month-label">'+esc(m)+'</div><div class="lecture-list">'+ls.map(l=>'<article class="lecture"><div class="thumb">'+noteSvg+'</div><div class="lecture-copy"><b>'+esc(l.title)+'</b><small><span>'+esc(l.teacher)+'</span><span>▦ '+new Date(l.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+'</span></small></div><div class="lecture-actions"><button class="icon-action saved" title="В избранное"><svg viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"/></svg></button><button class="icon-action" title="Действия">•••</button></div></article>').join('')+'</div></section>').join('');
+ }
+}
+function openFolderDialog(){ $('folderName').value='';$('folderParent').innerHTML='<option value="'+(current||'')+'">'+(current?'Текущая папка':'Без родительской папки')+'</option>'+folders.map(f=>'<option value="'+f.id+'">'+esc(pathTo(f.id).map(x=>x.name).join(' / '))+'</option>').join('');$('folderDialog').showModal();$('folderName').focus()}
+$('newFolder').onclick=openFolderDialog;$('cancelFolder').onclick=()=>$('folderDialog').close();
+$('saveFolder').onclick=()=>{let name=$('folderName').value.trim(),parent=$('folderParent').value?Number($('folderParent').value):null;if(!name)return $('folderName').focus();if(folders.some(f=>f.name.toLowerCase()===name.toLowerCase())){alert('Папка с таким названием уже существует.');return}if(parent&&current&&descendants(parent).includes(current))return;folders.push({id:nextId++,name,parent,subject:'Высшая математика'});current=parent;$('folderDialog').close();render()};
+$('newLecture').onclick=()=>alert('В рабочем приложении здесь откроется привычный редактор лекции. В демоверсии данные не сохраняются.');
+$('filter').addEventListener('input',render);$('sort').addEventListener('change',render);
+$('subject').addEventListener('change',e=>{if(e.target.value!=='Высшая математика'){$('folders').innerHTML='<div class="empty" style="grid-column:1/-1"><b>'+esc(e.target.value)+'</b>Для этой дисциплины в демонстрации пока нет папок.</div>';$('folderCount').textContent='0';$('lectures').innerHTML='<div class="empty">Нет демонстрационных лекций.</div>';$('lectureCount').textContent='0'}else render()});
+render();
+</script>
+</body></html>
