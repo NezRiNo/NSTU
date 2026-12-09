@@ -1182,6 +1182,7 @@ function openLectureView(id){
  $('dViewF').innerHTML='<button class="btn" data-a="close" data-t="dView">Закрыть</button>';
  $('dView').showModal();
 }
+var lectureFolderView='',lectureFolderMode='create',lectureFolderOld='',lectureFolderOldSid='';
 function lectureFolderNames(sid){var rows=(S.lectureFolders||[]).filter(function(f){return !sid||f.subject_id===sid});if(rows.length||S.lectureFolders&&S.lectureFolders.length)return rows.map(function(f){return f.name}).sort(function(a,b){return a.localeCompare(b,'ru')});return Array.from(new Set(S.lectures.filter(function(l){return (l.folder||'').trim()&&(!sid||(l.folderSid||l.sid)===sid)}).map(function(l){return l.folder.trim()}))).sort(function(a,b){return a.localeCompare(b,'ru')})}
 function lectureFolderInfo(name){var f=(S.lectureFolders||[]).find(function(x){return x.name===name});if(f)return {id:f.id,name:f.name,sid:f.subject_id,parent_id:f.parent_id||null,subject:subj(f.subject_id)};var l=S.lectures.find(function(x){return x.folder===name});return l?{id:'',name:name,sid:l.folderSid||l.sid,parent_id:null,subject:subj(l.folderSid||l.sid)}:{id:'',name:name,sid:'',parent_id:null,subject:null}}
 function lectureFolderById(id){return (S.lectureFolders||[]).find(function(f){return f.id===id})||null}
