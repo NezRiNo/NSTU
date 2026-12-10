@@ -1251,7 +1251,7 @@ function openLectureView(id){
 }
 
 async function lecturePdfImage(file){
- var src=file.d||'',match=/^data:image\\/jpeg(?:;[^,]*)?;base64,([\\s\\S]+)$/i.exec(src);
+ var src=file.d||'',match=/^data:image\/jpeg(?:;[^,]*)?;base64,([\s\S]+)$/i.exec(src);
  if(match){var raw=atob(match[1]),bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);var probe=new Image();probe.src=src;await (probe.decode?probe.decode():new Promise(function(ok,bad){probe.onload=ok;probe.onerror=bad}));return {bytes:bytes,width:probe.naturalWidth,height:probe.naturalHeight}}
  var img=new Image();img.src=src;await (img.decode?img.decode():new Promise(function(ok,bad){img.onload=ok;img.onerror=bad}));
  var canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
@@ -1292,7 +1292,7 @@ async function downloadLecturePdf(id,button){
  try{
   toast('Формирую PDF из '+photos.length+' фотографий…');
   var blob=await buildLecturePdf(photos),url=URL.createObjectURL(blob),a=document.createElement('a');
-  var name=(lecture.title||'Лекция').replace(/[\\\\/:*?"<>|]+/g,' ').replace(/\\s+/g,' ').trim()||'Лекция';
+  var name=(lecture.title||'Лекция').replace(/[^a-zA-Zа-яА-ЯёЁ0-9 _.-]+/g,' ').replace(/  +/g,' ').trim()||'Лекция';
   a.href=url;a.download=name+'.pdf';document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(url)},60000);toast('PDF готов к скачиванию');
  }catch(err){console.error(err);toast('Не удалось создать PDF: '+(err&&err.message?err.message:'ошибка обработки фото'))}
