@@ -1251,14 +1251,29 @@ function openLectureView(id){
 }
 
 async function lecturePdfImage(file){
- var src=file.d||'',match=/^data:image\/jpeg(?:;[^,]*)?;base64,([\s\S]+)$/i.exec(src);
- if(match){var raw=atob(match[1]),bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);var probe=new Image();probe.src=src;await (probe.decode?probe.decode():new Promise(function(ok,bad){probe.onload=ok;probe.onerror=bad}));return {bytes:bytes,width:probe.naturalWidth,height:probe.naturalHeight}}
- var img=new Image();if(!/^data:/i.test(src))img.crossOrigin='anonymous';img.src=src;await (img.decode?img.decode():new Promise(function(ok,bad){img.onload=ok;img.onerror=bad}));
- var canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
- var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
- var blob=await new Promise(function(resolve,reject){canvas.toBlob(function(b){if(b)resolve(b);else reject(new Error('Не удалось обработать фотографию'))},'image/jpeg',.94)});
- var data=new Uint8Array(await blob.arrayBuffer());canvas.width=canvas.height=1;
- return {bytes:data,width:img.naturalWidth,height:img.naturalHeight};
+ var blob=null;
+ if(file.p){
+  var dl=await sb.storage.from('homework').download(file.p);
+  if(dl.error)throw new Error('Не удалось получить фото из хранилища: '+(dl.error.message||'ошибка загрузки'));
+  blob=dl.data;
+ }else if(file.d&&file.d.indexOf('data:')===0){
+  blob=await (await fetch(file.d)).blob();
+ }else if(file.d){
+  var response=await fetch(file.d,{mode:'cors',credentials:'omit'});
+  if(!response.ok)throw new Error('Не удалось загрузить фото (HTTP '+response.status+')');
+  blob=await response.blob();
+ }
+ if(!blob)throw new Error('У фотографии отсутствует исходный файл');
+ var objectUrl=URL.createObjectURL(blob);
+ try{
+  var img=new Image();img.src=objectUrl;
+  await (img.decode?img.decode():new Promise(function(ok,bad){img.onload=ok;img.onerror=bad}));
+  var canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+  var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
+  var jpeg=await new Promise(function(resolve,reject){canvas.toBlob(function(b){if(b)resolve(b);else reject(new Error('Не удалось преобразовать фото в JPEG'))},'image/jpeg',.94)});
+  var data=new Uint8Array(await jpeg.arrayBuffer());
+  return {bytes:data,width:img.naturalWidth,height:img.naturalHeight};
+ }finally{URL.revokeObjectURL(objectUrl)}
 }
 async function buildLecturePdf(photos){
  var enc=new TextEncoder(),pages=[],imageData=[];
