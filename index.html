@@ -1246,7 +1246,7 @@ function openLectureView(id){
  if(links.length)body+='<div><div class="vsec">Ссылки</div><div class="thumbs">'+links.map(function(u){return '<a class="file" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">↗ '+esc(host(u))+'</a>'}).join('')+'</div></div>';
  $('dViewB').innerHTML=body;
  var photoCount=(l.files||[]).filter(function(f){return !f.cover&&f.d&&f.t&&f.t.indexOf('image/')===0}).length;
- $('dViewF').innerHTML=(photoCount?'<button class="btn pri" data-a="downloadLecturePdf" data-id="'+l.id+'">'+icon('download',18)+' Скачать PDF ('+photoCount+')</button>':'')+'<button class="btn" data-a="close" data-t="dView">Закрыть</button>';
+ $('dViewF').innerHTML=(photoCount?'<button class="btn pri" data-a="downloadLecturePdf" data-id="'+l.id+'" aria-label="Скачать лекцию в PDF" title="Скачать лекцию в PDF">'+icon('download',18)+'<span class="bt">Скачать PDF ('+photoCount+')</span></button>':'')+'<button class="btn" data-a="close" data-t="dView">Закрыть</button>';
  $('dView').showModal();
 }
 
