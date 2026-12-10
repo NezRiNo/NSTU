@@ -1245,9 +1245,60 @@ function openLectureView(id){
  if(other)body+='<div><div class="vsec">Файлы</div><div class="thumbs">'+other+'</div></div>';
  if(links.length)body+='<div><div class="vsec">Ссылки</div><div class="thumbs">'+links.map(function(u){return '<a class="file" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">↗ '+esc(host(u))+'</a>'}).join('')+'</div></div>';
  $('dViewB').innerHTML=body;
- $('dViewF').innerHTML='<button class="btn" data-a="close" data-t="dView">Закрыть</button>';
+ var photoCount=(l.files||[]).filter(function(f){return !f.cover&&f.d&&f.t&&f.t.indexOf('image/')===0}).length;
+ $('dViewF').innerHTML=(photoCount?'<button class="btn pri" data-a="downloadLecturePdf" data-id="'+l.id+'">↓ Скачать PDF ('+photoCount+')</button>':'')+'<button class="btn" data-a="close" data-t="dView">Закрыть</button>';
  $('dView').showModal();
 }
+
+async function lecturePdfImage(file){
+ var src=file.d||'',match=/^data:image\\/jpeg(?:;[^,]*)?;base64,([\\s\\S]+)$/i.exec(src);
+ if(match){var raw=atob(match[1]),bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);var probe=new Image();probe.src=src;await (probe.decode?probe.decode():new Promise(function(ok,bad){probe.onload=ok;probe.onerror=bad}));return {bytes:bytes,width:probe.naturalWidth,height:probe.naturalHeight}}
+ var img=new Image();img.src=src;await (img.decode?img.decode():new Promise(function(ok,bad){img.onload=ok;img.onerror=bad}));
+ var canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+ var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
+ var blob=await new Promise(function(resolve,reject){canvas.toBlob(function(b){if(b)resolve(b);else reject(new Error('Не удалось обработать фотографию'))},'image/jpeg',.94)});
+ var data=new Uint8Array(await blob.arrayBuffer());canvas.width=canvas.height=1;
+ return {bytes:data,width:img.naturalWidth,height:img.naturalHeight};
+}
+async function buildLecturePdf(photos){
+ var enc=new TextEncoder(),pages=[],imageData=[];
+ for(var i=0;i<photos.length;i++){imageData.push(await lecturePdfImage(photos[i]))}
+ var objects=[],pageIds=[];
+ function bytes(text){return enc.encode(text)}
+ function join(parts){var size=parts.reduce(function(n,p){return n+p.length},0),out=new Uint8Array(size),at=0;parts.forEach(function(p){out.set(p,at);at+=p.length});return out}
+ function object(id,body){objects[id]=join([bytes(id+' 0 obj\\n'),body,bytes('\\nendobj\\n')])}
+ for(var p=0;p<imageData.length;p++){
+  var pageId=3+p*3,imgId=pageId+1,contentId=pageId+2;pageIds.push(pageId);
+  var im=imageData[p],pw=595,ph=842,scale=Math.min((pw-40)/im.width,(ph-40)/im.height),w=im.width*scale,h=im.height*scale,x=(pw-w)/2,y=(ph-h)/2;
+  var stream=bytes('q\\n'+w.toFixed(3)+' 0 0 '+h.toFixed(3)+' '+x.toFixed(3)+' '+y.toFixed(3)+' cm\\n/Im0 Do\\nQ');
+  object(imgId,join([bytes('<< /Type /XObject /Subtype /Image /Width '+im.width+' /Height '+im.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bytes.length+' >>\\nstream\\n'),im.bytes,bytes('\\nendstream')]));
+  object(contentId,join([bytes('<< /Length '+stream.length+' >>\\nstream\\n'),stream,bytes('\\nendstream')]));
+  object(pageId,bytes('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+imgId+' 0 R >> >> /Contents '+contentId+' 0 R >>'));
+ }
+ object(1,bytes('<< /Type /Catalog /Pages 2 0 R >>'));
+ object(2,bytes('<< /Type /Pages /Kids ['+pageIds.map(function(id){return id+' 0 R'}).join(' ')+'] /Count '+pageIds.length+' >>'));
+ var parts=[bytes('%PDF-1.4\\n%âãÏÓ\\n')],offsets=[0],offset=parts[0].length;
+ for(var id=1;id<objects.length;id++){offsets[id]=offset;parts.push(objects[id]);offset+=objects[id].length}
+ var xref=offset,table='xref\\n0 '+objects.length+'\\n0000000000 65535 f \\n';
+ for(var k=1;k<objects.length;k++)table+=String(offsets[k]).padStart(10,'0')+' 00000 n \\n';
+ parts.push(bytes(table+'trailer\\n<< /Size '+objects.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF'));
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function downloadLecturePdf(id,button){
+ var lecture=S.lectures.find(function(x){return x.id===id});if(!lecture)return;
+ var photos=(lecture.files||[]).filter(function(f){return !f.cover&&f.d&&f.t&&f.t.indexOf('image/')===0});
+ if(!photos.length){toast('В лекции нет фотографий');return}
+ var old=button?button.textContent:'';if(button){button.disabled=true;button.textContent='Создаю PDF…'}
+ try{
+  toast('Формирую PDF из '+photos.length+' фотографий…');
+  var blob=await buildLecturePdf(photos),url=URL.createObjectURL(blob),a=document.createElement('a');
+  var name=(lecture.title||'Лекция').replace(/[\\\\/:*?"<>|]+/g,' ').replace(/\\s+/g,' ').trim()||'Лекция';
+  a.href=url;a.download=name+'.pdf';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},60000);toast('PDF готов к скачиванию');
+ }catch(err){console.error(err);toast('Не удалось создать PDF: '+(err&&err.message?err.message:'ошибка обработки фото'))}
+ finally{if(button){button.disabled=false;button.textContent=old}}
+}
+
 var lectureFolderView='',lectureFolderMode='create',lectureFolderOld='',lectureFolderOldSid='';
 function lectureFolderNames(sid){var rows=(S.lectureFolders||[]).filter(function(f){return !sid||f.subject_id===sid});if(rows.length||S.lectureFolders&&S.lectureFolders.length)return rows.map(function(f){return f.name}).sort(function(a,b){return a.localeCompare(b,'ru')});return Array.from(new Set(S.lectures.filter(function(l){return (l.folder||'').trim()&&(!sid||(l.folderSid||l.sid)===sid)}).map(function(l){return l.folder.trim()}))).sort(function(a,b){return a.localeCompare(b,'ru')})}
 function lectureFolderInfo(name){var f=(S.lectureFolders||[]).find(function(x){return x.name===name});if(f)return {id:f.id,name:f.name,sid:f.subject_id,parent_id:f.parent_id||null,subject:subj(f.subject_id)};var l=S.lectures.find(function(x){return x.folder===name});return l?{id:'',name:name,sid:l.folderSid||l.sid,parent_id:null,subject:subj(l.folderSid||l.sid)}:{id:'',name:name,sid:'',parent_id:null,subject:null}}
@@ -2862,6 +2913,7 @@ document.addEventListener('click',function(e){
   else if(a==='delTeach')delTeach(el);
   else if(a==='openLectureView')openLectureView(id);
   else if(a==='lectureView')openLectureView(id);
+  else if(a==='downloadLecturePdf')downloadLecturePdf(id,el);
   else if(a==='newLecture')openLecture();
   else if(a==='editLecture')openLecture(id);
   else if(a==='saveLecture')saveLecture();
