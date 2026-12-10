@@ -1281,22 +1281,22 @@ async function buildLecturePdf(photos){
  var objects=[],pageIds=[];
  function bytes(text){return enc.encode(text)}
  function join(parts){var size=parts.reduce(function(n,p){return n+p.length},0),out=new Uint8Array(size),at=0;parts.forEach(function(p){out.set(p,at);at+=p.length});return out}
- function object(id,body){objects[id]=join([bytes(id+' 0 obj\\n'),body,bytes('\\nendobj\\n')])}
+ function object(id,body){objects[id]=join([bytes(id+' 0 obj\n'),body,bytes('\nendobj\n')])}
  for(var p=0;p<imageData.length;p++){
   var pageId=3+p*3,imgId=pageId+1,contentId=pageId+2;pageIds.push(pageId);
   var im=imageData[p],pw=595,ph=842,scale=Math.min((pw-40)/im.width,(ph-40)/im.height),w=im.width*scale,h=im.height*scale,x=(pw-w)/2,y=(ph-h)/2;
-  var stream=bytes('q\\n'+w.toFixed(3)+' 0 0 '+h.toFixed(3)+' '+x.toFixed(3)+' '+y.toFixed(3)+' cm\\n/Im0 Do\\nQ');
-  object(imgId,join([bytes('<< /Type /XObject /Subtype /Image /Width '+im.width+' /Height '+im.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bytes.length+' >>\\nstream\\n'),im.bytes,bytes('\\nendstream')]));
-  object(contentId,join([bytes('<< /Length '+stream.length+' >>\\nstream\\n'),stream,bytes('\\nendstream')]));
+  var stream=bytes('q\n'+w.toFixed(3)+' 0 0 '+h.toFixed(3)+' '+x.toFixed(3)+' '+y.toFixed(3)+' cm\n/Im0 Do\nQ');
+  object(imgId,join([bytes('<< /Type /XObject /Subtype /Image /Width '+im.width+' /Height '+im.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bytes.length+' >>\nstream\n'),im.bytes,bytes('\nendstream')]));
+  object(contentId,join([bytes('<< /Length '+stream.length+' >>\nstream\n'),stream,bytes('\nendstream')]));
   object(pageId,bytes('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+imgId+' 0 R >> >> /Contents '+contentId+' 0 R >>'));
  }
  object(1,bytes('<< /Type /Catalog /Pages 2 0 R >>'));
  object(2,bytes('<< /Type /Pages /Kids ['+pageIds.map(function(id){return id+' 0 R'}).join(' ')+'] /Count '+pageIds.length+' >>'));
- var parts=[bytes('%PDF-1.4\\n%âãÏÓ\\n')],offsets=[0],offset=parts[0].length;
+ var parts=[bytes('%PDF-1.4\n%âãÏÓ\n')],offsets=[0],offset=parts[0].length;
  for(var id=1;id<objects.length;id++){offsets[id]=offset;parts.push(objects[id]);offset+=objects[id].length}
- var xref=offset,table='xref\\n0 '+objects.length+'\\n0000000000 65535 f \\n';
- for(var k=1;k<objects.length;k++)table+=String(offsets[k]).padStart(10,'0')+' 00000 n \\n';
- parts.push(bytes(table+'trailer\\n<< /Size '+objects.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF'));
+ var xref=offset,table='xref\n0 '+objects.length+'\n0000000000 65535 f \n';
+ for(var k=1;k<objects.length;k++)table+=String(offsets[k]).padStart(10,'0')+' 00000 n \n';
+ parts.push(bytes(table+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF'));
  return new Blob(parts,{type:'application/pdf'});
 }
 async function downloadLecturePdf(id,button){
