@@ -1253,7 +1253,7 @@ function openLectureView(id){
 async function lecturePdfImage(file){
  var src=file.d||'',match=/^data:image\/jpeg(?:;[^,]*)?;base64,([\s\S]+)$/i.exec(src);
  if(match){var raw=atob(match[1]),bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);var probe=new Image();probe.src=src;await (probe.decode?probe.decode():new Promise(function(ok,bad){probe.onload=ok;probe.onerror=bad}));return {bytes:bytes,width:probe.naturalWidth,height:probe.naturalHeight}}
- var img=new Image();img.src=src;await (img.decode?img.decode():new Promise(function(ok,bad){img.onload=ok;img.onerror=bad}));
+ var img=new Image();if(!/^data:/i.test(src))img.crossOrigin='anonymous';img.src=src;await (img.decode?img.decode():new Promise(function(ok,bad){img.onload=ok;img.onerror=bad}));
  var canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
  var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
  var blob=await new Promise(function(resolve,reject){canvas.toBlob(function(b){if(b)resolve(b);else reject(new Error('Не удалось обработать фотографию'))},'image/jpeg',.94)});
