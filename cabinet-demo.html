@@ -83,7 +83,6 @@ function go(p){current=p;render();window.scrollTo({top:0,behavior:'smooth'})}
 function toast(t){$('#toast').textContent=t;$('#toast').classList.remove('hidden');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>$('#toast').classList.add('hidden'),1800)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});
 $('#roleBtn').onclick=()=>{admin=!admin;$('#roleBtn').textContent='Предпросмотр: '+(admin?'администратор':'студент');$('#adminNav').classList.toggle('hidden',!admin);$('#mobileAdmin').classList.toggle('hidden',!admin);if(!admin&&current==='site')current='profile';render()};
-$('#themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme};
 render();
 </script>
 </body></html>
