@@ -29,7 +29,7 @@ main{min-width:0}.topbar{height:76px;border-bottom:1px solid var(--line);display
  <div class="side-bottom">НГТУ+<br>Личный кабинет</div>
 </aside>
 <main>
- <header class="topbar"><div class="crumb" id="crumb">Кабинет / Личный кабинет</div><div class="top-actions"><button class="role-switch" id="roleBtn">Предпросмотр: студент</button><button class="icon-btn" id="themeBtn" aria-label="Сменить тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5z"/></svg></button><div class="avatar">А</div></div></header>
+ <header class="topbar"><div class="crumb" id="crumb">Кабинет / Личный кабинет</div><div class="top-actions"><button class="role-switch" id="roleBtn">Предпросмотр: студент</button><div class="avatar">А</div></div></header>
  <div class="content" id="pageContent"></div>
 </main>
 </div>
@@ -43,7 +43,7 @@ main{min-width:0}.topbar{height:76px;border-bottom:1px solid var(--line);display
 <div id="toast" class="toast hidden"></div>
 <script>
 const $=s=>document.querySelector(s);
-let admin=false,current='profile',theme='dark';
+let admin=false,current='profile';
 const icon=(name)=>({user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3-5.3 7-5.3s6.3 1.8 7 5.3"/></svg>',book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/></svg>',bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg>',shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>',palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h1A5.9 5.9 0 0 0 12 3z"/><path d="M7.5 10h.01M10 7.5h.01M14 7.5h.01M16.5 10h.01"/></svg>'})[name]||'';
 function head(kicker,title,desc=''){return '<div class="page-head"><div><div class="eyebrow">'+kicker+'</div><h1>'+title+'</h1>'+(desc?'<div class="sub">'+desc+'</div>':'')+'</div></div>'}
 function row(ic,title,desc,value='',action=''){return '<div class="row-item"><div class="row-icon">'+icon(ic)+'</div><div class="row-main"><div class="row-title">'+title+'</div>'+(desc?'<div class="row-desc">'+desc+'</div>':'')+'</div>'+(value?'<div class="row-value">'+value+'</div>':'')+(action?'<span class="chevron">›</span>':'')+'</div>'}
@@ -56,7 +56,7 @@ function render(){
  let html='';
  if(current==='profile'){
  html=head('МОЙ ПРОФИЛЬ','Личный кабинет','Всё важное — в одном месте, без лишних блоков.');
- html+='<div class="profile-line"><div class="big-avatar">А</div><div class="profile-info"><div class="profile-name">Александр</div><div class="profile-meta">Студент · НГТУ · Группа АВТ-21</div></div><button class="text-link" onclick="go(\'personal\')">Изменить профиль&nbsp; ›</button></div>';
+ html+='<div class="profile-line"><div class="big-avatar">А</div><div class="profile-info"><div class="profile-name">Александр</div><div class="profile-meta">Студент · НГТУ</div></div><button class="text-link" onclick="go(\'personal\')">Изменить профиль&nbsp; ›</button></div>';
  html+='<section class="section"><div class="section-head"><h2>Учёба</h2><span class="hint">Персональная информация</span></div><div class="rows">'+row('book','Мои баллы','Результаты по дисциплинам','3 дисциплины','1')+row('book','Избранные лекции','Сохранённые материалы','2 лекции','1')+row('bell','Напоминания','Личные напоминания и события','Включены','1')+'</div></section>';
  html+='<section class="section"><div class="section-head"><h2>Аккаунт</h2></div><div class="rows">'+row('user','Данные профиля','Имя, группа и информация аккаунта','','1')+row('shield','Безопасность','Параметры доступа и сеансы','','1')+'</div></section>';
  }else if(current==='grades'){
@@ -67,8 +67,8 @@ function render(){
  html+='<div class="rows">'+row('book','Лекция: Производные','Математический анализ · 10 декабря','Лекция','1')+row('book','Конспект: Механика','Физика · 8 декабря','Материал','1')+'</div>';
  }else if(current==='personal'){
  html=head('АККАУНТ','Персональные настройки','Эти параметры относятся только к вашему аккаунту.');
- html+='<div class="settings-group"><h2>Профиль</h2><div class="rows">'+row('user','Имя и группа','Александр · АВТ-21','Изменить','1')+'</div></div>';
- html+='<div class="settings-group"><h2>Внешний вид</h2><div class="rows">'+setting('palette','Тема приложения','Использовать выбранную тему','select')+setting('palette','Иконки вместо подписей','Показывать только значки в интерфейсе','toggle',false)+'</div></div>';
+ html+='<div class="settings-group"><h2>Профиль</h2><div class="rows">'+row('user','Имя и группа','Александр','Изменить','1')+'</div></div>';
+ html+='<div class="settings-group"><h2>Интерфейс</h2><div class="rows">'+setting('palette','Иконки вместо подписей','Показывать только значки в интерфейсе','toggle',false)+'</div></div>';
  html+='<div class="settings-group"><h2>Уведомления</h2><div class="rows">'+setting('bell','Напоминания о заданиях','Получать личные напоминания','toggle',true)+setting('bell','События календаря','Уведомления о важных датах','toggle',true)+'</div></div>';
  }else if(current==='site'){
  html=head('АДМИНИСТРИРОВАНИЕ','Настройки сайта','Общие параметры НГТУ+, доступные только администраторам.');
