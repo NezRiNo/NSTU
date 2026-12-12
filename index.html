@@ -376,9 +376,9 @@ dialog::backdrop{animation:fade .3s}
 .bi{display:none;flex:none}
 body.ic .bi{display:inline-block;vertical-align:-3px}
 body.ic .bt{display:none}
-/* Афиша сохраняет полный вид в режиме «Иконки вместо подписей» */
-body.ic 
-body.ic 
+/* Подписи настроек всегда остаются читаемыми */
+.acc-personal-settings .bt{display:inline!important}
+.acc-personal-settings .bi{display:inline-block!important;vertical-align:-3px}
 body.ic .btn:has(>.bi),body.ic .seg button:has(>.bi){display:inline-flex;align-items:center;justify-content:center;gap:0}
 body.ic .seg button:has(>.bi){min-width:46px}
 body.ic .btn.pri:has(>.bi){min-width:44px;padding-left:12px;padding-right:12px}
@@ -1876,7 +1876,7 @@ function applyProfile(){
   if(USER){
     var h=document.documentElement;h.dataset.theme='dark';PROFILE.theme='dark';try{localStorage.setItem('uchyoba-theme','dark')}catch(e){}
     if(PROFILE.opts){OPTS=Object.assign({},DEF_OPTS,PROFILE.opts);try{localStorage.setItem('uchyoba-opts',JSON.stringify(OPTS))}catch(e){}}
-    h.dataset.fs=PROFILE.fs||'m';try{localStorage.setItem('uchyoba-fs',PROFILE.fs||'m')}catch(e){}
+    h.dataset.fs='m';try{localStorage.setItem('uchyoba-fs','m')}catch(e){}
   }
   setTC();
 }
@@ -1929,13 +1929,7 @@ function siteBrandView(){return '<div class="acc-section-intro">Изменени
 function siteHomeView(){var labels={tasks:'Задания',mat:'Материалы',teachers:'Преподаватели',events:'Афиша'},order=SITE_SETTINGS.homeOrder||['tasks','mat','teachers','events'];return '<div class="acc-section-intro">Меняйте порядок разделов главного экрана. На компьютере и телефоне порядок одинаковый.</div><div class="acc-order-list">'+order.map(function(k,i){return '<div class="acc-order-row"><span>'+icon(k==='tasks'?'tasks':k==='mat'?'books':k==='teachers'?'users':'ticket',18)+'</span><b>'+labels[k]+'</b><div class="acc-order-actions"><button class="btn sm" data-a="siteMove" data-id="'+i+'" data-dir="-1" aria-label="Переместить выше" title="Переместить выше" '+(i===0?'disabled':'')+'>'+icon('arrowUp',16,'acc-always-icon')+'</button><button class="btn sm" data-a="siteMove" data-id="'+i+'" data-dir="1" aria-label="Переместить ниже" title="Переместить ниже" '+(i===order.length-1?'disabled':'')+'>'+icon('arrowDown',16,'acc-always-icon')+'</button></div></div>'}).join('')+'</div>'}
 function siteCalendarView(){return '<div class="acc-section-intro">Даты экзаменов и консультаций управляются в календаре сессии.</div><button class="btn pri" data-a="sessionOpen">'+icon('calendar',17)+'<span class="bt">Открыть календарь сессии</span></button>'}
 function siteAccessView(){return '<div class="acc-section-intro">Обычные пользователи не видят этот раздел. Права проверяются на сервере.</div><div class="acc-access-row">'+icon('user',19)+'<span><b>Студент</b><small>Личный кабинет, баллы и избранное</small></span></div><div class="acc-access-row">'+icon('shield',19)+'<span><b>Администратор</b><small>Общие настройки и управление содержимым</small></span></div>'+(OWNER?'<div class="acc-owner-tools">'+ownerTools()+'</div>':'<div class="notice">Управление администраторами доступно главному администратору.</div>')}
-function fsPicker(cur){
-  var o=[['m','Обычный',16],['l','Крупный',20],['xl','Очень крупный',24]];
-  return '<div style="display:grid;gap:8px"><div class="vsec">Размер текста</div><div class="fsg">'+o.map(function(x){
-    return '<button type="button" class="fst'+(cur===x[0]?' on':'')+'" data-a="fs" data-id="'+x[0]+'" aria-pressed="'+(cur===x[0])+'"><span style="font-size:'+x[2]+'px;font-weight:600;line-height:1">Аа</span><small class="bt">'+x[1]+'</small></button>';
-  }).join('')+'</div></div>';
-}
-function accSettings(){var P=PROFILE;return '<div class="acc-personal-settings"><div class="vsec">Интерфейс</div>'+fsPicker(P.fs||'m')+viewOpts()+'<div class="vsec">Безопасность аккаунта</div><div class="acc-security"><div id="accSessionInfo" class="sub">Проверяем текущий сеанс…</div></div>'+(ADMIN?adminGrid():'')+(canInstall()?'<button class="btn sm" data-a="install">'+icon('download',15)+'<span class="bt">Установить приложение</span></button>':'')+'<div class="acc-personal-actions"><button class="btn sm" data-a="chpw">'+icon('edit',15)+'<span class="bt">Сменить пароль</span></button>'+(ADMIN?'':'<button class="btn sm dng" data-a="delacc">'+icon('trash',15)+'<span class="bt">Удалить аккаунт</span></button>')+'</div></div>'}
+function accSettings(){var P=PROFILE;return '<div class="acc-personal-settings"><div class="vsec">Интерфейс</div>'+viewOpts()+'<div class="vsec">Безопасность аккаунта</div><div class="acc-security"><div id="accSessionInfo" class="sub">Проверяем текущий сеанс…</div></div>'+(ADMIN?adminGrid():'')+(canInstall()?'<button class="btn sm" data-a="install">'+icon('download',15)+'<span class="bt">Установить приложение</span></button>':'')+'<div class="acc-personal-actions"><button class="btn sm" data-a="chpw">'+icon('edit',15)+'<span class="bt">Сменить пароль</span></button>'+(ADMIN?'':'<button class="btn sm dng" data-a="delacc">'+icon('trash',15)+'<span class="bt">Удалить аккаунт</span></button>')+'</div></div>'}
 
 /* ---------- календарь телефона (.ics) ---------- */
 function icsEsc(t){return String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
