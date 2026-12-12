@@ -323,7 +323,7 @@ header .btn{height:40px;padding:0 14px}header .btn.ico{padding:0 11px}
 .row2{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
 .row2 .cnt2{margin-left:auto;font-size:13px;color:var(--mut)}.row2 .cnt2 b{color:var(--ink)}
 .sw2{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px;color:var(--ink);cursor:pointer}
-.sw2 b{display:block;font-weight:500}.sw2 small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.sw2>.bi{flex:none;color:var(--mut)}.sw2 b{display:block;font-weight:500}.sw2 small{display:block;color:var(--mut);font-size:12px;font-weight:400}
 .swi{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}
 .swk{width:42px;height:24px;border-radius:24px;background:var(--line);position:relative;flex:none;transition:background .15s}
 .swk::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
@@ -994,7 +994,7 @@ function renderSearchModal(){
     var list=rows.filter(function(x){return x.kind===g[0]}).slice(0,6);
     if(!list.length)return;
     count+=list.length;h+='<section class="search-group"><div class="search-group-title">'+g[1]+' <span>('+rows.filter(function(x){return x.kind===g[0]}).length+')</span></div>';
-    h+=list.map(function(x){var act=x.url?'':' data-a="searchResult"';var href=x.url?' href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"':'';return '<'+(x.url?'a':'button')+' class="search-item"'+act+href+' data-kind="'+x.kind+'" data-id="'+esc(x.id)+'"><span class="search-icon" aria-hidden="true">'+icon(({tasks:'tasks',lectures:'document',books:'books',teachers:'users',events:'ticket',links:'link'}[x.kind]||'list'),23)+'</span><span class="search-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.meta)+'</small></span><span class="search-arrow" aria-hidden="true">'+icon('chev',18)+'</span></'+(x.url?'a':'button')+'>'}).join('');
+    h+=list.map(function(x){var act=x.url?'':' data-a="searchResult"';var href=x.url?' href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"':'';return '<'+(x.url?'a':'button')+' class="search-item"'+act+href+' data-kind="'+x.kind+'" data-id="'+esc(x.id)+'"><span class="search-icon" aria-hidden="true">'+icon(({tasks:'tasks',lectures:'document',books:'books',teachers:'users',events:'ticket',links:'link'}[x.kind]||'list'),23)+'</span><span class="search-copy"><b>'+esc(x.title)+'</b><small class="bt">'+esc(x.meta)+'</small></span><span class="search-arrow" aria-hidden="true">'+icon('chev',18)+'</span></'+(x.url?'a':'button')+'>'}).join('');
     h+='</section>';
   });
   $('searchResults').innerHTML=count?h:'<div class="search-empty"><b>Ничего не найдено</b><br>Попробуйте изменить запрос или выбрать другой раздел</div>';
@@ -1720,7 +1720,7 @@ function toolTitle(id){
   var m={grades:'Мои баллы',favorites:'Избранное',profile:'Редактирование профиля',personal:'Персональные настройки',site:'Настройки сайта','site:brand':'Название и логотип','site:home':'Главная страница','site:calendar':'Календарь','site:access':'Права доступа',log:'Журнал изменений',admins:'Администраторы',backup:'Резервная копия',reset:'Сброс пароля',thumbs:'Превью фото'};if(id.indexOf('grade:')===0){var q=subj(id.slice(6));return q?q.name:'Дисциплина'}return m[id]||'Настройки';
 }
 function atile(id,sub,badge){
-  return '<button class="atile" data-a="acctool" data-id="'+id+'"><span class="ati"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AT_ICO[id]+'</svg></span><span class="atx"><b>'+toolTitle(id).replace(/ \(\d+\)$/,'')+'</b><small>'+sub+'</small></span>'+(badge?'<span class="atb">'+badge+'</span>':'')+'</button>';
+  return '<button class="atile" data-a="acctool" data-id="'+id+'"><span class="ati"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AT_ICO[id]+'</svg></span><span class="atx"><b class="bt">'+toolTitle(id).replace(/ \(\d+\)$/,'')+'</b><small>'+sub+'</small></span>'+(badge?'<span class="atb">'+badge+'</span>':'')+'</button>';
 }
 function adminGrid(){
   var nt=thumbMissing(),h='';
@@ -1860,7 +1860,7 @@ function weekBar(){
 var OPT_INFO={progress:['Полоса прогресса недели','Сколько заданий этой недели уже сдано'],banner:['Закреплённые события','Плашка с важным событием над заданиями'],cal:['Календарь','Мини-календарь с точками дедлайнов'],desc:['Описание в списке','Текст задания под названием'],teach:['Преподаватель в карточке','Фамилия под названием задания'],thumbs:['Превью фото в списке','Выключите, чтобы экономить трафик'],icons:['Иконки вместо подписей','Вкладки и кнопки со значками, текст скрыт'],
   copy:['Кнопка «Поделиться»','Значок в окне задания и события'],dsheet:['Дисциплины списком на телефоне','Одна кнопка вместо ряда плашек'],trash:['Корзина вместо удаления','Удалённое хранится 30 дней'],log:['Журнал изменений','Показывать журнал в настройках']};
 var OPT_GROUPS=[['Оформление',['icons']],['Что показывать',['progress','banner','cal','desc','teach']],['Функции',['thumbs','copy','dsheet']]];
-function optSw(k){return '<label class="sw2"><span><b>'+OPT_INFO[k][0]+'</b><small>'+OPT_INFO[k][1]+'</small></span><input type="checkbox" class="swi" data-opt="'+k+'"'+(OPTS[k]?' checked':'')+'><i class="swk"></i></label>'}
+function optSw(k){var oi={progress:'tasks',banner:'ticket',cal:'calendar',desc:'document',teach:'users',thumbs:'document',icons:'settings',copy:'link',dsheet:'list',trash:'trash',log:'hist'};return '<label class="sw2">'+icon(oi[k]||'settings',19)+'<span class="bt"><b>'+OPT_INFO[k][0]+'</b><small>'+OPT_INFO[k][1]+'</small></span><input type="checkbox" class="swi" data-opt="'+k+'"'+(OPTS[k]?' checked':'')+'><i class="swk"></i></label>'}
 function viewOpts(){
   return OPT_GROUPS.filter(function(g){return !g[2]||ADMIN}).map(function(g){
     return '<div style="display:grid;gap:12px"><div class="vsec">'+g[0]+'</div>'+g[1].map(function(k){
@@ -1932,7 +1932,7 @@ function siteAccessView(){return '<div class="acc-section-intro">Обычные 
 function fsPicker(cur){
   var o=[['m','Обычный',16],['l','Крупный',20],['xl','Очень крупный',24]];
   return '<div style="display:grid;gap:8px"><div class="vsec">Размер текста</div><div class="fsg">'+o.map(function(x){
-    return '<button type="button" class="fst'+(cur===x[0]?' on':'')+'" data-a="fs" data-id="'+x[0]+'" aria-pressed="'+(cur===x[0])+'"><span style="font-size:'+x[2]+'px;font-weight:600;line-height:1">Аа</span><small>'+x[1]+'</small></button>';
+    return '<button type="button" class="fst'+(cur===x[0]?' on':'')+'" data-a="fs" data-id="'+x[0]+'" aria-pressed="'+(cur===x[0])+'"><span style="font-size:'+x[2]+'px;font-weight:600;line-height:1">Аа</span><small class="bt">'+x[1]+'</small></button>';
   }).join('')+'</div></div>';
 }
 function accSettings(){var P=PROFILE;return '<div class="acc-personal-settings"><div class="vsec">Интерфейс</div>'+fsPicker(P.fs||'m')+viewOpts()+'<div class="vsec">Безопасность аккаунта</div><div class="acc-security"><div id="accSessionInfo" class="sub">Проверяем текущий сеанс…</div></div>'+(ADMIN?adminGrid():'')+(canInstall()?'<button class="btn sm" data-a="install">'+icon('download',15)+'<span class="bt">Установить приложение</span></button>':'')+'<div class="acc-personal-actions"><button class="btn sm" data-a="chpw">'+icon('edit',15)+'<span class="bt">Сменить пароль</span></button>'+(ADMIN?'':'<button class="btn sm dng" data-a="delacc">'+icon('trash',15)+'<span class="bt">Удалить аккаунт</span></button>')+'</div></div>'}
