@@ -2775,6 +2775,7 @@ function amsgs(m){var e=$('aMsg');if(e)e.textContent=m||''}
 function toEmail(v){v=String(v||'').trim().toLowerCase();return v.indexOf('@')>=0?v:v+'@'+AUTH_DOMAIN}
 function shownName(u){var e=(u&&u.email)||'';var p=e.split('@');return p[1]===AUTH_DOMAIN?p[0]:e}
 function accOpen(mode){if(mode)amode=mode;if(!$('dData').open)ui.accView='ov';armed=false;drawAcc();if(!$('dData').open)$('dData').showModal()}
+function accountBack(){var av=ui.accView||'ov';if(av==='ov')return false;armed=false;ui.gradeDraft=null;ui.gradeDeleteConfirm='';ui.accView=av.indexOf('t:grade:')===0?'t:grades':av.indexOf('t:site:')===0?'t:site':av.indexOf('t:')===0&&['t:grades','t:favorites','t:profile','t:personal','t:site'].indexOf(av)<0?'set':'ov';drawAcc();$('dDataB').scrollTop=0;return true}
 function drawAcc(){
   var H=$('dDataH'),B=$('dDataB'),F=$('dDataF');
   var cancel='<button class="btn" data-a="close" data-t="dData">Закрыть</button>';
@@ -3031,7 +3032,7 @@ document.addEventListener('click',function(e){
   else if(a==='avpick')$('avFile').click();
   else if(a==='avreset'){delete PROFILE.avatar;afterProfile()}
   else if(a==='accset'){ui.accView='set';drawAcc();if(OWNER)loadAdmins()}
-  else if(a==='accback'){armed=false;ui.gradeDraft=null;ui.gradeDeleteConfirm='';var av=ui.accView||'ov';ui.accView=av.indexOf('t:grade:')===0?'t:grades':av.indexOf('t:site:')===0?'t:site':av.indexOf('t:')===0&&['t:grades','t:favorites','t:profile','t:personal','t:site'].indexOf(av)<0?'set':'ov';drawAcc();$('dDataB').scrollTop=0}
+  else if(a==='accback'){accountBack()}
   else if(a==='gradeNew'){ui.gradeDraft={id:'',subject_id:'',points:''};drawAcc()}
   else if(a==='gradeEdit'){var gr=(PROFILE.myGrades||[]).find(function(x){return x.id===id});if(gr){ui.gradeDraft={id:gr.id,subject_id:gr.subject_id,points:String(gr.points)};drawAcc()}}
   else if(a==='gradeCancel'){ui.gradeDraft=null;drawAcc()}
@@ -3256,6 +3257,7 @@ document.addEventListener('click',function(e){if(Date.now()<(window.__nstuTouchD
 document.addEventListener('dragleave',function(e){var d=e.target.closest&&e.target.closest('#drop,#lecDrop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',function(e){var d=e.target.closest&&e.target.closest('#drop,#lecDrop');if(d){e.preventDefault();d.classList.remove('over');if(d.id==='lecDrop')addLectureFiles(e.dataTransfer.files);else addFiles(e.dataTransfer.files)}});
 ['dSearch','dTask','dSub','dBook','dLecture','dLink','dTeach','dEv','dDisc','dView','dData','dSession','lb'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)this.close()})});
+ $('dData').addEventListener('cancel',function(e){e.preventDefault();if(!accountBack())$('dData').close()});
 try{var o0=JSON.parse(localStorage.getItem('uchyoba-opts'));if(o0)OPTS=Object.assign({},DEF_OPTS,o0)}catch(e){}
 try{var fs0=localStorage.getItem('uchyoba-fs');if(fs0)document.documentElement.dataset.fs=fs0}catch(e){}
 document.documentElement.dataset.theme='dark';try{localStorage.setItem('uchyoba-theme','dark')}catch(e){}
