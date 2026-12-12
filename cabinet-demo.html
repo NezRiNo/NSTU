@@ -61,7 +61,7 @@ main{min-width:0}.topbar{height:76px;border-bottom:1px solid var(--line);display
 .threshold-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .threshold-inputs .form-field{min-width:0}
 .threshold-inputs input{padding:9px 7px}
-@media(max-width:760px){.action-stack>*{flex:1}.thresholds{gap:6px}.thresholds>div{padding:10px 7px;gap:5px;flex-direction:column;align-items:flex-start}.edit-avatar-line{align-items:flex-start}.top-actions .avatar{overflow:hidden}.row-item{gap:10px}.content{padding-top:27px}}
+.logo-upload-line{display:flex;align-items:center;gap:14px;margin:17px 0 23px}.logo-preview{width:46px;height:46px;flex:none}.brand-mark img{width:100%;height:100%;object-fit:contain;border-radius:inherit}@media(max-width:760px){.action-stack>*{flex:1}.thresholds{gap:6px}.thresholds>div{padding:10px 7px;gap:5px;flex-direction:column;align-items:flex-start}.edit-avatar-line{align-items:flex-start}.top-actions .avatar{overflow:hidden}.row-item{gap:10px}.content{padding-top:27px}}
 
 </style>
 </head>
@@ -96,7 +96,7 @@ main{min-width:0}.topbar{height:76px;border-bottom:1px solid var(--line);display
 <script>
 const $=s=>document.querySelector(s);
 let admin=false,current='profile',activeSubject=0,favFilter='all',avatarUrl='',profileName='Александр';
-let brandName='НГТУ+',brandLogo='Н+',homeBlocks=['schedule','tasks','materials','news'];
+let brandName='НГТУ+',brandLogo='Н+',brandLogoUrl='',homeBlocks=['schedule','tasks','materials','news'];
 const subjects=[
  {name:'Математический анализ',points:72,thresholds:[50,73,87]},
  {name:'Физика',points:86,thresholds:[50,73,87]},
@@ -144,7 +144,7 @@ function render(){
  renderNav();
  $('#crumb').textContent='Кабинет / '+(labels[current]||'Личный кабинет');
  $('#roleBtn').textContent='Предпросмотр: '+(admin?'администратор':'студент');
- $('.brand').innerHTML='<div class="brand-mark">'+brandLogo+'</div> '+brandName;
+ $('.brand').innerHTML='<div class="brand-mark">'+(brandLogoUrl?'<img src="'+brandLogoUrl+'" alt="">':brandLogo)+'</div> '+brandName;
  $('.top-actions .avatar').innerHTML=avatarUrl?'<img src="'+avatarUrl+'" alt="">':profileName.slice(0,1).toUpperCase();
  let html='';
  if(current==='profile'){
@@ -200,7 +200,8 @@ function removeFav(id){favorites=favorites.filter(x=>x.id!==id);render();toast('
 function saveProfile(){const v=$('#profileNameInput').value.trim();if(!v){toast('Введите имя');return}profileName=v;render();toast('Профиль обновлён')}
 function uploadAvatar(file){if(!file)return;if(!file.type.startsWith('image/')){toast('Выберите изображение');return}if(file.size>5*1024*1024){toast('Размер изображения — до 5 МБ');return}if(avatarUrl)URL.revokeObjectURL(avatarUrl);avatarUrl=URL.createObjectURL(file);render();toast('Фотография обновлена')}
 function removeAvatar(){if(avatarUrl)URL.revokeObjectURL(avatarUrl);avatarUrl='';render();toast('Фотография удалена')}
-function saveBrand(){const n=$('#brandNameInput').value.trim(),l=$('#brandLogoInput').value.trim();if(!n||!l){toast('Заполните оба поля');return}brandName=n;brandLogo=l;render();toast('Название и логотип обновлены')}
+function uploadBrandLogo(file){if(!file)return;if(file.size>2*1024*1024){toast('Размер логотипа — до 2 МБ');return}if(brandLogoUrl)URL.revokeObjectURL(brandLogoUrl);brandLogoUrl=URL.createObjectURL(file);render();toast('Логотип загружен в предпросмотр')}
+function saveBrand(){const n=$('#brandNameInput').value.trim(),l=$('#brandLogoInput').value.trim();if(!n||(!l&&!brandLogoUrl)){toast('Укажите название и логотип');return}brandName=n;if(l)brandLogo=l;render();toast('Название и логотип обновлены')}
 function moveBlock(i,dir){const j=i+dir;if(j<0||j>=homeBlocks.length)return;[homeBlocks[i],homeBlocks[j]]=[homeBlocks[j],homeBlocks[i]];render();toast('Порядок блоков изменён')}
 function openModal(kind){
  const s=subjects[activeSubject];let title='',body='';
