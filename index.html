@@ -322,8 +322,8 @@ header .btn{height:40px;padding:0 14px}header .btn.ico{padding:0 11px}
 .wk2{margin:0 0 14px}
 .row2{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
 .row2 .cnt2{margin-left:auto;font-size:13px;color:var(--mut)}.row2 .cnt2 b{color:var(--ink)}
-.sw2{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px;color:var(--ink);cursor:pointer}
-.sw2>.bi{flex:none;color:var(--mut)}.sw2 b{display:block;font-weight:500}.sw2 small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.sw2{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px;color:var(--ink);cursor:pointer;min-height:34px}
+.sw2>.bi{flex:none;color:var(--mut)}.sw2-copy{display:flex!important;flex:1;min-width:0;flex-direction:column;gap:2px}.sw2 b{display:block;font-weight:500}.sw2 small{display:block;color:var(--mut);font-size:12px;font-weight:400;line-height:1.35}
 .swi{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}
 .swk{width:42px;height:24px;border-radius:24px;background:var(--line);position:relative;flex:none;transition:background .15s}
 .swk::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
@@ -1720,7 +1720,7 @@ function toolTitle(id){
   var m={grades:'Мои баллы',favorites:'Избранное',profile:'Редактирование профиля',personal:'Персональные настройки',site:'Настройки сайта','site:brand':'Название и логотип','site:home':'Главная страница','site:calendar':'Календарь','site:access':'Права доступа',log:'Журнал изменений',admins:'Администраторы',backup:'Резервная копия',reset:'Сброс пароля',thumbs:'Превью фото'};if(id.indexOf('grade:')===0){var q=subj(id.slice(6));return q?q.name:'Дисциплина'}return m[id]||'Настройки';
 }
 function atile(id,sub,badge){
-  return '<button class="atile" data-a="acctool" data-id="'+id+'"><span class="ati"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AT_ICO[id]+'</svg></span><span class="atx"><b class="bt">'+toolTitle(id).replace(/ \(\d+\)$/,'')+'</b><small>'+sub+'</small></span>'+(badge?'<span class="atb">'+badge+'</span>':'')+'</button>';
+  return '<button class="atile" data-a="acctool" data-id="'+id+'"><span class="ati"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AT_ICO[id]+'</svg></span><span class="atx"><b class="bt">'+toolTitle(id).replace(/ \(\d+\)$/,'')+'</b><small class="bt">'+sub+'</small></span>'+(badge?'<span class="atb">'+badge+'</span>':'')+'</button>';
 }
 function adminGrid(){
   var nt=thumbMissing(),h='';
@@ -1860,7 +1860,7 @@ function weekBar(){
 var OPT_INFO={progress:['Полоса прогресса недели','Сколько заданий этой недели уже сдано'],banner:['Закреплённые события','Плашка с важным событием над заданиями'],cal:['Календарь','Мини-календарь с точками дедлайнов'],desc:['Описание в списке','Текст задания под названием'],teach:['Преподаватель в карточке','Фамилия под названием задания'],thumbs:['Превью фото в списке','Выключите, чтобы экономить трафик'],icons:['Иконки вместо подписей','Вкладки и кнопки со значками, текст скрыт'],
   copy:['Кнопка «Поделиться»','Значок в окне задания и события'],dsheet:['Дисциплины списком на телефоне','Одна кнопка вместо ряда плашек'],trash:['Корзина вместо удаления','Удалённое хранится 30 дней'],log:['Журнал изменений','Показывать журнал в настройках']};
 var OPT_GROUPS=[['Оформление',['icons']],['Что показывать',['progress','banner','cal','desc','teach']],['Функции',['thumbs','copy','dsheet']]];
-function optSw(k){var oi={progress:'tasks',banner:'ticket',cal:'calendar',desc:'document',teach:'users',thumbs:'document',icons:'settings',copy:'link',dsheet:'list',trash:'trash',log:'hist'};return '<label class="sw2">'+icon(oi[k]||'settings',19)+'<span class="bt"><b>'+OPT_INFO[k][0]+'</b><small>'+OPT_INFO[k][1]+'</small></span><input type="checkbox" class="swi" data-opt="'+k+'"'+(OPTS[k]?' checked':'')+'><i class="swk"></i></label>'}
+function optSw(k){var oi={progress:'tasks',banner:'ticket',cal:'calendar',desc:'document',teach:'users',thumbs:'image',icons:'settings',copy:'link',dsheet:'list',trash:'trash',log:'hist'};return '<label class="sw2" title="'+esc(OPT_INFO[k][0])+'">'+icon(oi[k]||'settings',19)+'<span class="sw2-copy"><b>'+esc(OPT_INFO[k][0])+'</b><small>'+esc(OPT_INFO[k][1])+'</small></span><input type="checkbox" class="swi" data-opt="'+k+'" aria-label="'+esc(OPT_INFO[k][0])+'"'+(OPTS[k]?' checked':'')+'><i class="swk"></i></label>'}
 function viewOpts(){
   return OPT_GROUPS.filter(function(g){return !g[2]||ADMIN}).map(function(g){
     return '<div style="display:grid;gap:12px"><div class="vsec">'+g[0]+'</div>'+g[1].map(function(k){
