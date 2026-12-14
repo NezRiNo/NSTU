@@ -695,7 +695,7 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
   <div class="brand"><img id="appLogo" src="icon-nstu.png" width="40" height="40" alt="НГТУ+" style="display:block;border-radius:12px"><div><h1>НГТУ+</h1><div class="sub" id="today"></div></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
     <button class="btn ico xmas-toggle" data-a="xmasToggle" aria-label="Включить новогоднее оформление" title="Новогоднее оформление" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 13.2 6l3.2-.5-2 2.6 2.2 2.4-3.3-.1L12 13.5l-1.3-3.1-3.3.1 2.2-2.4-2-2.6 3.2.5L12 2.8Z" class="xmas-star"/><path d="M12 7.5 5.2 15h4l-3.1 3.6h11.8L14.8 15h4L12 7.5Z"/><path d="M12 18.6v3M9.5 21.6h5"/><circle class="xmas-bauble" cx="9.4" cy="14.8" r=".75"/><circle class="xmas-bauble" cx="15" cy="17.2" r=".75"/></svg></button>
-    <button class="btn ico" data-a="favoritesOpen" aria-label="Открыть избранное" title="Избранное"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"/></svg></button>
+    <button class="btn ico" data-a="yearReviewOpen" aria-label="Открыть итоги года" title="Итоги года"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V11M10 19V5M16 19v-8M22 19H2"/><path d="m15 5 2-2 2 2" stroke="#f08aa5"/><path d="M17 3v5" stroke="#f08aa5"/></svg></button>
     <button class="btn ico" data-a="sopen" aria-label="Поиск" title="Поиск"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5L16 16"/></svg></button>
     <button class="btn" data-a="auth" id="authBtn">Войти</button>
   </div>
@@ -2946,6 +2946,7 @@ document.addEventListener('click',function(e){
   var a=el.dataset.a,id=el.dataset.id,t;
   if(a==='none')return;
   if(a==='xmasToggle'){toggleXmasMode();return}
+  if(a==='yearReviewOpen'){window.location.href='year-review-demo.html';return}
   if(a==='favoritesOpen'){if(ui.tab!=='favorites'){ui.favReturn={};['tab','sub','flt','q','day','cal','calOpen','wk','lastMat','fx','dx'].forEach(function(k){if(ui[k]!==undefined)ui.favReturn[k]=ui[k]})}ui.tab='favorites';ui.q='';$('q').value='';render();return}
   if(a==='favoritesBack'){var back=ui.favReturn||{tab:'tasks'};Object.keys(back).forEach(function(k){ui[k]=back[k]});ui.favReturn=null;$('q').value=ui.q||'';render();return}
   if(a==='favoriteToggle'){toggleFavorite(el.dataset.kind,id);return}
