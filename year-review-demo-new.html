@@ -71,7 +71,38 @@ h2{font-size:clamp(42px,11vw,64px);line-height:.96}
 .controls{gap:6px}.navbtn{padding:10px 11px;font-size:10px;white-space:nowrap}.navbtn.next{min-width:94px}
 }
 @media(max-width:360px){.app{padding-left:12px;padding-right:12px}.issue{max-width:112px}.controls .navbtn{padding:9px 8px;font-size:9px}.bars{gap:2px}.bar span{font-size:6px}}
-</style>
+
+/* Refined editorial hierarchy: calmer accents, balanced type and no broken words */
+:root{--blue:#c5a15b;--lime:#d2b66f}
+h1{font-size:clamp(52px,8.8vw,126px);letter-spacing:-.085em;line-height:.94}
+h2{font-size:clamp(36px,5.7vw,76px);letter-spacing:-.065em;line-height:1}
+.kicker{color:#c5a15b;margin-bottom:22px}
+.metric{font-size:clamp(118px,21vw,290px);color:#c5a15b}
+.year-stamp{color:#c5a15b}
+.subject-card{background:linear-gradient(145deg,#262219,#211e18);border:1px solid #78613a;border-radius:3px;box-shadow:0 12px 35px #0005;transform:none;min-height:310px;padding:clamp(24px,3.5vw,42px)}
+.subject-card .number{color:#a9956d;font-size:11px;letter-spacing:.08em}
+.subject-card .subject-title{display:flex;flex-direction:column;gap:3px;font-family:'Space Grotesk',sans-serif;font-weight:500;letter-spacing:-.065em;line-height:1.02;color:#e0c47e}
+.subject-card .subject-title span:first-child{font-size:clamp(29px,4.1vw,48px);white-space:nowrap}
+.subject-card .subject-title span:last-child{font-size:clamp(42px,5.8vw,66px)}
+.subject-card .subject-caption{color:#a9956d;font-size:9px;letter-spacing:.14em;line-height:1.5}
+.subject-copy{color:#b9ad91}
+.chip{border-color:#64553a;color:#c7b78d;background:#211e18}
+.award-symbol,.end-mark{box-shadow:0 10px 30px #0003}
+@media(max-width:720px){
+ h1{font-size:clamp(48px,13.2vw,76px);line-height:.98}
+ h2{font-size:clamp(38px,10vw,58px);line-height:1.02}
+ .metric{font-size:clamp(132px,40vw,196px)}
+ .subject-card{min-height:215px;padding:22px 20px;gap:18px}
+ .subject-card .subject-title span:first-child{font-size:clamp(27px,8.2vw,34px)}
+ .subject-card .subject-title span:last-child{font-size:clamp(42px,11vw,52px)}
+ .subject-card .subject-caption{font-size:8px;letter-spacing:.12em}
+ .subject-grid{gap:20px}
+}
+@media(max-width:360px){
+ .subject-card .subject-title span:first-child{font-size:27px}
+ .subject-card{padding:19px 16px}
+}
+\n</style>
 </head>
 <body>
 <div class="app">
@@ -85,7 +116,7 @@ const slides=[
 {label:"ОБЛОЖКА",html:`<section class="slide"><div class="kicker">НГТУ+ · ЛИЧНЫЙ АЛЬМАНАХ</div><div class="intro-grid"><h1>Год,<br>который<br><span class="blue">стал твоим.</span></h1><p class="intro-note">Твой учебный год — в событиях, цифрах и моментах, которые хочется сохранить.</p></div><div class="intro-bottom"><div class="year-stamp">26</div><div class="tiny">ПРОЛИСТАЙ СВОЮ ИСТОРИЮ<br>01 / 06</div></div></section>`},
 {label:"АКТИВНОСТЬ",html:`<section class="slide"><div class="kicker">01 — ТВОЙ ГОД В ЦИФРАХ</div><div class="metric-layout"><div class="metric">128</div><div><div class="metric-unit">учебных действий<br>за год</div><p class="metric-copy">Лекции, задания и материалы складываются в большой путь. Вот как выглядел твой учебный год.</p><div class="mini-stats"><div class="mini-stat"><b>42</b><span>задания</span></div><div class="mini-stat"><b>31</b><span>лекция</span></div></div></div></div></section>`},
 {label:"РИТМ",html:`<section class="slide"><div class="kicker">02 — ТВОЙ РИТМ</div><div class="month-layout"><div><div class="tiny">МЕСЯЦ-МАКСИМУМ</div><div class="month-name">Октябрь<span class="blue">.</span></div><p class="month-copy">В этот месяц ты был особенно активен: больше занятий, заметок и закрытых задач.</p></div><div class="bars" aria-label="Активность по месяцам"><i class="bar" style="--h:35%;--i:0"><span>ЯНВ</span></i><i class="bar" style="--h:48%;--i:1"><span>ФЕВ</span></i><i class="bar" style="--h:42%;--i:2"><span>МАР</span></i><i class="bar" style="--h:60%;--i:3"><span>АПР</span></i><i class="bar" style="--h:53%;--i:4"><span>МАЙ</span></i><i class="bar" style="--h:38%;--i:5"><span>ИЮН</span></i><i class="bar" style="--h:28%;--i:6"><span>ИЮЛ</span></i><i class="bar" style="--h:56%;--i:7"><span>СЕН</span></i><i class="bar hot" style="--h:100%;--i:8"><span>ОКТ</span></i><i class="bar" style="--h:73%;--i:9"><span>НОЯ</span></i><i class="bar" style="--h:82%;--i:10"><span>ДЕК</span></i></div></div></section>`},
-{label:"ДИСЦИПЛИНА",html:`<section class="slide"><div class="kicker">03 — ГЛАВНЫЙ ПРЕДМЕТ</div><div class="subject-grid"><div><h2>Фокус<br>на главном.</h2><p class="subject-copy">Именно этому предмету ты уделил больше всего времени. Постепенно сложные темы превращались в понятную систему.</p><div class="chips"><span class="chip">12 ЛЕКЦИЙ</span><span class="chip">16 ЗАДАНИЙ</span><span class="chip">ТОП-ДИСЦИПЛИНА</span></div></div><div class="subject-card"><span class="number">ПРЕДМЕТ № 01 / 2026</span><strong>Математи-<br>ческий<br>анализ</strong><small>ТВОЯ ДИСЦИПЛИНА ГОДА</small></div></div></section>`},
+{label:"ДИСЦИПЛИНА",html:`<section class="slide"><div class="kicker">03 — ГЛАВНЫЙ ПРЕДМЕТ</div><div class="subject-grid"><div><h2>Фокус<br>на главном.</h2><p class="subject-copy">Именно этому предмету ты уделил больше всего времени. Постепенно сложные темы превращались в понятную систему.</p><div class="chips"><span class="chip">12 ЛЕКЦИЙ</span><span class="chip">16 ЗАДАНИЙ</span><span class="chip">ТОП-ДИСЦИПЛИНА</span></div></div><div class="subject-card"><span class="number">ПРЕДМЕТ № 01 / 2026</span><strong class="subject-title"><span>Математический</span><span>анализ</span></strong><small class="subject-caption">ТВОЯ ДИСЦИПЛИНА ГОДА</small></div></div></section>`},
 {label:"НАГРАДА",html:`<section class="slide"><div class="kicker">04 — ТВОЙ АРХЕТИП</div><div class="award"><div class="award-symbol">✳</div><div><div class="award-label">НАГРАДА 2026</div><h2>Архивариус<br><span class="blue">знаний.</span></h2><p class="award-copy">Ты умеешь находить главное, сохранять полезное и возвращаться к нужному. Из разрозненных материалов у тебя получается собственная система знаний.</p></div></div></section>`},
 {label:"ФИНАЛ",html:`<section class="slide"><div class="kicker">05 — ПРОДОЛЖЕНИЕ СЛЕДУЕТ</div><div class="end-layout"><div><h1>Это только<br><span class="blue">начало.</span></h1><p class="end-note">Впереди — новые темы, идеи и достижения. А этот год уже стал частью твоей истории.</p></div><div class="end-mark">Н+</div></div><div class="intro-bottom"><div class="tiny">ТВОЙ ГОД. ТВОЯ ИСТОРИЯ.</div><button class="navbtn" id="restart" type="button">↻ ПРОСМОТРЕТЬ СНОВА</button></div></section>`}
 ];
