@@ -742,7 +742,7 @@ var SB_URL='https://pvmzyispfthecczgnntb.supabase.co';
 var SB_KEY='sb_publishable_e5D6HGi0xMIBgZ0z2hM3mg_BsJYJTrm';
 var sb=(SB_URL.indexOf('YOUR-')<0&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
 var AUTH_DOMAIN='example.com';   // служебный домен для ников (письма на него не отправляются)
-var ADMIN=false,LOADING=true,LOADERR='',DONE={},USER=null,NOTES={},amode='in',tmPush=null,MERGE=false,GOING={},GOING_N={},PROFILE={};
+var ADMIN=false,LOADING=true,LOADERR='',DONE={},USER=null,NOTES={},amode='in',tmPush=null,MERGE=false,GOING={},GOING_N={},PROFILE={},TASK_COMPLETIONS=[];
 var SITE_SETTINGS={brandName:'НГТУ+',brandLogo:'',homeOrder:['tasks','mat','teachers','events']},siteLogoDraft='';
 var DEF_OPTS={icons:true,progress:true,banner:true,cal:true,desc:true,teach:true,thumbs:true,copy:true,dsheet:true,trash:true,log:true},OPTS=Object.assign({},DEF_OPTS);
 try{DONE=JSON.parse(localStorage.getItem('uchyoba-done')||'{}')}catch(e){}
@@ -753,6 +753,40 @@ function toggleFavorite(type,id){var f=favStore(),k=type+':'+id;if(f[k]){delete 
 function saveDone(){
   if(USER&&sb){clearTimeout(tmPush);tmPush=setTimeout(pushState,500);return}
   try{localStorage.setItem('uchyoba-done',JSON.stringify(DONE))}catch(e){}
+}
+function completionQueueKey(){return USER?'nstu-task-completions-pending-'+USER.id:'nstu-task-completions-guest'}
+function queueTaskCompletion(row){
+  try{
+    var key=completionQueueKey(),rows=JSON.parse(localStorage.getItem(key)||'[]');
+    rows.push(row);localStorage.setItem(key,JSON.stringify(rows));
+  }catch(e){toast('Не удалось сохранить время выполнения на устройстве')}
+}
+async function recordTaskCompletion(task){
+  if(!task)return;
+  var subject=subj(task.sid),row={
+    task_id:task.id,
+    task_title:task.title||'Задание',
+    subject_id:task.sid||null,
+    subject_name:subject?subject.name:'',
+    completed_at:new Date().toISOString()
+  };
+  if(!USER||!sb){queueTaskCompletion(row);return}
+  try{
+    var r=await sb.from('task_completion_events').insert(row).select('id,task_id,task_title,subject_id,subject_name,completed_at').single();
+    if(r.error)throw r.error;
+    TASK_COMPLETIONS.unshift(r.data);
+  }catch(e){
+    queueTaskCompletion(row);
+    toast('Время выполнения сохранено на устройстве и синхронизируется позже');
+  }
+}
+async function syncPendingTaskCompletions(){
+  if(!USER||!sb)return;
+  var key=completionQueueKey(),rows=[];
+  try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+  if(!Array.isArray(rows)||!rows.length)return;
+  var r=await sb.from('task_completion_events').insert(rows).select('id,task_id,task_title,subject_id,subject_name,completed_at');
+  if(!r.error){localStorage.removeItem(key);TASK_COMPLETIONS=(r.data||[]).concat(TASK_COMPLETIONS)}
 }
 var S={subjects:[],tasks:[],books:[],links:[],teachers:[],events:[],lectures:[],lectureFolders:[],trash:[],cfg:{}},SESSION_EVENTS=[],sessionEdit=null,sessionBusy=false;
 var ui={sub:'all',flt:'active',tab:'tasks',q:'',editT:null,editS:null,editB:null,fx:'casc',lecFoldersHidden:false,lecListHidden:false};
@@ -2877,6 +2911,10 @@ async function loadMine(){
   else DONE=Object.assign({},srv);
   NOTES=(r.data&&r.data.notes)||{};
   GOING=(r.data&&r.data.going)||{};PROFILE=(r.data&&r.data.profile)||{};PROFILE.favorites=PROFILE.favorites||{};
+  await syncPendingTaskCompletions();
+  var history=await sb.from('task_completion_events').select('id,task_id,task_title,subject_id,subject_name,completed_at').eq('user_id',USER.id).order('completed_at',{ascending:false});
+  TASK_COMPLETIONS=history.error?[]:(history.data||[]);
+  if(history.error)console.warn('Task completion history unavailable:',history.error.message);
   if(!r.data||Object.keys(DONE).length!==Object.keys(srv).length)pushState();
 }
 function applySiteSettings(){var title=SITE_SETTINGS.brandName||'НГТУ+',h=document.querySelector('.brand h1'),logo=document.getElementById('appLogo');if(h)h.textContent=title;if(logo)logo.src=SITE_SETTINGS.brandLogo||'icon-nstu.png';document.title=title;var order=SITE_SETTINGS.homeOrder||['tasks','mat','teachers','events'],seg=document.querySelector('.srow .seg');if(seg){order.forEach(function(k,i){var b=seg.querySelector('[data-a="tab"][data-id="'+k+'"]');if(b)b.style.order=String(i)});var ss=seg.querySelector('[data-a="sessionOpen"]');if(ss)ss.style.order='9'}}
@@ -2952,7 +2990,7 @@ document.addEventListener('click',function(e){
   if(a==='favoriteToggle'){toggleFavorite(el.dataset.kind,id);return}
   if(a==='editTask'&&!ADMIN){openView(id);return}
   if(a==='editEv'&&!ADMIN){openEvView(id);return}
-  if(a==='toggleV'){t=S.tasks.find(function(x){return x.id===id});t.done=!t.done;if(t.done)DONE[id]=1;else delete DONE[id];saveDone();$('dView').close();render();return}
+  if(a==='toggleV'){t=S.tasks.find(function(x){return x.id===id});t.done=!t.done;if(t.done){DONE[id]=1;recordTaskCompletion(t)}else delete DONE[id];saveDone();$('dView').close();render();return}
   if(!ADMIN&&/^(newTask|editTask|newSub|editSub|saveTask|saveSub|delTask|delSub|newBook|editBook|saveBook|delBook|addLes|rmLes|newLink|editLink|saveLink|delLink|newTeach|editTeach|saveTeach|delTeach|addCons|rmCons|tsub|newEv|editEv|saveEv|delEv|rmEF|newLecture|editLecture|saveLecture|delLecture|rmLectureFile|createLectureFolder|saveLectureFolder|renameLectureFolder|removeLectureFolder)$/.test(a))return;
   if(a==='sub'){if($('dDisc').open)$('dDisc').close();ui.sub=id;ui.q='';$('q').value='';ui.fx='casc';render()}
   else if(a==='tab'){var ot=TABORDER.indexOf(ui.tab);ui.tab=id==='mat'?(ui.lastMat||'books'):id;if(ui.tab==='books'||ui.tab==='links'||ui.tab==='lectures')ui.lastMat=ui.tab;var nt=TABORDER.indexOf(ui.tab);if(nt!==ot){ui.fx='slide';ui.dx=nt>ot?16:-16}else ui.fx='casc';render()}
@@ -3106,7 +3144,7 @@ document.addEventListener('click',function(e){
   else if(a==='close')$(el.dataset.t).close();
   else if(a==='toggle'){
     t=S.tasks.find(function(x){return x.id===id});
-    t.done=!t.done;if(t.done)DONE[id]=1;else delete DONE[id];saveDone();
+    t.done=!t.done;if(t.done){DONE[id]=1;recordTaskCompletion(t)}else delete DONE[id];saveDone();
     var card=el.closest('.task');clearTimeout(ui.tmT);
     if(t.done&&card&&!reduced()){
       el.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5l3 3 7-7" stroke="#fff" stroke-width="2" fill="none"/></svg>';
@@ -3272,7 +3310,7 @@ $('dView').addEventListener('close',function(){render()});
 if(sb)sb.auth.onAuthStateChange(function(ev,sess){
   if(ev==='TOKEN_REFRESHED'){USER=sess?sess.user:USER;return}
   USER=sess?sess.user:null;
-  if(ev==='SIGNED_OUT'){DONE={};NOTES={};GOING={};PROFILE={};document.documentElement.removeAttribute('data-fs');OPTS=Object.assign({},DEF_OPTS);try{localStorage.removeItem('uchyoba-opts')}catch(e){}try{localStorage.removeItem('uchyoba-fs')}catch(e){}try{localStorage.removeItem('uchyoba-done')}catch(e){}}
+  if(ev==='SIGNED_OUT'){DONE={};NOTES={};GOING={};PROFILE={};TASK_COMPLETIONS=[];document.documentElement.removeAttribute('data-fs');OPTS=Object.assign({},DEF_OPTS);try{localStorage.removeItem('uchyoba-opts')}catch(e){}try{localStorage.removeItem('uchyoba-fs')}catch(e){}try{localStorage.removeItem('uchyoba-done')}catch(e){}}
   if(ev==='PASSWORD_RECOVERY')amode='reset';
   setTimeout(function(){afterAuth().then(function(){if(ev==='PASSWORD_RECOVERY')accOpen('reset')})},0);
 });
