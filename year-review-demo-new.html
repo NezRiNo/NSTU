@@ -7,7 +7,7 @@
 <title>Твой год — НГТУ+</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Italianno&family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--paper:#171613;--ink:#e7d8b0;--muted:#a49570;--blue:#d6ad58;--lime:#e3c36f;--line:#514633;--white:#211e18;--serif:Georgia,serif}
 *{box-sizing:border-box}html{background:var(--paper);scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:Manrope,Arial,sans-serif;min-height:100svh;overflow-x:hidden;background:var(--paper)}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
@@ -102,7 +102,44 @@ h2{font-size:clamp(36px,5.7vw,76px);letter-spacing:-.065em;line-height:1}
  .subject-card .subject-title span:first-child{font-size:27px}
  .subject-card{padding:19px 16px}
 }
-\n</style>
+
+
+/* Signature cover: sweeping handwritten title */
+.cover-slide{overflow:visible}
+.cover-title{
+  position:relative;
+  font:400 clamp(118px,18vw,238px)/.72 'Italianno',cursive;
+  letter-spacing:-.018em;
+  white-space:nowrap;
+  transform:rotate(-5deg) translateY(-.035em);
+  transform-origin:center;
+  color:#e0bd70;
+  text-shadow:0 5px 35px #d6ad5826;
+  padding:0 .06em .16em;
+}
+.cover-title:after{
+  content:"";
+  position:absolute;
+  height:2px;
+  width:76%;
+  left:13%;
+  bottom:-.04em;
+  border-radius:100%;
+  background:linear-gradient(90deg,transparent,#c5a15b 18%,#e6cc8b 72%,transparent);
+  transform:rotate(-3deg) scaleX(.0);
+  transform-origin:left;
+  animation:signatureStroke 1.15s .25s cubic-bezier(.2,.8,.2,1) forwards;
+  opacity:.85;
+}
+@keyframes signatureStroke{to{transform:rotate(-3deg) scaleX(1)}}
+@media(max-width:720px){
+  .cover-slide{min-height:clamp(320px,58vh,520px);overflow:hidden}
+  .cover-title{font-size:clamp(104px,25vw,164px);transform:rotate(-5deg) translateY(-.02em)}
+  .cover-title:after{width:72%;left:14%}
+}
+@media(max-width:380px){.cover-title{font-size:clamp(92px,24vw,118px)}}
+
+</style>
 </head>
 <body>
 <div class="app">
