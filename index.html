@@ -754,29 +754,30 @@ function saveDone(){
   if(USER&&sb){clearTimeout(tmPush);tmPush=setTimeout(pushState,500);return}
   try{localStorage.setItem('uchyoba-done',JSON.stringify(DONE))}catch(e){}
 }
-function completionQueueKey(){return USER?'nstu-task-completions-pending-'+USER.id:'nstu-task-completions-guest'}
-function queueTaskCompletion(row){
+function completionQueueKey(userId){return userId?'nstu-task-completions-pending-'+userId:USER?'nstu-task-completions-pending-'+USER.id:'nstu-task-completions-guest'}
+function queueTaskCompletion(row,userId){
   try{
-    var key=completionQueueKey(),rows=JSON.parse(localStorage.getItem(key)||'[]');
+    var key=completionQueueKey(userId),rows=JSON.parse(localStorage.getItem(key)||'[]');
     rows.push(row);localStorage.setItem(key,JSON.stringify(rows));
   }catch(e){toast('Не удалось сохранить время выполнения на устройстве')}
 }
 async function recordTaskCompletion(task){
   if(!task)return;
-  var subject=subj(task.sid),row={
+  var userId=USER&&USER.id,subject=subj(task.sid),row={
+    user_id:userId||undefined,
     task_id:task.id,
     task_title:task.title||'Задание',
     subject_id:task.sid||null,
     subject_name:subject?subject.name:'',
     completed_at:new Date().toISOString()
   };
-  if(!USER||!sb){queueTaskCompletion(row);return}
+  if(!userId||!sb){queueTaskCompletion(row,userId);return}
   try{
     var r=await sb.from('task_completion_events').insert(row).select('id,task_id,task_title,subject_id,subject_name,completed_at').single();
     if(r.error)throw r.error;
     TASK_COMPLETIONS.unshift(r.data);
   }catch(e){
-    queueTaskCompletion(row);
+    queueTaskCompletion(row,userId);
     toast('Время выполнения сохранено на устройстве и синхронизируется позже');
   }
 }
