@@ -43,7 +43,7 @@ h1{font-size:clamp(38px,7vw,76px);max-width:820px}h2{font-size:clamp(28px,5vw,54
 </head>
 <body>
 <div class="app">
-<header class="masthead"><div class="brand">НГТУ<span>+</span></div><div class="masthead-right"><a class="exit-btn" href="./" aria-label="Выйти из итогов и вернуться в НГТУ+"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8M11 6l4 4-4 4M15 10H7"/></svg><span>В ПРИЛОЖЕНИЕ</span></a></div></header>
+<header class="masthead"><div class="brand">НГТУ<span>+</span></div><div class="masthead-right"><a class="exit-btn" href="./" aria-label="Выйти из итогов и вернуться в НГТУ+" onclick="if(window.parent!==window){event.preventDefault();window.parent.postMessage('nstu-year-review-close','*')}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8M11 6l4 4-4 4M15 10H7"/></svg><span>В ПРИЛОЖЕНИЕ</span></a></div></header>
 <div class="progress-wrap" id="progress" aria-label="Прогресс просмотра"></div>
 <main id="stage" aria-live="polite"></main>
 <footer class="footer"><div><div class="counter" id="counter">01 — 06</div><div class="demo-note">Демонстрационные данные · не статистика аккаунта</div></div><div class="controls"><button class="navbtn" id="prev" type="button">← НАЗАД</button><button class="navbtn next" id="next" type="button">ДАЛЕЕ →</button></div></footer>
