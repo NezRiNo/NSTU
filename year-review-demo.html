@@ -64,6 +64,23 @@ h1,h2,.big,.lead,.statrow,.chart,.badgebox,.pills{animation:contentIn .75s .12s 
 .controls{border-color:#ffffff32}
 .count,.lead,.tagline{color:#e0e0d8}
 @media(prefers-reduced-motion:reduce){.year-stack,.burst,.equalizer i,.float-star,.slide,.eyebrow,h1,h2,.big,.lead,.statrow,.chart,.badgebox,.pills{animation:none!important}}
+
+/* Final contrast and responsive fixes */
+body[data-slide="0"]{background:radial-gradient(ellipse at 78% 12%,#087e91 0,transparent 48%),linear-gradient(145deg,#102f49,#08131f 76%)}
+body[data-slide="1"]{background:radial-gradient(ellipse at 84% 14%,#5140a5 0,transparent 52%),linear-gradient(145deg,#292052,#101321 76%)}
+body[data-slide="2"]{background:radial-gradient(ellipse at 78% 18%,#087b70 0,transparent 50%),linear-gradient(145deg,#123b3b,#08191e 76%)}
+body[data-slide="3"]{background:radial-gradient(ellipse at 12% 18%,#bd612d 0,transparent 49%),linear-gradient(145deg,#482a24,#17151b 76%)}
+body[data-slide="4"]{background:radial-gradient(ellipse at 82% 12%,#963b80 0,transparent 54%),linear-gradient(145deg,#42203f,#171323 76%)}
+body[data-slide="5"]{background:radial-gradient(ellipse at 50% 10%,#176a9b 0,transparent 50%),linear-gradient(145deg,#12334b,#08131f 76%)}
+.big,.big.word{display:block;width:fit-content;max-width:100%;background:none!important;color:#c7ff36!important;-webkit-text-fill-color:#c7ff36!important;text-shadow:0 8px 28px #0005;filter:none;overflow-wrap:anywhere}
+.big.word{white-space:normal;line-height:1.02}
+.big{animation:contentIn .75s .12s both,numberGlow 3.8s 1s ease-in-out infinite alternate}
+@keyframes numberGlow{to{text-shadow:0 0 30px #c7ff3670}}
+.slide{min-width:0}
+.slide>*{max-width:100%}
+.chart{overflow:visible}
+@media(max-width:360px){.shell{padding-left:16px;padding-right:16px}.statbox{padding:14px}.statbox b{font-size:25px}.stack-card{width:132px;height:104px}.year-stack{transform:scale(.9) rotate(-7deg)}h1{font-size:clamp(38px,10.5vw,58px)}}
+
 </style></head><body><div class="shell"><div class="glow one"></div><div class="glow two"></div>
 <header class="top"><div class="brand"><span class="brandmark"><img src="icon-nstu.png" alt="" width="34" height="34"></span>НГТУ+</div><a class="exit" href="index.html" aria-label="Вернуться в приложение" title="Вернуться в НГТУ+"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>В приложение</span></a></header>
 <div class="progress" id="progress"></div><main class="stage" id="stage" aria-live="polite"></main><footer class="controls"><span class="count" id="count">01 / 06</span><div class="actions"><button class="btn" id="prev" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px"><path d="m15 18-6-6 6-6"/></svg>Назад</button><button class="btn primary" id="next" type="button">Далее<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-left:5px"><path d="m9 18 6-6-6-6"/></svg></button></div></footer></div>
@@ -77,6 +94,6 @@ const slides=[
 {eyebrow:"ДО ВСТРЕЧИ В НОВОМ ГОДУ",html:'<div class="art recap-art"><div class="burst burst-back"></div><div class="year-stack"><div class="stack-card card-a"><span>ТВОЙ</span><b>ГОД</b></div><div class="stack-card card-b"><span>НГТУ+</span><b>26</b></div><div class="stack-card card-c"><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><i class="float-star star-a">✳</i><i class="float-star star-b">✦</i><i class="float-star star-c">✳</i></div><h1>Это только<br>начало.</h1><p class="lead">Пусть в следующем году будет больше поводов гордиться собой — и чуть меньше срочных дедлайнов.</p><p class="tagline">НГТУ+ · твой год, твоя история.</p>'}
 ];
 let index=0;const stage=document.getElementById('stage'),progress=document.getElementById('progress'),count=document.getElementById('count'),prev=document.getElementById('prev'),next=document.getElementById('next');progress.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
-function render(){document.body.dataset.slide=String(index);const s=slides[index];stage.innerHTML='<section class="slide"><div class="eyebrow">'+s.eyebrow+'</div>'+s.html+'</section>';[...progress.children].forEach((el,i)=>{el.classList.toggle('done',i<=index);el.querySelector('b').style.width=i<=index?'100%':'0'});count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');prev.style.visibility=index===0?'hidden':'visible';next.textContent=index===slides.length-1?'Сначала':'Далее'}
+function render(){document.body.dataset.slide=String(index);const s=slides[index];stage.innerHTML='<section class="slide"><div class="eyebrow">'+s.eyebrow+'</div>'+s.html+'</section>';[...progress.children].forEach((el,i)=>{el.classList.toggle('done',i<=index);el.querySelector('b').style.width=i<=index?'100%':'0'});count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');prev.style.visibility=index===0?'hidden':'visible';next.innerHTML=(index===slides.length-1?'Сначала':'Далее')+'<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-left:5px"><path d="m9 18 6-6-6-6"/></svg>'}
 function go(n){index=(n+slides.length)%slides.length;render()}prev.addEventListener('click',()=>go(index-1));next.addEventListener('click',()=>go(index===slides.length-1?0:index+1));document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(index+1)}if(e.key==='ArrowLeft')go(index-1)});let sx=0;stage.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX},{passive:true});stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>55)go(index+(dx<0?1:-1))},{passive:true});render();
 </script></body></html>
