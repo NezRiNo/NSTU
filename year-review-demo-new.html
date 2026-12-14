@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--paper:#171613;--ink:#e7d8b0;--muted:#a49570;--blue:#d6ad58;--lime:#e3c36f;--line:#514633;--white:#211e18;--serif:Georgia,serif}
 *{box-sizing:border-box}html{background:var(--paper);scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:Manrope,Arial,sans-serif;min-height:100svh;overflow-x:hidden;background:var(--paper)}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .app{width:min(100%,1440px);min-height:100svh;margin:auto;padding:26px clamp(18px,5vw,76px) 28px;display:flex;flex-direction:column;position:relative}
-.masthead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:15px;gap:14px}.brand{font:700 14px 'Space Grotesk',sans-serif;letter-spacing:-.04em}.brand span{color:var(--blue)}.issue{font:11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.masthead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:15px;gap:14px}.brand{font:700 14px 'Space Grotesk',sans-serif;letter-spacing:-.04em}.brand span{color:var(--blue)}.issue{font:11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.masthead-right{display:flex;align-items:center;gap:18px}.exit-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid #716044;color:#d9c99e;text-decoration:none;font:10px 'DM Mono',monospace;letter-spacing:.08em;transition:background .2s,border-color .2s,color .2s,transform .2s}.exit-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.exit-btn:hover{background:#d6ad58;border-color:#d6ad58;color:#171613;transform:translateY(-1px)}.exit-btn:active{transform:scale(.97)}
 .progress-wrap{display:flex;gap:5px;margin:16px 0 0}.progress{height:3px;background:#d7d4ca;flex:1;overflow:hidden}.progress b{display:block;width:0;height:100%;background:var(--blue);transition:width .35s ease}.progress.active b{width:100%}
 main{flex:1;display:flex;align-items:center;min-height:600px;padding:clamp(34px,6vh,76px) 0}.slide{width:100%;animation:arrive .55s cubic-bezier(.2,.8,.2,1) both}@keyframes arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .kicker{font:11px 'DM Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--blue);margin-bottom:26px;display:flex;align-items:center;gap:10px}.kicker:before{content:'';width:25px;height:1px;background:var(--blue)}
@@ -31,7 +31,7 @@ h1,h2,p{margin:0}h1{font:600 clamp(56px,10.5vw,150px)/.88 'Space Grotesk',sans-s
 
 /* Dark ochre art direction + subtle ordered/noise dithering */
 body{background:#171613;color:#e7d8b0}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.13;mix-blend-mode:screen;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");background-size:180px 180px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.2;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");background-size:180px 180px}body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.13;mix-blend-mode:screen;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Crect width='1' height='1' x='0' y='0' fill='%23d6ad58'/%3E%3Crect width='1' height='1' x='4' y='2' fill='%23d6ad58'/%3E%3Crect width='1' height='1' x='2' y='4' fill='%23d6ad58'/%3E%3Crect width='1' height='1' x='6' y='6' fill='%23d6ad58'/%3E%3C/svg%3E");background-size:8px 8px}
 .brand span,.kicker,.kicker:before,.blue,.month-name,.metric,.year-stamp,.award-label{color:#d6ad58}
 .masthead{border-color:#514633}.issue,.tiny,.counter,.demo-note{color:#a49570}
 .progress{background:#494130}.progress b{background:#d6ad58}
@@ -47,7 +47,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opac
 .navbtn.next:hover{background:#f0d48b;border-color:#f0d48b}
 @media(max-width:720px){
 .app{padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));min-height:100svh}
-.masthead{padding-bottom:11px;align-items:flex-start}.brand{font-size:13px}.issue{font-size:8px;text-align:right;max-width:130px;line-height:1.5}
+.masthead{padding-bottom:11px;align-items:flex-start}.brand{font-size:13px}.masthead-right{gap:9px;align-items:flex-end;flex-direction:column}.issue{font-size:8px;text-align:right;max-width:130px;line-height:1.5}.exit-btn{padding:7px 8px;font-size:8px;gap:6px}.exit-btn svg{width:14px;height:14px}
 .progress-wrap{margin-top:13px;gap:4px}.progress{height:2px}
 main{min-height:0;flex:1;align-items:flex-start;padding:clamp(30px,6vh,52px) 0 38px}
 .intro-grid,.metric-layout,.month-layout,.subject-grid,.award,.end-layout{grid-template-columns:1fr;gap:24px}
@@ -106,7 +106,7 @@ h2{font-size:clamp(36px,5.7vw,76px);letter-spacing:-.065em;line-height:1}
 </head>
 <body>
 <div class="app">
-<header class="masthead"><div class="brand">НГТУ<span>+</span> / YEARBOOK</div><div class="issue">ЛИЧНЫЙ АЛЬМАНАХ · 2026</div></header>
+<header class="masthead"><div class="brand">НГТУ<span>+</span> / YEARBOOK</div><div class="masthead-right"><div class="issue">ЛИЧНЫЙ АЛЬМАНАХ · 2026</div><a class="exit-btn" href="./" aria-label="Выйти из итогов и вернуться в НГТУ+"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8M11 6l4 4-4 4M15 10H7"/></svg><span>В ПРИЛОЖЕНИЕ</span></a></div></header>
 <div class="progress-wrap" id="progress" aria-label="Прогресс просмотра"></div>
 <main id="stage" aria-live="polite"></main>
 <footer class="footer"><div><div class="counter" id="counter">01 — 06</div><div class="demo-note">Демонстрационные данные · не статистика аккаунта</div></div><div class="controls"><button class="navbtn" id="prev" type="button">← НАЗАД</button><button class="navbtn next" id="next" type="button">ДАЛЕЕ →</button></div></footer>
