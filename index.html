@@ -219,6 +219,7 @@ dialog{max-height:94dvh}.db{max-height:calc(94dvh - 140px)}
 }
 #dView{width:min(640px,94vw)}.lec-card{padding:0;overflow:hidden}.lec-open{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:12px 14px}.lec-open:hover{background:color-mix(in srgb,var(--c) 5%,transparent)}.lec-gallery{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain}.lec-slide{height:clamp(220px,48vh,440px);width:auto;max-width:88%;flex:0 0 auto;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:var(--bg);scroll-snap-align:start;cursor:zoom-in}.lec-hint{font-size:12px;color:var(--mut);margin-top:4px}@media(max-width:820px){.lec-slide{height:min(58vw,340px);max-width:86%}.lec-gallery{gap:8px}}
 .vdesc{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.lec-attachment-file{display:flex;width:100%;max-width:100%;min-width:0;align-items:flex-start;justify-content:flex-start;gap:9px;white-space:normal;overflow:visible;text-overflow:clip;text-align:left;overflow-wrap:anywhere;word-break:break-word;line-height:1.4;padding:10px 12px}.lec-attachment-file .bi{display:inline-block!important;flex:0 0 18px;margin-top:1px;color:var(--mut)}.lec-attachment-file span{display:block;min-width:0;flex:1;white-space:normal;overflow-wrap:anywhere;word-break:break-word}.lec-view-files{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;width:100%}#dViewB{min-width:0;overflow-x:hidden}#dViewB .thumbs{min-width:0;width:100%}@media(max-width:520px){#dView{width:calc(100vw - 16px);max-width:calc(100vw - 16px);margin:auto}#dView .db{min-width:0;overflow-x:hidden}.lec-attachment-file{font-size:14px;padding:10px;gap:8px}}
 .vdesc a{color:var(--acc)}
 .vimgs{display:grid;gap:10px}
 .vimg{max-width:100%;max-height:60vh;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;display:block;margin:0 auto}
@@ -1260,14 +1261,14 @@ function openLectureView(id){
  (l.files||[]).forEach(function(f,i){
   if(f.cover)return;
   if(f.t&&f.t.indexOf('image/')===0)imgs+='<img class="lec-slide" decoding="async" data-a="viewLectureFile" data-id="'+l.id+'" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">';
-  else if(f.d)other+='<button class="file" type="button" data-a="viewLectureFile" data-id="'+l.id+'" data-i="'+i+'">'+esc(f.n)+'</button>';
+  else if(f.d)other+='<button class="file lec-attachment-file" type="button" data-a="viewLectureFile" data-id="'+l.id+'" data-i="'+i+'">'+icon('document',18)+'<span>'+esc(f.n||'Файл без названия')+'</span></button>';
  });
  $('dViewH').textContent=l.title;
  var cover=(l.files||[]).find(function(f){return f.cover&&f.d});
  var body=(cover?'<div class="lec-view-cover"><img src="'+esc(cover.d)+'" alt="" style="object-position:'+(cover.posX==null?50:cover.posX)+'% '+(cover.posY==null?50:cover.posY)+'%;transform:scale('+(cover.zoom||1)+')"></div>':'')+'<div class="meta"><span class="chip" style="--c:'+(s?s.color:'#8a8f98')+'">'+esc(s?s.name:'Дисциплина удалена')+'</span>'+(l.teacher?'<span>'+esc(l.teacher)+'</span>':'')+(l.date?'<span>'+esc(new Date(l.date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}))+'</span>':'')+'</div>';
  if(l.desc)body+='<div class="vdesc">'+linkify(l.desc)+'</div>';
  if(imgs)body+='<div><div class="vsec">Фотографии</div><div class="lec-gallery">'+imgs+'</div><div class="lec-hint">Прокручивайте фотографии в сторону</div></div>';
- if(other)body+='<div><div class="vsec">Файлы</div><div class="thumbs">'+other+'</div></div>';
+ if(other)body+='<div class="lec-view-files"><div class="vsec">Файлы</div><div class="thumbs">'+other+'</div></div>';
  if(links.length)body+='<div><div class="vsec">Ссылки</div><div class="thumbs">'+links.map(function(u){return '<a class="file" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">↗ '+esc(host(u))+'</a>'}).join('')+'</div></div>';
  $('dViewB').innerHTML=body;
  var photoCount=(l.files||[]).filter(function(f){return !f.cover&&f.d&&f.t&&f.t.indexOf('image/')===0}).length;
