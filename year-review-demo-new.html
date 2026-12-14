@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f0e9">
+<meta name="theme-color" content="#171613">
 <title>Твой год — НГТУ+</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f3f0e9;--ink:#171916;--muted:#77796f;--blue:#354be8;--lime:#d8f36a;--line:#d7d4ca;--white:#fffefa;--serif:Georgia,serif}
+:root{color-scheme:dark;--paper:#171613;--ink:#e7d8b0;--muted:#a49570;--blue:#d6ad58;--lime:#e3c36f;--line:#514633;--white:#211e18;--serif:Georgia,serif}
 *{box-sizing:border-box}html{background:var(--paper);scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:Manrope,Arial,sans-serif;min-height:100svh;overflow-x:hidden;background:var(--paper)}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .app{width:min(100%,1440px);min-height:100svh;margin:auto;padding:26px clamp(18px,5vw,76px) 28px;display:flex;flex-direction:column;position:relative}
 .masthead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:15px;gap:14px}.brand{font:700 14px 'Space Grotesk',sans-serif;letter-spacing:-.04em}.brand span{color:var(--blue)}.issue{font:11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -28,6 +28,49 @@ h1,h2,p{margin:0}h1{font:600 clamp(56px,10.5vw,150px)/.88 'Space Grotesk',sans-s
 @media(max-width:720px){.app{padding:18px 18px 20px}.masthead{padding-bottom:12px}.issue{font-size:9px}.progress-wrap{margin-top:12px}main{min-height:560px;padding:42px 0}.intro-grid,.metric-layout,.month-layout,.subject-grid,.award,.end-layout{grid-template-columns:1fr}.intro-note{max-width:320px;margin-top:26px}.intro-bottom{margin-top:35px}.year-stamp{font-size:clamp(120px,38vw,230px)}.metric{font-size:clamp(150px,48vw,260px)}.metric-layout{gap:25px}.month-layout{gap:38px}.bars{height:190px}.subject-card{min-height:250px;max-width:420px}.subject-copy{margin-top:10px}.award{gap:28px}.award-symbol{width:170px}.end-layout{align-items:start}.end-mark{width:120px;grid-row:1}.footer{align-items:flex-end}.navbtn{padding:10px 13px}.demo-note{max-width:180px;line-height:1.4}}
 @media(max-height:700px) and (min-width:721px){main{min-height:480px;padding:28px 0}.bars{height:200px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Dark ochre art direction + subtle ordered/noise dithering */
+body{background:#171613;color:#e7d8b0}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.13;mix-blend-mode:screen;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");background-size:180px 180px}
+.brand span,.kicker,.kicker:before,.blue,.month-name,.metric,.year-stamp,.award-label{color:#d6ad58}
+.masthead{border-color:#514633}.issue,.tiny,.counter,.demo-note{color:#a49570}
+.progress{background:#494130}.progress b{background:#d6ad58}
+.intro-note{color:#c0b392;border-color:#d6ad58}
+.metric-copy,.month-copy,.subject-copy,.award-copy,.end-note{color:#c0b392}
+.bar{background:#514a3b}.bar.hot{background:#d6ad58}
+.subject-card{background:#282319;color:#e3c36f;border:1px solid #8e713b;box-shadow:6px 6px 0 #090908}
+.chip{border-color:#716044;color:#d9c99e}
+.award-symbol,.end-mark{background:#282319;color:#e3c36f;border:1px solid #9a7a3d}
+.footer{border-color:#514633}.navbtn{border-color:#9b895f;color:#e7d8b0}
+.navbtn:hover{background:#d6ad58;border-color:#d6ad58;color:#171613}
+.navbtn.next{background:#d6ad58;border-color:#d6ad58;color:#171613}
+.navbtn.next:hover{background:#f0d48b;border-color:#f0d48b}
+@media(max-width:720px){
+.app{padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));min-height:100svh}
+.masthead{padding-bottom:11px;align-items:flex-start}.brand{font-size:13px}.issue{font-size:8px;text-align:right;max-width:130px;line-height:1.5}
+.progress-wrap{margin-top:13px;gap:4px}.progress{height:2px}
+main{min-height:0;flex:1;align-items:flex-start;padding:clamp(30px,6vh,52px) 0 38px}
+.intro-grid,.metric-layout,.month-layout,.subject-grid,.award,.end-layout{grid-template-columns:1fr;gap:24px}
+.kicker{font-size:9px;letter-spacing:.11em;margin-bottom:22px}
+h1{font-size:clamp(54px,15vw,86px);line-height:.91;letter-spacing:-.085em}
+h2{font-size:clamp(42px,11vw,64px);line-height:.96}
+.intro-note{max-width:330px;margin:0;font-size:13px;padding-left:13px}
+.intro-bottom{margin-top:28px;align-items:flex-end}.year-stamp{font-size:clamp(120px,39vw,190px)}
+.tiny{font-size:9px;line-height:1.6}
+.metric-layout{gap:28px}.metric{font-size:clamp(142px,43vw,210px);line-height:.8;letter-spacing:-.12em}
+.metric-unit{font-size:clamp(30px,8vw,42px);line-height:1.04}.metric-copy,.month-copy,.subject-copy,.award-copy{font-size:13px;line-height:1.7}
+.metric-copy{margin-top:13px}.mini-stats{margin-top:22px}.mini-stat b{font-size:30px}
+.month-layout{gap:30px}.month-name{font-size:clamp(58px,16vw,86px);margin:12px 0}
+.bars{height:180px;gap:clamp(3px,1vw,6px);padding-bottom:24px}.bar span{font-size:7px;bottom:-20px}
+.subject-grid{gap:25px}.subject-card{min-height:225px;max-width:none;padding:22px;transform:rotate(-1deg);box-shadow:5px 5px 0 #090908}.subject-card strong{font-size:clamp(38px,10vw,54px)}
+.subject-copy{margin-top:13px}.chips{margin-top:17px;gap:6px}.chip{font-size:9px;padding:7px 9px}
+.award{gap:24px}.award-symbol{width:135px}.award-label{margin-bottom:14px}.award-copy{margin-top:14px}
+.end-layout{align-items:start;gap:22px}.end-mark{width:88px;grid-row:1;justify-self:end}.end-note{font-size:13px;margin-top:16px}
+.intro-bottom .navbtn{font-size:9px;padding:9px 10px}
+.footer{align-items:center;gap:10px;padding-top:12px}.counter{font-size:10px}.demo-note{font-size:8px;max-width:145px;line-height:1.45}
+.controls{gap:6px}.navbtn{padding:10px 11px;font-size:10px;white-space:nowrap}.navbtn.next{min-width:94px}
+}
+@media(max-width:360px){.app{padding-left:12px;padding-right:12px}.issue{max-width:112px}.controls .navbtn{padding:9px 8px;font-size:9px}.bars{gap:2px}.bar span{font-size:6px}}
 </style>
 </head>
 <body>
@@ -39,12 +82,12 @@ h1,h2,p{margin:0}h1{font:600 clamp(56px,10.5vw,150px)/.88 'Space Grotesk',sans-s
 </div>
 <script>
 const slides=[
-{label:"ОБЛОЖКА",html:`<section class="slide"><div class="kicker">НГТУ+ · ЛИЧНЫЙ АЛЬМАНАХ</div><div class="intro-grid"><h1>Год,<br>который<br><span class="blue">стал твоим.</span></h1><p class="intro-note">Не просто даты и дедлайны. Моменты, открытия и маленькие победы, из которых сложился твой 2026.</p></div><div class="intro-bottom"><div class="year-stamp">26</div><div class="tiny">ПРОЛИСТАЙ СВОЮ ИСТОРИЮ<br>01 / 06</div></div></section>`},
-{label:"АКТИВНОСТЬ",html:`<section class="slide"><div class="kicker">01 — ТВОЙ ГОД В ЦИФРАХ</div><div class="metric-layout"><div class="metric">128</div><div><div class="metric-unit">учебных действий<br>за год</div><p class="metric-copy">Каждая сохранённая лекция, выполненное задание и полезный материал — ещё один шаг вперёд.</p><div class="mini-stats"><div class="mini-stat"><b>42</b><span>задания</span></div><div class="mini-stat"><b>31</b><span>лекция</span></div></div></div></div></section>`},
-{label:"РИТМ",html:`<section class="slide"><div class="kicker">02 — ТВОЙ РИТМ</div><div class="month-layout"><div><div class="tiny">МЕСЯЦ-МАКСИМУМ</div><div class="month-name">Октябрь<span class="blue">.</span></div><p class="month-copy">Самый насыщенный отрезок года. Кажется, в календаре было тесно от пар, задач и новых идей.</p></div><div class="bars" aria-label="Активность по месяцам"><i class="bar" style="--h:35%;--i:0"><span>ЯНВ</span></i><i class="bar" style="--h:48%;--i:1"><span>ФЕВ</span></i><i class="bar" style="--h:42%;--i:2"><span>МАР</span></i><i class="bar" style="--h:60%;--i:3"><span>АПР</span></i><i class="bar" style="--h:53%;--i:4"><span>МАЙ</span></i><i class="bar" style="--h:38%;--i:5"><span>ИЮН</span></i><i class="bar" style="--h:28%;--i:6"><span>ИЮЛ</span></i><i class="bar" style="--h:56%;--i:7"><span>СЕН</span></i><i class="bar hot" style="--h:100%;--i:8"><span>ОКТ</span></i><i class="bar" style="--h:73%;--i:9"><span>НОЯ</span></i><i class="bar" style="--h:82%;--i:10"><span>ДЕК</span></i></div></div></section>`},
-{label:"ДИСЦИПЛИНА",html:`<section class="slide"><div class="kicker">03 — ГЛАВНЫЙ ПРЕДМЕТ</div><div class="subject-grid"><div><h2>Фокус<br>на главном.</h2><p class="subject-copy">В этом году больше всего внимания досталось математическому анализу. Сложные темы не сдавались без боя — но ты продолжал разбираться.</p><div class="chips"><span class="chip">12 ЛЕКЦИЙ</span><span class="chip">16 ЗАДАНИЙ</span><span class="chip">ТОП-ДИСЦИПЛИНА</span></div></div><div class="subject-card"><span class="number">ПРЕДМЕТ № 01 / 2026</span><strong>Математи-<br>ческий<br>анализ</strong><small>ТВОЯ ДИСЦИПЛИНА ГОДА</small></div></div></section>`},
-{label:"НАГРАДА",html:`<section class="slide"><div class="kicker">04 — ТВОЙ АРХЕТИП</div><div class="award"><div class="award-symbol">✳</div><div><div class="award-label">НАГРАДА 2026</div><h2>Архивариус<br><span class="blue">знаний.</span></h2><p class="award-copy">Ты собираешь полезное, сохраняешь важное и умеешь возвращаться к нужному в нужный момент. Твоя суперсила — превращать хаос семестра в личную библиотеку.</p></div></div></section>`},
-{label:"ФИНАЛ",html:`<section class="slide"><div class="kicker">05 — ПРОДОЛЖЕНИЕ СЛЕДУЕТ</div><div class="end-layout"><div><h1>Это только<br><span class="blue">начало.</span></h1><p class="end-note">Пусть впереди будет больше открытий, смелых идей и поводов сказать себе: «Я справился».</p></div><div class="end-mark">Н+</div></div><div class="intro-bottom"><div class="tiny">ТВОЙ ГОД. ТВОЯ ИСТОРИЯ.</div><button class="navbtn" id="restart" type="button">↻ ПРОСМОТРЕТЬ СНОВА</button></div></section>`}
+{label:"ОБЛОЖКА",html:`<section class="slide"><div class="kicker">НГТУ+ · ЛИЧНЫЙ АЛЬМАНАХ</div><div class="intro-grid"><h1>Год,<br>который<br><span class="blue">стал твоим.</span></h1><p class="intro-note">Твой учебный год — в событиях, цифрах и моментах, которые хочется сохранить.</p></div><div class="intro-bottom"><div class="year-stamp">26</div><div class="tiny">ПРОЛИСТАЙ СВОЮ ИСТОРИЮ<br>01 / 06</div></div></section>`},
+{label:"АКТИВНОСТЬ",html:`<section class="slide"><div class="kicker">01 — ТВОЙ ГОД В ЦИФРАХ</div><div class="metric-layout"><div class="metric">128</div><div><div class="metric-unit">учебных действий<br>за год</div><p class="metric-copy">Лекции, задания и материалы складываются в большой путь. Вот как выглядел твой учебный год.</p><div class="mini-stats"><div class="mini-stat"><b>42</b><span>задания</span></div><div class="mini-stat"><b>31</b><span>лекция</span></div></div></div></div></section>`},
+{label:"РИТМ",html:`<section class="slide"><div class="kicker">02 — ТВОЙ РИТМ</div><div class="month-layout"><div><div class="tiny">МЕСЯЦ-МАКСИМУМ</div><div class="month-name">Октябрь<span class="blue">.</span></div><p class="month-copy">В этот месяц ты был особенно активен: больше занятий, заметок и закрытых задач.</p></div><div class="bars" aria-label="Активность по месяцам"><i class="bar" style="--h:35%;--i:0"><span>ЯНВ</span></i><i class="bar" style="--h:48%;--i:1"><span>ФЕВ</span></i><i class="bar" style="--h:42%;--i:2"><span>МАР</span></i><i class="bar" style="--h:60%;--i:3"><span>АПР</span></i><i class="bar" style="--h:53%;--i:4"><span>МАЙ</span></i><i class="bar" style="--h:38%;--i:5"><span>ИЮН</span></i><i class="bar" style="--h:28%;--i:6"><span>ИЮЛ</span></i><i class="bar" style="--h:56%;--i:7"><span>СЕН</span></i><i class="bar hot" style="--h:100%;--i:8"><span>ОКТ</span></i><i class="bar" style="--h:73%;--i:9"><span>НОЯ</span></i><i class="bar" style="--h:82%;--i:10"><span>ДЕК</span></i></div></div></section>`},
+{label:"ДИСЦИПЛИНА",html:`<section class="slide"><div class="kicker">03 — ГЛАВНЫЙ ПРЕДМЕТ</div><div class="subject-grid"><div><h2>Фокус<br>на главном.</h2><p class="subject-copy">Именно этому предмету ты уделил больше всего времени. Постепенно сложные темы превращались в понятную систему.</p><div class="chips"><span class="chip">12 ЛЕКЦИЙ</span><span class="chip">16 ЗАДАНИЙ</span><span class="chip">ТОП-ДИСЦИПЛИНА</span></div></div><div class="subject-card"><span class="number">ПРЕДМЕТ № 01 / 2026</span><strong>Математи-<br>ческий<br>анализ</strong><small>ТВОЯ ДИСЦИПЛИНА ГОДА</small></div></div></section>`},
+{label:"НАГРАДА",html:`<section class="slide"><div class="kicker">04 — ТВОЙ АРХЕТИП</div><div class="award"><div class="award-symbol">✳</div><div><div class="award-label">НАГРАДА 2026</div><h2>Архивариус<br><span class="blue">знаний.</span></h2><p class="award-copy">Ты умеешь находить главное, сохранять полезное и возвращаться к нужному. Из разрозненных материалов у тебя получается собственная система знаний.</p></div></div></section>`},
+{label:"ФИНАЛ",html:`<section class="slide"><div class="kicker">05 — ПРОДОЛЖЕНИЕ СЛЕДУЕТ</div><div class="end-layout"><div><h1>Это только<br><span class="blue">начало.</span></h1><p class="end-note">Впереди — новые темы, идеи и достижения. А этот год уже стал частью твоей истории.</p></div><div class="end-mark">Н+</div></div><div class="intro-bottom"><div class="tiny">ТВОЙ ГОД. ТВОЯ ИСТОРИЯ.</div><button class="navbtn" id="restart" type="button">↻ ПРОСМОТРЕТЬ СНОВА</button></div></section>`}
 ];
 let index=0;const stage=document.getElementById('stage'),progress=document.getElementById('progress'),counter=document.getElementById('counter'),prev=document.getElementById('prev'),next=document.getElementById('next');
 progress.innerHTML=slides.map(()=>'<div class="progress"><b></b></div>').join('');
