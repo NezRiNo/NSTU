@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4f2">
+<title>НГТУ+ — демо семестров</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4f2;--card:#fff;--ink:#202126;--mut:#777982;--line:#e8e5e1;--acc:#c8102e;--soft:#fbecef;--shadow:0 8px 26px rgba(30,25,25,.055);font-family:Onest,system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);min-height:100vh}button,input,select{font:inherit}button{cursor:pointer;border:0}
+.shell{max-width:1320px;margin:auto;padding:26px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}
+.side{position:sticky;top:24px;height:calc(100vh - 48px);background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px 14px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 9px 28px}.logo{width:38px;height:38px;border-radius:13px;background:var(--acc);color:white;display:grid;place-items:center;font:700 17px Unbounded}.brand b{font:600 16px Unbounded}.brand small{display:block;color:var(--mut);font-size:10px;margin-top:3px}
+.nav-label{font-size:10px;color:#a1a1a6;text-transform:uppercase;letter-spacing:1.2px;padding:12px 12px 8px}.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:13px;background:transparent;color:#5e6068;text-align:left;margin:2px 0;font-weight:600;font-size:13px}.nav button.active,.nav button:hover{background:var(--soft);color:var(--acc)}.nav .ico{width:20px;text-align:center;font-size:16px}.side-foot{margin-top:auto;padding:12px 10px 4px;color:var(--mut);font-size:11px;line-height:1.5}
+main{min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:2px 0 25px}.crumb{font-size:12px;color:var(--mut)}.top-right{display:flex;align-items:center;gap:10px}.demo-tag{background:#fff0d9;color:#996016;border:1px solid #f1dfbf;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:700}.avatar{width:36px;height:36px;border-radius:50%;background:#e8e6e2;display:grid;place-items:center;font-weight:700}
+h1{font:600 clamp(23px,3vw,32px) Unbounded;margin:0 0 9px;letter-spacing:-1.1px}.sub{color:var(--mut);font-size:13px;margin:0 0 22px;line-height:1.5}
+.sembar{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;box-shadow:var(--shadow)}.sem-left{display:flex;align-items:center;gap:12px;min-width:0}.sem-icon{width:40px;height:40px;border-radius:13px;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-size:19px}.sem-title{font-weight:700;font-size:14px}.sem-meta{color:var(--mut);font-size:11px;margin-top:3px}.status{font-size:10px;font-weight:700;border-radius:20px;padding:5px 9px;background:#e8f5ed;color:#267b49;white-space:nowrap}.status.planned{background:#fff2dc;color:#9b681c}.status.archived{background:#eeedf0;color:#77717e}
+.sem-select{border:1px solid var(--line);border-radius:11px;padding:9px 30px 9px 11px;background:#faf9f8;color:var(--ink);font-weight:600;font-size:12px;max-width:210px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px}.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow)}.stat span{font-size:11px;color:var(--mut)}.stat strong{display:block;font:600 24px Unbounded;margin:9px 0 4px}.stat small{color:var(--mut);font-size:10px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h2{font-size:15px;margin:0;font-weight:700}.muted{color:var(--mut);font-size:11px}
+.btn{padding:10px 14px;border-radius:11px;background:var(--acc);color:white;font-weight:700;font-size:11px}.btn.secondary{background:#f3f1ef;color:#44464d}.btn.outline{background:white;border:1px solid var(--line);color:#4b4d54}.btn:disabled{opacity:.45;cursor:not-allowed}
+.rows{display:grid;gap:9px}.item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 13px;border:1px solid var(--line);border-radius:13px}.item-main{min-width:0}.item b{display:block;font-size:12px}.item small{display:block;color:var(--mut);font-size:10px;margin-top:4px}.item-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}.mini{background:#f4f2f0;border-radius:9px;padding:7px 9px;color:#5e6068;font-size:10px;font-weight:700}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.phase{padding:14px;border-radius:14px;background:#faf9f8;border:1px solid var(--line)}.phase i{display:block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-bottom:10px}.phase b{font-size:12px}.phase small{display:block;color:var(--mut);font-size:10px;margin-top:5px}
+.table{width:100%;border-collapse:collapse;font-size:11px}.table th{text-align:left;color:var(--mut);font-weight:600;padding:10px;border-bottom:1px solid var(--line)}.table td{padding:12px 10px;border-bottom:1px solid #f0eeeb}.table tr:last-child td{border:0}
+.hidden{display:none!important}.notice{font-size:11px;line-height:1.5;color:#777;background:#faf9f8;padding:12px 14px;border-radius:12px;margin-top:14px}
+.modal-back{position:fixed;inset:0;background:#17171b66;display:grid;place-items:center;padding:18px;z-index:5}.modal{width:min(470px,100%);background:#fff;border-radius:22px;padding:23px;box-shadow:0 25px 80px #0003}.modal h2{font:600 18px Unbounded;margin:0 0 18px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:var(--mut);font-weight:600}.field input{width:100%;border:1px solid var(--line);background:#faf9f8;border-radius:11px;padding:11px 12px;outline:none}.field input:focus{border-color:var(--acc)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.mobile-head{display:none}
+@media(max-width:900px){.shell{grid-template-columns:1fr;padding:16px;gap:14px}.side{position:static;height:auto;padding:10px;border-radius:18px}.brand{padding:4px 8px 10px}.nav-label,.side-foot{display:none}.nav{display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;width:auto;padding:10px}.nav button span:last-child{display:none}.nav .ico{width:auto}.grid{grid-template-columns:repeat(2,1fr)}.top{margin:2px 0 19px}}
+@media(max-width:560px){.shell{padding:11px}.side{padding:8px}.brand{padding-bottom:7px}.brand b{font-size:14px}.nav button{padding:9px 12px}.top{align-items:flex-start}.demo-tag{font-size:9px}.sembar{align-items:flex-start;flex-direction:column}.sem-select{max-width:none;width:100%}.grid{gap:9px}.stat{padding:13px}.stat strong{font-size:20px}.panel{padding:15px}.panel-head{align-items:flex-start}.timeline{grid-template-columns:1fr}.item{align-items:flex-start}.item-actions{flex-wrap:wrap;justify-content:flex-end}.table{font-size:10px}.table th,.table td{padding:9px 6px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+ <div class="brand"><div class="logo">Н+</div><div><b>НГТУ+</b><small>учебный трекер</small></div></div>
+ <div class="nav-label">Рабочее пространство</div>
+ <nav class="nav">
+  <button class="active" data-tab="overview"><span class="ico">⌂</span><span>Обзор</span></button>
+  <button data-tab="tasks"><span class="ico">▤</span><span>Задания</span></button>
+  <button data-tab="lectures"><span class="ico">▧</span><span>Лекции</span></button>
+  <button data-tab="grades"><span class="ico">◷</span><span>Оценки</span></button>
+  <button data-tab="calendar"><span class="ico">▦</span><span>Календарь</span></button>
+  <button data-tab="stats"><span class="ico">▥</span><span>Статистика</span></button>
+  <button data-tab="admin"><span class="ico">⚙</span><span>Управление</span></button>
+ </nav>
+ <div class="side-foot">Демонстрационный режим<br>Данные хранятся только в этом браузере.</div>
+</aside>
+<main>
+ <div class="top"><div class="crumb">НГТУ+ <span style="color:#c8102e">/</span> Учебное пространство</div><div class="top-right"><span class="demo-tag">DEMO · НЕ ОСНОВНОЕ ПРИЛОЖЕНИЕ</span><div class="avatar">У</div></div></div>
+ <section id="overview" class="view">
+  <h1>Учебный семестр</h1><p class="sub">Все учебные данные собраны в одном пространстве и разделены по семестрам.</p>
+  <div class="sembar"><div class="sem-left"><div class="sem-icon">▤</div><div><div class="sem-title" id="activeTitle">Семестр I</div><div class="sem-meta" id="activeDates">01.09.2026 — 31.01.2027</div></div><span class="status" id="activeStatus">Активен</span></div><select class="sem-select" id="semesterSelect" aria-label="Выбрать семестр"></select></div>
+  <div class="grid">
+   <div class="stat"><span>Домашние задания</span><strong id="taskCount">12</strong><small>в выбранном семестре</small></div>
+   <div class="stat"><span>Лекции</span><strong id="lectureCount">8</strong><small>материалы и конспекты</small></div>
+   <div class="stat"><span>Средний балл</span><strong id="gradeCount">4.6</strong><small>по дисциплинам</small></div>
+   <div class="stat"><span>Выполнено</span><strong id="doneCount">9</strong><small>отмеченных заданий</small></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Структура семестров</h2><span class="muted">Автоматическое переключение по датам</span></div><div class="timeline" id="timeline"></div><div class="notice">Новый семестр можно создать заранее. До даты начала текущим остаётся предыдущий семестр; после наступления даты система переключает активный семестр автоматически.</div></div>
+  <div class="panel"><div class="panel-head"><h2>Последние задания</h2><span class="muted" id="currentSemLabel">Семестр I</span></div><div class="rows" id="recentTasks"></div></div>
+ </section>
+ <section id="tasks" class="view hidden"><h1>Задания</h1><p class="sub">Список заданий выбранного семестра.</p><div class="panel"><div class="panel-head"><h2>Домашние задания</h2><span class="muted" id="taskSemLabel"></span></div><div class="rows" id="allTasks"></div></div></section>
+ <section id="lectures" class="view hidden"><h1>Лекции</h1><p class="sub">Конспекты, файлы и материалы выбранного семестра.</p><div class="panel"><div class="panel-head"><h2>Материалы</h2><span class="muted" id="lectureSemLabel"></span></div><div class="rows" id="allLectures"></div></div></section>
+ <section id="grades" class="view hidden"><h1>Оценки</h1><p class="sub">Баллы и оценки хранятся отдельно для каждого семестра.</p><div class="panel"><div class="panel-head"><h2>Успеваемость</h2><span class="muted" id="gradeSemLabel"></span></div><table class="table"><thead><tr><th>Дисциплина</th><th>Баллы</th><th>Оценка</th></tr></thead><tbody id="gradeRows"></tbody></table></div></section>
+ <section id="calendar" class="view hidden"><h1>Календарь</h1><p class="sub">Экзамены и консультации выбранного семестра.</p><div class="panel"><div class="panel-head"><h2>Учебные события</h2><span class="muted" id="calendarSemLabel"></span></div><div class="rows" id="calendarRows"></div></div></section>
+ <section id="stats" class="view hidden"><h1>Статистика</h1><p class="sub">История выполнения и прогресс внутри выбранного семестра.</p><div class="grid"><div class="stat"><span>Всего заданий</span><strong id="statTotal">12</strong></div><div class="stat"><span>Выполнено</span><strong id="statDone">9</strong></div><div class="stat"><span>Процент</span><strong id="statPercent">75%</strong></div><div class="stat"><span>Лекций</span><strong id="statLectures">8</strong></div></div><div class="panel"><h2>Активность</h2><div class="notice">Показатели пересчитываются при выборе другого семестра. Данные демонстрационные и не отправляются в основную базу.</div></div></section>
+ <section id="admin" class="view hidden"><h1>Управление семестрами</h1><p class="sub">Создавайте семестры, задавайте даты и просматривайте архив.</p><div class="panel"><div class="panel-head"><h2>Список семестров</h2><button class="btn" id="addSemester">＋ Новый семестр</button></div><div class="rows" id="semesterRows"></div></div><div class="panel"><h2>Правила работы</h2><div class="notice">• Семестр становится активным автоматически в дату начала.<br>• По окончании периода он переходит в архив.<br>• Архивные данные остаются доступными для просмотра.<br>• Новые задания и лекции относятся к активному семестру.<br>• В демоверсии все изменения сохраняются локально в браузере.</div></div></section>
+</main>
+</div>
+<div class="modal-back hidden" id="modal"><div class="modal"><h2 id="modalTitle">Новый семестр</h2><div class="field"><label for="semName">Название</label><input id="semName" placeholder="Например, Семестр II" maxlength="40"></div><div class="field"><label for="semStart">Дата начала</label><input id="semStart" type="date"></div><div class="field"><label for="semEnd">Дата окончания</label><input id="semEnd" type="date"></div><div class="modal-actions"><button class="btn secondary" id="cancelModal">Отмена</button><button class="btn" id="saveSemester">Сохранить</button></div></div></div>
+<script>
+const KEY='nstu_semester_demo_v1';
+const seed={
+ semesters:[
+  {id:'s1',name:'Семестр I',start:'2026-09-01',end:'2027-01-31'},
+  {id:'s2',name:'Семестр II',start:'2027-02-08',end:'2027-06-30'}
+ ],
+ selected:'s1',
+ data:{
+  s1:{tasks:[['Подготовить отчёт по лабораторной','Материаловедение','2026-12-18',true],['Решить задачи к практической','Математика','2026-12-20',true],['Подготовить ответы к семинару','История','2026-12-22',false],['Сдать чертёж','Инженерная графика','2026-12-25',true]],lectures:[['Диаграммы состояния сплавов','Материаловедение','12 декабря'],['Интегралы. Практика','Математика','10 декабря'],['Основы проектирования','Инженерная графика','8 декабря']],grades:[['Математика','86','5'],['Материаловедение','78','4'],['История','91','5']],events:[['Консультация по математике','2027-01-20','14:00','Ауд. 312'],['Экзамен по материаламедению','2027-01-27','10:00','Ауд. 204']]},
+  s2:{tasks:[],lectures:[],grades:[],events:[]}
+ }
+};
+let state;try{state=JSON.parse(localStorage.getItem(KEY))||seed}catch(e){state=seed}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
+function parse(d){return new Date(d+'T00:00:00')}
+function status(s){const now=new Date();now.setHours(0,0,0,0);if(now<parse(s.start))return 'planned';if(now>parse(s.end))return 'archived';return 'active'}
+function statusText(s){return ({planned:'Запланирован',active:'Активен',archived:'Архив'})[status(s)]}
+function fmt(d){return new Date(d+'T00:00:00').toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function ensure(s){if(!state.data[s.id])state.data[s.id]={tasks:[],lectures:[],grades:[],events:[]};return state.data[s.id]}
+function activeSemester(){const found=state.semesters.filter(s=>status(s)==='active').sort((a,b)=>a.start.localeCompare(b.start));return found[0]||state.semesters.filter(s=>status(s)==='planned').sort((a,b)=>a.start.localeCompare(b.start))[0]||state.semesters.slice().sort((a,b)=>b.end.localeCompare(a.end))[0]}
+function current(){return state.semesters.find(s=>s.id===state.selected)||activeSemester()}
+function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function badge(s){return '<span class="status '+status(s)+'">'+statusText(s)+'</span>'}
+function render(){
+ const s=current(),d=ensure(s);document.getElementById('activeTitle').textContent=s.name;document.getElementById('activeDates').textContent=fmt(s.start)+' — '+fmt(s.end);document.getElementById('activeStatus').className='status '+status(s);document.getElementById('activeStatus').textContent=statusText(s);
+ const sel=document.getElementById('semesterSelect');sel.innerHTML=state.semesters.slice().sort((a,b)=>a.start.localeCompare(b.start)).map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+' · '+statusText(x)+'</option>').join('');sel.value=s.id;
+ const tasks=d.tasks,done=tasks.filter(x=>x[3]).length;document.getElementById('taskCount').textContent=tasks.length;document.getElementById('lectureCount').textContent=d.lectures.length;document.getElementById('gradeCount').textContent=d.grades.length?(d.grades.reduce((a,x)=>a+Number(x[2]),0)/d.grades.length).toFixed(1):'—';document.getElementById('doneCount').textContent=done;
+ document.getElementById('currentSemLabel').textContent=s.name;document.getElementById('taskSemLabel').textContent=s.name;document.getElementById('lectureSemLabel').textContent=s.name;document.getElementById('gradeSemLabel').textContent=s.name;document.getElementById('calendarSemLabel').textContent=s.name;
+ const taskHtml=tasks.map((x,i)=>'<div class="item"><div class="item-main"><b>'+escapeHtml(x[0])+'</b><small>'+escapeHtml(x[1])+' · до '+fmt(x[2])+'</small></div><div class="item-actions"><span class="status '+(x[3]?'':'planned')+'">'+(x[3]?'Выполнено':'В работе')+'</span><button class="mini task-toggle" data-index="'+i+'">'+(x[3]?'Отменить':'Выполнить')+'</button></div></div>').join('')||'<div class="muted">В этом семестре пока нет заданий.</div>';
+ document.getElementById('recentTasks').innerHTML=taskHtml;document.getElementById('allTasks').innerHTML=taskHtml;
+ const lec=d.lectures.map(x=>'<div class="item"><div class="item-main"><b>'+escapeHtml(x[0])+'</b><small>'+escapeHtml(x[1])+' · '+escapeHtml(x[2])+'</small></div><span class="muted">▧ Материал</span></div>').join('')||'<div class="muted">В этом семестре пока нет лекций.</div>';document.getElementById('allLectures').innerHTML=lec;
+ document.getElementById('gradeRows').innerHTML=d.grades.map(x=>'<tr><td>'+escapeHtml(x[0])+'</td><td>'+escapeHtml(x[1])+'</td><td><b>'+escapeHtml(x[2])+'</b></td></tr>').join('')||'<tr><td colspan="3" class="muted">Оценок пока нет.</td></tr>';
+ document.getElementById('calendarRows').innerHTML=d.events.map(x=>'<div class="item"><div class="item-main"><b>'+escapeHtml(x[0])+'</b><small>'+fmt(x[1])+' · '+escapeHtml(x[3])+'</small></div><span class="status">'+escapeHtml(x[2])+'</span></div>').join('')||'<div class="muted">Событий пока нет.</div>';
+ document.getElementById('statTotal').textContent=tasks.length;document.getElementById('statDone').textContent=done;document.getElementById('statPercent').textContent=tasks.length?Math.round(done/tasks.length*100)+'%':'0%';document.getElementById('statLectures').textContent=d.lectures.length;
+ document.getElementById('timeline').innerHTML=state.semesters.slice().sort((a,b)=>a.start.localeCompare(b.start)).map(x=>'<div class="phase"><i></i><b>'+escapeHtml(x.name)+'</b><small>'+fmt(x.start)+' — '+fmt(x.end)+'</small><div style="margin-top:9px">'+badge(x)+'</div></div>').join('');
+ document.getElementById('semesterRows').innerHTML=state.semesters.slice().sort((a,b)=>a.start.localeCompare(b.start)).map(x=>'<div class="item"><div class="item-main"><b>'+escapeHtml(x.name)+'</b><small>'+fmt(x.start)+' — '+fmt(x.end)+'</small></div><div class="item-actions">'+badge(x)+'<button class="mini edit-sem" data-id="'+x.id+'">Изменить</button><button class="mini view-sem" data-id="'+x.id+'">Открыть</button></div></div>').join('');
+ document.querySelectorAll('.task-toggle').forEach(b=>b.onclick=()=>{d.tasks[Number(b.dataset.index)][3]=!d.tasks[Number(b.dataset.index)][3];persist();render()});
+ document.querySelectorAll('.edit-sem').forEach(b=>b.onclick=()=>openModal(b.dataset.id));document.querySelectorAll('.view-sem').forEach(b=>b.onclick=()=>{state.selected=b.dataset.id;persist();render();document.getElementById('semesterSelect').value=b.dataset.id;showTab('overview')});
+}
+function showTab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.getElementById('semesterSelect').onchange=e=>{state.selected=e.target.value;persist();render()};
+let editing=null;
+function openModal(id){editing=id||null;const s=id?state.semesters.find(x=>x.id===id):null;document.getElementById('modalTitle').textContent=s?'Изменить семестр':'Новый семестр';document.getElementById('semName').value=s?.name||'Семестр '+(state.semesters.length+1);document.getElementById('semStart').value=s?.start||'';document.getElementById('semEnd').value=s?.end||'';document.getElementById('modal').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+document.getElementById('addSemester').onclick=()=>openModal();document.getElementById('cancelModal').onclick=closeModal;document.getElementById('saveSemester').onclick=()=>{const name=document.getElementById('semName').value.trim(),start=document.getElementById('semStart').value,end=document.getElementById('semEnd').value;if(!name||!start||!end){alert('Заполните название и обе даты.');return}if(end<start){alert('Дата окончания не может быть раньше даты начала.');return}if(state.semesters.some(x=>x.id!==editing&&!(end<x.start||start>x.end))){alert('Даты пересекаются с другим семестром. Измените период.');return}if(editing){const s=state.semesters.find(x=>x.id===editing);Object.assign(s,{name,start,end})}else{const id='s'+Date.now();state.semesters.push({id,name,start,end});state.data[id]={tasks:[],lectures:[],grades:[],events:[]};state.selected=id}persist();closeModal();render()};
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+render();
+</script>
+</body></html>
