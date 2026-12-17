@@ -2273,7 +2273,7 @@ function evH(e){
 function bannerH(){
   if(!OPTS.banner)return '';
   var cur=ui.sub==='all'?null:subj(ui.sub);
-  var key=function(a,b){return new Date(a.start||a.regDeadline||8.64e15)-new Date(b.start||b.regDeadline||8.64e15)};
+  var key=function(a,b){return appDate(a.start||a.regDeadline||8.64e15)-appDate(b.start||b.regDeadline||8.64e15)};
   var base=S.events.filter(function(e){return isLive(e)&&!evPast(e)&&(!cur||!e.sid||e.sid===cur.id)});
   var l=base.filter(function(e){return e.pinned}).sort(key),auto=false;
   if(!l.length){l=base.filter(function(e){return e.start&&dayDiff(appDate(e.start))<=30}).sort(key).slice(0,1);auto=true}
@@ -2288,7 +2288,7 @@ function bannerH(){
 function renderEvents(){
   var cur=ui.sub==='all'?null:subj(ui.sub),q=ui.q.toLowerCase().trim(),old=ui.evf==='old';
   var list=S.events.filter(function(e){return visible(e)&&(!cur||!e.sid||e.sid===cur.id)&&(!q||evMatch(e,q))&&(old?evPast(e):!evPast(e))});
-  var key=function(e){return new Date(e.start||e.regDeadline||8.64e15).getTime()};
+  var key=function(e){return appDate(e.start||e.regDeadline||8.64e15).getTime()};
   list.sort(function(a,b){return old?key(b)-key(a):((b.pinned-a.pinned)||(key(a)-key(b)))});
   var h='<div class="tools"><div class="seg"><button class="'+(old?'':'on')+'" data-a="evf" data-id="now">Актуальные</button><button class="'+(old?'on':'')+'" data-a="evf" data-id="old">Архив</button></div><span class="sp"></span><button class="btn pri adm" data-a="newEv">Добавить событие</button></div>';
   h+=list.length?list.map(evH).join(''):'<div class="empty"><b>'+(q?'Ничего не найдено':old?'В архиве пусто':'Событий пока нет')+'</b>'+(q?'Попробуйте другое слово.':old?'Сюда попадают события после их даты.':'Здесь будут олимпиады, конкурсы, собрания и объявления.')+'</div>';
