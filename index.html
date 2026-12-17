@@ -897,7 +897,8 @@ function renderMain(){
   if(ui.tab==='lectures'){renderLectures();return}
   if(ui.tab==='teachers'){renderTeachers();return}
   if(ui.tab==='events'){renderEvents();return}
-  if(ui.tab==='notifications'){renderNotifications();return}\n  if(!S.subjects.length){
+  if(ui.tab==='notifications'){renderNotifications();return}
+  if(!S.subjects.length){
     $('main').innerHTML='<div class="empty"><b>Пока нет дисциплин</b>'+(ADMIN?'Добавьте первую дисциплину, затем задания с дедлайнами и фото.<div style="margin-top:14px"><button class="btn pri" data-a="newSub">Добавить дисциплину</button></div>':'Информации пока нет. Загляните позже.')+'</div>';return;
   }
   if(ui.q.trim()){renderSearch();return}
