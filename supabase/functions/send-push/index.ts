@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
     const payload = JSON.stringify({
       title: "НГТУ+",
       body: "Тестовое уведомление работает!",
-      data: { url: "/" },
+      data: { url: "./" },
       tag: "nstu-push-test",
     });
 
@@ -131,6 +131,7 @@ Deno.serve(async (req: Request) => {
           keys: { p256dh: row.p256dh, auth: row.auth },
         }).pushTextMessage(payload, { urgency: Urgency.High, ttl: 60 });
         sent++;
+        console.log("Push accepted by provider", { subscriptionId: row.id });
       } catch (error) {
         const status = error instanceof PushMessageError ? error.response.status : 0;
         if (status === 404 || status === 410) {
@@ -144,7 +145,8 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    if (sent === 0) return json({ error: "The test notification could not be delivered", sent, removed, failed }, 502, origin);
+    console.log("Push delivery summary", { total: subscriptions.length, sent, removed, failed });
+    if (sent === 0) return json({ error: "The push provider rejected delivery to every subscribed device", sent, removed, failed }, 502, origin);
     return json({ ok: true, sent, removed, failed }, 200, origin);
   } catch (error) {
     console.error("Push request failed:", error instanceof Error ? error.message : "unknown error");
