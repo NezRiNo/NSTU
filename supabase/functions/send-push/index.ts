@@ -272,7 +272,8 @@ async function sendTaskDeadlineReminders(admin: ReturnType<typeof createClient>,
     const { data: tasks, error } = await admin.from("tasks")
       .select("id,title,subject_id,due")
       .eq("draft", false).eq("archived", false).is("deleted_at", null)
-      .gte("due", from).lt("due", to);
+      .gte("due", from).lt("due", to)
+      .or("publish_at.is.null,publish_at.lte." + new Date(now).toISOString());
     if (error) throw new Error("Could not load task deadlines");
     for (const task of tasks || []) {
       tasksSeen++;
