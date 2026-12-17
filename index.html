@@ -2777,10 +2777,19 @@ async function saveTask(){
     var old=ui.editT?S.tasks.find(function(x){return x.id===ui.editT}):null;
     var due=$('tDue').value;
     var row={subject_id:$('tSub').value,title:title,descr:$('tDesc').value.trim(),due:due?new Date(due).toISOString():null,prio:$('tPrio').value,teacher:$('tTeach').value,draft:pv.draft,publish_at:pv.publish_at,files:out};
-    var r=ui.editT?await sb.from('tasks').update(row).eq('id',ui.editT):await sb.from('tasks').insert(row);
+    var r=ui.editT?await sb.from('tasks').update(row).eq('id',ui.editT):await sb.from('tasks').insert(row).select('id').single();
     if(r.error)throw r.error;
     if(old){var keep=fPaths(out);var rm=fPaths(old.files).filter(function(p){return keep.indexOf(p)<0});if(rm.length)await bk.remove(rm)}
-    $('dTask').close();await load();render();toast('Сохранено');
+    var shouldNotify=!pv.draft&&(!pv.publish_at||new Date(pv.publish_at).getTime()<=Date.now())&&(!old||old.draft||(old.publish_at&&new Date(old.publish_at).getTime()>Date.now()));
+    var notificationWarning='';
+    if(shouldNotify){
+      try{
+        var pushResult=await sb.functions.invoke('send-push',{body:{mode:'task_created',task_id:old?old.id:r.data.id}});
+        if(pushResult.error||!pushResult.data||!pushResult.data.ok)throw(pushResult.error||new Error(pushResult.data&&pushResult.data.error||'сервер не подтвердил отправку'));
+        if(pushResult.data.sent===0)notificationWarning=' Задание сохранено, но активных получателей уведомления нет.';
+      }catch(pushError){console.error('New task push error',pushError);notificationWarning=' Задание сохранено, но уведомление не отправлено.'}
+    }
+    $('dTask').close();await load();render();toast('Сохранено.'+notificationWarning);
   }catch(e){toast('Ошибка: '+(e.message||e))}
   btn.disabled=false;btn.textContent='Сохранить';
 }
