@@ -8,6 +8,20 @@
   "background_color": "#17191c",
   "theme_color": "#17191c",
   "icons": [
-    {"src": "icon-nstu.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {
+      "src": "icon-nstu.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "education",
+    "productivity"
   ]
 }
