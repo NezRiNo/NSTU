@@ -912,12 +912,12 @@ function renderMain(){
     h+='<div class="info" style="--c:'+cur.color+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>'+esc(cur.name)+'</h2><button class="btn sm adm" data-a="editSub" data-id="'+cur.id+'">Изменить</button></div>'+(myResult?'<div class="mygrade-result" style="margin-top:8px"><span>Мои баллы: '+esc(myResult.points)+'</span>'+(myMark?'<b class="g'+esc(myMark)+'">'+myMark+'</b>':'<span class="sub">Оценка пока не выставлена</span>')+'</div>':'')+lessonsH(cur)+(cur.notes?'<div class="notes">'+esc(cur.notes)+'</div>':'')+'</div>';
   }
   h+=bannerH();
-  h+='<div class="tools"><div class="seg">'+[['active','Активные'],['done','Выполненные'],['all','Все']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button></div>';
-  if(ui.flt==='active'||ui.flt==='all')h+=weekBar();
-  var list=all.filter(function(t){return ui.flt==='all'||(ui.flt==='done'?t.done:!t.done)});
+  h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button></div>';
+  if(ui.flt==='active')h+=weekBar();
+  var list=all.filter(function(t){return ui.flt==='done'?t.done:!t.done});
   list.sort(function(a,b){var x=a.due?new Date(a.due):8.6e15,y=b.due?new Date(b.due):8.6e15;return x-y});
-  var dnMode=ui.flt==='done'?'tab':ui.flt==='all'?'blk':'',dnAll=dnMode?list.filter(function(t){return t.done}):[];
-  if(dnMode)list=list.filter(function(t){return !t.done});
+  var dnMode=ui.flt==='done'?'tab':'',dnAll=dnMode?list:[];
+  if(dnMode)list=[];
   if(!list.length&&!dnAll.length){h+='<div class="empty"><b>'+(ui.flt==='done'?'Выполненных заданий нет':'Всё сдано')+'</b>'+(ui.flt==='done'?'Отмечайте задания галочкой, и они появятся здесь.':'Добавьте новое задание, чтобы не пропустить дедлайн.')+'</div>';}
   else{
     var last=-1;
