@@ -1951,9 +1951,9 @@ function statisticsAccountView(){
   var subjectRows=Object.keys(subjects).map(function(n){return {name:n,count:subjects[n]}}).sort(function(a,b){return b.count-a.count}).slice(0,5);
   var now=sod(new Date()),months=[];
   for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.push({key:key,label:d.toLocaleDateString('ru-RU',{month:'short'}).replace('.',''),count:0})}
-  events.forEach(function(e){var d=new Date(e.completed_at);if(!isNaN(d)){var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),m=months.find(function(x){return x.key===key});if(m)m.count++}});
+  events.forEach(function(e){var d=appDate(e.completed_at),dp=zonedParts(d);if(!isNaN(d)){var key=dp.year+'-'+dp.month,m=months.find(function(x){return x.key===key});if(m)m.count++}});
   var max=Math.max(1,...months.map(function(m){return m.count}));
-  var last=events.length?new Date(events[0].completed_at):null;
+  var last=events.length?appDate(events[0].completed_at):null;
   var h='<div class="acc-section-intro">Статистика строится по истории выполнения заданий, сохранённой в вашем аккаунте. Повторные отметки выполнения тоже учитываются как отдельные события.</div>';
   h+='<div class="acc-stat-grid"><div class="acc-stat-card"><b>'+events.length+'</b><span>Всего отметок выполнения</span></div><div class="acc-stat-card"><b>'+Object.keys(unique).length+'</b><span>Разных заданий</span></div><div class="acc-stat-card"><b>'+completed+'/'+active.length+'</b><span>Сейчас выполнено</span></div><div class="acc-stat-card"><b>'+Object.keys(subjects).length+'</b><span>Дисциплин в истории</span></div></div>';
   h+='<section class="acc-stat-section"><div class="acc-block-title">Текущий прогресс</div><div class="acc-stat-progress"><div><b>'+pct+'%</b><span>'+completed+' из '+active.length+' активных заданий отмечено выполненными</span></div><div class="bar"><i style="width:'+pct+'%"></i></div></div></section>';
