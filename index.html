@@ -2719,6 +2719,7 @@ function drawAtt(){
 }
 function comp(f){
   return new Promise(function(res){
+    if(f.size>50*1024*1024){toast('Файл «'+(f.name||'без названия')+'» больше 50 МБ и не добавлен');return res(null)}
     if(f.type.indexOf('image/')!==0){
       if(f.size>1.5e6){toast('Файл «'+f.name+'» больше 1,5 МБ, он не добавлен');return res(null)}
       var r=new FileReader();r.onload=function(){res({n:f.name,t:f.type||'application/octet-stream',d:r.result})};r.onerror=function(){res(null)};r.readAsDataURL(f);return;
@@ -2839,14 +2840,18 @@ async function delTask(el){
   }catch(e){toast('Ошибка: '+(e.message||e))}
 }
 async function delSub(el){
-  if(!armed){armed=true;el.textContent='Удалить дисциплину, задания, лекции и папки?';return}
+  if(!armed){armed=true;el.textContent='Удалить навсегда?';toast('Задания, лекции и папки удалятся. Книги, ссылки и события останутся без дисциплины.');return}
   armed=false;
   try{
-    var ps=paths(S.tasks.filter(function(x){return x.sid===ui.editS}));
-    S.lectures.filter(function(x){return x.sid===ui.editS}).forEach(function(x){ps=ps.concat(fPaths(x.files))});
+    var [taskFiles,lectureFilesForSubject]=await Promise.all([
+      sb.from('tasks').select('files').eq('subject_id',ui.editS),
+      sb.from('lectures').select('files').eq('subject_id',ui.editS)
+    ]);
+    if(taskFiles.error)throw taskFiles.error;if(lectureFilesForSubject.error)throw lectureFilesForSubject.error;
+    var ps=[];(taskFiles.data||[]).forEach(function(x){ps=ps.concat(fPaths(x.files))});(lectureFilesForSubject.data||[]).forEach(function(x){ps=ps.concat(fPaths(x.files))});
     var r=await sb.from('subjects').delete().eq('id',ui.editS);if(r.error)throw r.error;
-    if(ps.length){var cleanup=await sb.storage.from('homework').remove(Array.from(new Set(ps)));if(cleanup.error)console.warn('Subject attachment cleanup failed',cleanup.error)}
-    ui.sub='all';$('dSub').close();await load();render();
+    var cleanupWarning=false;if(ps.length){var cleanup=await sb.storage.from('homework').remove(Array.from(new Set(ps)));if(cleanup.error){cleanupWarning=true;console.warn('Subject attachment cleanup failed',cleanup.error)}}
+    ui.sub='all';$('dSub').close();await load();render();toast(cleanupWarning?'Дисциплина удалена, но часть файлов не удалось очистить.':'Дисциплина удалена');
   }catch(e){toast('Ошибка: '+(e.message||e))}
 }
 function aerr(m){var e=$('aErr');if(e)e.textContent=m||''}
