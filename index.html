@@ -817,12 +817,13 @@ function zonedParts(d){var parts=new Intl.DateTimeFormat('en-CA',{timeZone:APP_T
 function toLocal(d){var p=zonedParts(d);return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute}
 function localInputToISO(value){if(!value)return null;var m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);if(!m)return null;var wall=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]),guess=wall;for(var i=0;i<3;i++){var p=zonedParts(new Date(guess)),represented=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);guess+=wall-represented}return new Date(guess).toISOString()}
 function appDate(value){if(value instanceof Date)return value;var s=String(value==null?'':value);if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(s))return new Date(localInputToISO(s));return new Date(value)}
+function fmtAppDate(d,options){return appDate(d).toLocaleDateString('ru-RU',Object.assign({timeZone:APP_TIME_ZONE},options||{}))}
 function subj(id){return S.subjects.find(function(s){return s.id===id})}
 function dayDiff(due){return Math.round((sod(due)-sod(new Date()))/864e5)}
 function fmtT(d){var p=zonedParts(d);return p.hour+':'+p.minute}
 function dueInfo(t){
   if(!t.due)return {txt:'Без срока',cls:'',g:5};
-  var d=appDate(t.due),n=dayDiff(d),dt=d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+  var d=appDate(t.due),n=dayDiff(d),dt=fmtAppDate(d,{day:'numeric',month:'short'});
   if(t.done)return {txt:dt+', '+fmtT(d),cls:'',g:6};
   if(d<new Date())return {txt:'Просрочено: '+dt+', '+fmtT(d),cls:'bad',g:0};
   if(n===0)return {txt:'Сегодня в '+fmtT(d),cls:'warn',g:1};
@@ -842,7 +843,7 @@ function grpName(g){
 
 function render(){document.body.classList.toggle('ic',!!OPTS.icons);
   if(!OPTS.cal)ui.day='';
-  $('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+  $('today').textContent=fmtAppDate(new Date(),{weekday:'long',day:'numeric',month:'long'});
   syncTabs();renderCal();renderNav();renderMain();setTC();updInstall();animBars();runFx();
 }
 function openCnt(id){return S.tasks.filter(function(t){return visible(t)&&!t.done&&(id==='all'||t.sid===id)})}
@@ -918,7 +919,7 @@ function dueShort(t){
   if(d<new Date())return {t:'Просрочено',p:'var(--bad)'};
   if(n===0)return {t:'Сегодня, '+fmtT(d),p:'var(--warn)'};
   if(n===1)return {t:'Завтра, '+fmtT(d),p:'var(--warn)'};
-  return {t:d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.',''),p:'var(--mut)'};
+  return {t:fmtAppDate(d,{day:'numeric',month:'short'}).replace('.',''),p:'var(--mut)'};
 }
 function taskH(t,di){
   var s=subj(t.sid)||{name:'Без дисциплины',color:'#6b7a8f'},th='',fl='',ds=dueShort(t);
@@ -985,7 +986,7 @@ function closeSearch(){
 function dateSearchMatch(value,q){
   if(!value||!q)return false;
   var d=appDate(value);if(isNaN(d.getTime()))return false;
-  var variants=[String(value),d.toLocaleDateString('ru-RU'),d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}),d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}),fdt(value),fds(value)];
+  var variants=[String(value),fmtAppDate(d),fmtAppDate(d,{day:'numeric',month:'long'}),fmtAppDate(d,{day:'numeric',month:'short'}),fmtAppDate(d,{day:'2-digit',month:'2-digit',year:'numeric'}),fdt(value),fds(value)];
   var norm=function(v){return String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[.,\s]+/g,'').replace(/г\.?$/,'')};
   var needle=norm(q);return !!needle&&variants.some(function(v){return norm(v).indexOf(needle)>=0});
 }
@@ -1134,7 +1135,7 @@ function renderSessionList(){
     function rows(arr){return arr.map(function(e){
       var d=sessionDate(e.starts_at),sj=subj(e.subject_id),color=sj?sj.color:'var(--line)';
       var actions=ADMIN?'<button class="btn ico sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить" title="Изменить">✎</button><button class="btn ico sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить" title="Удалить">×</button>':'';
-      return '<div class="session-row"><div class="session-color" style="background:'+color+'"></div><div class="session-date">'+d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}).replace('.','')+'<small>'+d.toLocaleDateString('ru-RU',{weekday:'short'})+' · '+fmtT(d)+'</small></div><div class="session-info"><b>'+esc(e.title||e.kind||'Экзамен')+'</b><small>'+esc(sj?sj.name:'Без дисциплины')+'</small>'+(e.place?'<small class="session-room">Аудитория: '+esc(e.place)+'</small>':'')+'</div>'+actions+'</div>';
+      return '<div class="session-row"><div class="session-color" style="background:'+color+'"></div><div class="session-date">'+fmtAppDate(d,{day:'2-digit',month:'short'}).replace('.','')+'<small>'+fmtAppDate(d,{weekday:'short'})+' · '+fmtT(d)+'</small></div><div class="session-info"><b>'+esc(e.title||e.kind||'Экзамен')+'</b><small>'+esc(sj?sj.name:'Без дисциплины')+'</small>'+(e.place?'<small class="session-room">Аудитория: '+esc(e.place)+'</small>':'')+'</div>'+actions+'</div>';
     }).join('')}
     if(future.length)h+='<div class="grp" style="margin-top:0">Предстоящие</div>'+rows(future);
     if(past.length)h+='<div class="grp">Прошедшие</div>'+rows(past);
@@ -1239,7 +1240,7 @@ function renderDay(){
   if(sesList.length)h+='<div class="grp">Сессия</div>'+sesList.map(function(e){
     var sj=subj(e.subject_id),col=sj?sj.color:'var(--acc)';
     var actions=ADMIN?'<div class="bact"><button class="btn sm" data-a="sessionEdit" data-id="'+e.id+'" aria-label="Изменить дату сессии" title="Изменить"><span class="bt">Изменить</span><span class="bi">✎</span></button><button class="btn sm dng" data-a="sessionDelete" data-id="'+e.id+'" aria-label="Удалить дату сессии" title="Удалить"><span class="bt">Удалить</span><span class="bi">×</span></button></div>':'';
-    return '<div class="task" style="--c:'+col+'"><div class="tb" style="cursor:default"><div class="tt">'+esc(e.title||e.kind||'Экзамен')+(sj?': '+esc(sj.name):'')+'</div><div class="meta"><span>'+esc(d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}))+' · '+fmtT(sessionDate(e.starts_at))+'</span></div>'+(e.place?'<div class="meta session-room">Аудитория: '+esc(e.place)+'</div>':'')+'</div>'+actions+'</div>';
+    return '<div class="task" style="--c:'+col+'"><div class="tb" style="cursor:default"><div class="tt">'+esc(e.title||e.kind||'Экзамен')+(sj?': '+esc(sj.name):'')+'</div><div class="meta"><span>'+esc(fmtAppDate(d,{day:'numeric',month:'long'}))+' · '+fmtT(sessionDate(e.starts_at))+'</span></div>'+(e.place?'<div class="meta session-room">Аудитория: '+esc(e.place)+'</div>':'')+'</div>'+actions+'</div>';
   }).join('');
   h+='<div class="grp">Дедлайны</div>'+(list.length?list.map(function(t){return taskH(t,dueInfo(t))}).join(''):'<div class="empty"><b>На этот день заданий нет</b>Выберите другой день в календаре.</div>');
   var evd=S.events.filter(function(e){return visible(e)&&e.start&&e.start.slice(0,10)===ui.day&&(!cur||!e.sid||e.sid===cur.id)});
@@ -2250,8 +2251,8 @@ async function saveOrder(ids){
 /* ---------- афиша ---------- */
 var EK={'Олимпиада':'#c8102e','Конкурс':'#e0701a','Собрание':'#1e88e5','Лекция':'#8a4fe0','Объявление':'#6b7a8f','Другое':'#9aa3ad'};
 var evFiles=[];
-function fdt(str){if(!str)return '';var d=appDate(str);return d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})+', '+fmtT(d)}
-function fds(str){return str?appDate(str).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):''}
+function fdt(str){if(!str)return '';var d=appDate(str);return fmtAppDate(d,{weekday:'short',day:'numeric',month:'long'})+', '+fmtT(d)}
+function fds(str){return str?fmtAppDate(str,{day:'numeric',month:'short'}):''}
 function evPast(e){
   if(e.start){var d0=appDate(e.start);return new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+1)<=new Date()}
   return !!e.regDeadline&&appDate(e.regDeadline)<new Date();
