@@ -2388,7 +2388,7 @@ async function saveEv(){
     var nowPublished=!pv.draft&&(!pv.publish_at||new Date(pv.publish_at).getTime()<=Date.now());
     var isNewPublication=!old||old.draft||(old.publishAt&&new Date(old.publishAt).getTime()>Date.now());
     var notificationWarning='';
-    if(nowPublished&&isNewPublication){try{var pushResult=await sb.functions.invoke('send-push',{body:{mode:'event_published',event_id:old?old.id:r.data.id,event_key:crypto.randomUUID()}});if(pushResult.error||!pushResult.data||!pushResult.data.ok)throw(pushResult.error||new Error(pushResult.data&&pushResult.data.error||'сервер не подтвердил отправку'));if(pushResult.data.sent===0)notificationWarning=' Активных получателей уведомления нет.'}catch(pushError){console.error('Event push error',pushError);notificationWarning=' Событие сохранено, но уведомление не отправлено.'}}
+    if(nowPublished&&isNewPublication){try{var pushResult=await sb.functions.invoke('send-push',{body:{mode:'event_published',event_id:old?old.id:r.data.id,event_key:'published:'+(old?old.id:r.data.id)}});if(pushResult.error||!pushResult.data||!pushResult.data.ok)throw(pushResult.error||new Error(pushResult.data&&pushResult.data.error||'сервер не подтвердил отправку'));if(pushResult.data.sent===0)notificationWarning=' Активных получателей уведомления нет.'}catch(pushError){console.error('Event push error',pushError);notificationWarning=' Событие сохранено, но уведомление не отправлено.'}}
     $('dEv').close();await load();render();toast('Сохранено.'+notificationWarning);
   }catch(e){toast('Ошибка: '+(e.message||e))}
   btn.disabled=false;btn.textContent='Сохранить';
