@@ -2254,7 +2254,7 @@ var evFiles=[];
 function fdt(str){if(!str)return '';var d=appDate(str);return fmtAppDate(d,{weekday:'short',day:'numeric',month:'long'})+', '+fmtT(d)}
 function fds(str){return str?fmtAppDate(str,{day:'numeric',month:'short'}):''}
 function evPast(e){
-  if(e.start){var d0=appDate(e.start);return new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+1)<=new Date()}
+  if(e.start){var d0=appDate(e.start);return sod(d0)<sod(new Date())}
   return !!e.regDeadline&&appDate(e.regDeadline)<new Date();
 }
 function evRel(str){var n=dayDiff(appDate(str));return n===0?'сегодня':n===1?'завтра':n>1?'через '+pl(n,['день','дня','дней']):''}
