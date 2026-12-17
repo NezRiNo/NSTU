@@ -89,6 +89,265 @@ async function sendToRows(appServer: ApplicationServer, rows: Array<{id:string;e
   }
   return { sent, removed, failed };
 }
+
+async function sendTaskAnnouncement(admin: ReturnType<typeof createClient>, appServer: ApplicationServer, taskId: string) {
+  const { data: task, error: taskError } = await admin.from("tasks")
+    .select("id,title,subject_id,draft,publish_at,deleted_at,archived,created_at")
+    .eq("id", taskId).maybeSingle();
+  if (taskError) throw new Error("Could not load the task for notification");
+  if (!task || task.draft || task.deleted_at || task.archived) return { ok: true, sent: 0, skipped: 0, reason: "not_publishable" };
+  if (task.publish_at && new Date(task.publish_at).getTime() > Date.now()) return { ok: true, sent: 0, skipped: 0, reason: "scheduled" };
+
+  const [{ data: subscriptions, error: subsError }, { data: prefs, error: prefsError }] = await Promise.all([
+    admin.from("push_subscriptions").select("id,user_id,endpoint,p256dh,auth"),
+    admin.from("push_preferences").select("user_id,preferences"),
+  ]);
+  if (subsError) throw new Error("Could not load push devices");
+  if (prefsError) throw new Error("Could not load notification preferences");
+  const { data: subject } = task.subject_id
+    ? await admin.from("subjects").select("name").eq("id", task.subject_id).maybeSingle()
+    : { data: null };
+  const prefMap = new Map((prefs || []).map((p: {user_id:string;preferences:Record<string,unknown>}) => [p.user_id, p.preferences || {}]));
+  const devicesByUser = new Map<string, Array<{id:string;endpoint:string;p256dh:string;auth:string}>>();
+  for (const row of subscriptions || []) {
+    const list = devicesByUser.get(row.user_id) || [];
+    list.push(row);
+    devicesByUser.set(row.user_id, list);
+  }
+  let sent = 0, skipped = 0, failed = 0;
+  for (const [userId, userDevices] of devicesByUser) {
+    const pref = prefMap.get(userId) || {};
+    if (pref.new_tasks === false) { skipped++; continue; }
+    const { data: claim, error: claimError } = await admin.from("push_task_delivery_log")
+      .insert({ user_id: userId, task_id: task.id }).select("id").maybeSingle();
+    if (claimError || !claim) { skipped++; continue; }
+    const payload = JSON.stringify({
+      title: "НГТУ+ · Новое задание",
+      body: (subject?.name ? subject.name + ": " : "") + task.title,
+      data: { url: "./" },
+      tag: "nstu-task-" + task.id,
+    });
+    const result = await sendToRows(appServer, userDevices, payload, admin);
+    if (result.sent > 0) sent += result.sent;
+    else {
+      failed += result.failed || 1;
+      await admin.from("push_task_delivery_log").delete().eq("id", claim.id);
+    }
+  }
+  return { ok: true, sent, skipped, failed };
+}
+
+async function sendRecentTaskAnnouncements(admin: ReturnType<typeof createClient>, appServer: ApplicationServer) {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const now = new Date().toISOString();
+  const { data: tasks, error } = await admin.from("tasks")
+    .select("id,created_at,publish_at")
+    .eq("draft", false).eq("archived", false).is("deleted_at", null)
+    .or("created_at.gte." + since + ",publish_at.gte." + since)
+    .or("publish_at.is.null,publish_at.lte." + now)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error("Could not load recently published tasks");
+  let sent = 0, skipped = 0, failed = 0, processed = 0;
+  for (const task of tasks || []) {
+    const result = await sendTaskAnnouncement(admin, appServer, task.id);
+    processed++;
+    sent += result.sent || 0;
+    skipped += result.skipped || 0;
+    failed += result.failed || 0;
+  }
+  return { tasks: processed, sent, skipped, failed };
+}
+
+
+async function sendPreferenceNotification(
+  admin: ReturnType<typeof createClient>,
+  appServer: ApplicationServer,
+  args: { sourceType: "task" | "event"; sourceId: string; notificationType: string; preferenceKey: string; eventKey: string; title: string; body: string },
+) {
+  const [{ data: subscriptions, error: subsError }, { data: prefs, error: prefsError }] = await Promise.all([
+    admin.from("push_subscriptions").select("id,user_id,endpoint,p256dh,auth"),
+    admin.from("push_preferences").select("user_id,preferences"),
+  ]);
+  if (subsError) throw new Error("Could not load push devices");
+  if (prefsError) throw new Error("Could not load notification preferences");
+  const prefMap = new Map((prefs || []).map((p: {user_id:string;preferences:Record<string,unknown>}) => [p.user_id, p.preferences || {}]));
+  const devicesByUser = new Map<string, Array<{id:string;endpoint:string;p256dh:string;auth:string}>>();
+  for (const row of subscriptions || []) {
+    const list = devicesByUser.get(row.user_id) || [];
+    list.push(row);
+    devicesByUser.set(row.user_id, list);
+  }
+  const defaultOff = new Set(["deadline_3h", "event_3h"]);
+  let sent = 0, skipped = 0, failed = 0;
+  for (const [userId, userDevices] of devicesByUser) {
+    const pref = prefMap.get(userId) || {};
+    const enabled = typeof pref[args.preferenceKey] === "boolean"
+      ? pref[args.preferenceKey] as boolean
+      : !defaultOff.has(args.preferenceKey);
+    if (!enabled) { skipped++; continue; }
+    const { data: claim, error: claimError } = await admin.from("push_notification_delivery_log")
+      .insert({
+        user_id: userId,
+        source_type: args.sourceType,
+        source_id: args.sourceId,
+        notification_type: args.notificationType,
+        event_key: args.eventKey,
+      }).select("id").maybeSingle();
+    if (claimError || !claim) { skipped++; continue; }
+    const payload = JSON.stringify({
+      title: args.title,
+      body: args.body,
+      data: { url: "./" },
+      tag: "nstu-" + args.notificationType + "-" + args.sourceId,
+    });
+    const result = await sendToRows(appServer, userDevices, payload, admin);
+    if (result.sent > 0) sent += result.sent;
+    else {
+      failed += result.failed || 1;
+      await admin.from("push_notification_delivery_log").delete().eq("id", claim.id);
+    }
+  }
+  return { sent, skipped, failed };
+}
+
+async function sendTaskUpdate(admin: ReturnType<typeof createClient>, appServer: ApplicationServer, taskId: string, eventKey: string) {
+  const { data: task, error } = await admin.from("tasks")
+    .select("id,title,subject_id,draft,publish_at,deleted_at,archived").eq("id", taskId).maybeSingle();
+  if (error) throw new Error("Could not load task update");
+  if (!task || task.draft || task.deleted_at || task.archived || (task.publish_at && new Date(task.publish_at).getTime() > Date.now())) {
+    return { ok: true, sent: 0, skipped: 0, reason: "not_publishable" };
+  }
+  let subjectName = "";
+  if (task.subject_id) {
+    const { data: subject } = await admin.from("subjects").select("name").eq("id", task.subject_id).maybeSingle();
+    subjectName = subject?.name || "";
+  }
+  return {
+    ok: true,
+    ...(await sendPreferenceNotification(admin, appServer, {
+      sourceType: "task",
+      sourceId: task.id,
+      notificationType: "task_updates",
+      preferenceKey: "task_updates",
+      eventKey,
+      title: "НГТУ+ · Изменение задания",
+      body: (subjectName ? subjectName + ": " : "") + task.title,
+    })),
+  };
+}
+
+async function sendEventAnnouncement(admin: ReturnType<typeof createClient>, appServer: ApplicationServer, eventId: string, eventKey: string) {
+  const { data: event, error } = await admin.from("events")
+    .select("id,title,kind,place,subject_id,draft,publish_at,deleted_at").eq("id", eventId).maybeSingle();
+  if (error) throw new Error("Could not load event announcement");
+  if (!event || event.draft || event.deleted_at || (event.publish_at && new Date(event.publish_at).getTime() > Date.now())) {
+    return { ok: true, sent: 0, skipped: 0, reason: "not_publishable" };
+  }
+  const details = [event.kind, event.place].filter(Boolean).join(" · ");
+  return {
+    ok: true,
+    ...(await sendPreferenceNotification(admin, appServer, {
+      sourceType: "event",
+      sourceId: event.id,
+      notificationType: "announcements",
+      preferenceKey: "announcements",
+      eventKey,
+      title: "НГТУ+ · Новая публикация",
+      body: event.title + (details ? " · " + details : ""),
+    })),
+  };
+}
+
+async function sendTaskDeadlineReminders(admin: ReturnType<typeof createClient>, appServer: ApplicationServer) {
+  const now = Date.now();
+  const windows = [
+    { hours: 24, type: "deadline_1d", label: "завтра" },
+    { hours: 3, type: "deadline_3h", label: "через 3 часа" },
+  ];
+  let tasksSeen = 0, sent = 0, skipped = 0, failed = 0;
+  for (const window of windows) {
+    const center = now + window.hours * 60 * 60 * 1000;
+    const from = new Date(center - 8 * 60 * 1000).toISOString();
+    const to = new Date(center + 8 * 60 * 1000).toISOString();
+    const { data: tasks, error } = await admin.from("tasks")
+      .select("id,title,subject_id,due")
+      .eq("draft", false).eq("archived", false).is("deleted_at", null)
+      .gte("due", from).lt("due", to);
+    if (error) throw new Error("Could not load task deadlines");
+    for (const task of tasks || []) {
+      tasksSeen++;
+      let subjectName = "";
+      if (task.subject_id) {
+        const { data: subject } = await admin.from("subjects").select("name").eq("id", task.subject_id).maybeSingle();
+        subjectName = subject?.name || "";
+      }
+      const result = await sendPreferenceNotification(admin, appServer, {
+        sourceType: "task",
+        sourceId: task.id,
+        notificationType: window.type,
+        preferenceKey: window.type,
+        eventKey: new Date(task.due).toISOString(),
+        title: "НГТУ+ · Скоро срок задания",
+        body: (subjectName ? subjectName + ": " : "") + task.title + " — срок " + window.label + ".",
+      });
+      sent += result.sent; skipped += result.skipped; failed += result.failed;
+    }
+  }
+  return { tasks: tasksSeen, sent, skipped, failed };
+}
+
+async function sendEventReminders(admin: ReturnType<typeof createClient>, appServer: ApplicationServer) {
+  const now = Date.now();
+  const windows = [
+    { hours: 24, type: "event_1d", label: "завтра" },
+    { hours: 3, type: "event_3h", label: "через 3 часа" },
+  ];
+  let eventsSeen = 0, sent = 0, skipped = 0, failed = 0;
+  for (const window of windows) {
+    const center = now + window.hours * 60 * 60 * 1000;
+    const from = new Date(center - 8 * 60 * 1000).toISOString();
+    const to = new Date(center + 8 * 60 * 1000).toISOString();
+    const { data: events, error } = await admin.from("events")
+      .select("id,title,kind,place,start_at")
+      .eq("draft", false).is("deleted_at", null)
+      .gte("start_at", from).lt("start_at", to)
+      .or("publish_at.is.null,publish_at.lte." + new Date(now).toISOString());
+    if (error) throw new Error("Could not load upcoming events");
+    for (const event of events || []) {
+      eventsSeen++;
+      const result = await sendPreferenceNotification(admin, appServer, {
+        sourceType: "event",
+        sourceId: event.id,
+        notificationType: window.type,
+        preferenceKey: window.type,
+        eventKey: new Date(event.start_at).toISOString(),
+        title: "НГТУ+ · Скоро событие",
+        body: event.title + " — " + window.label + (event.place ? ". " + event.place : ""),
+      });
+      sent += result.sent; skipped += result.skipped; failed += result.failed;
+    }
+  }
+  return { events: eventsSeen, sent, skipped, failed };
+}
+
+async function sendRecentAnnouncements(admin: ReturnType<typeof createClient>, appServer: ApplicationServer) {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const now = new Date().toISOString();
+  const { data: events, error } = await admin.from("events")
+    .select("id,created_at,publish_at")
+    .eq("draft", false).is("deleted_at", null)
+    .or("created_at.gte." + since + ",publish_at.gte." + since)
+    .or("publish_at.is.null,publish_at.lte." + now)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error("Could not load recent announcements");
+  let sent = 0, skipped = 0, failed = 0;
+  for (const event of events || []) {
+    const result = await sendEventAnnouncement(admin, appServer, event.id, "published:" + event.id);
+    sent += result.sent || 0; skipped += result.skipped || 0; failed += result.failed || 0;
+  }
+  return { events: (events || []).length, sent, skipped, failed };
+}
+
 async function sendTest(userId: string, supabase: ReturnType<typeof createClient>, appServer: ApplicationServer) {
   const { data: subscriptions, error } = await supabase.from("push_subscriptions")
     .select("id,endpoint,p256dh,auth").eq("user_id", userId);
@@ -178,7 +437,7 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = Deno.env.get("NSTU_CRON_SECRET") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !anonKey) return json({ error: "Supabase is not configured" }, 500, origin);
 
   try {
@@ -188,7 +447,12 @@ Deno.serve(async (req: Request) => {
       const body = await req.json().catch(() => ({}));
       if (body.mode !== "session_reminders") return json({ error: "Unsupported scheduled mode" }, 400, origin);
       const appServer = await createPushServer();
-      return json(await sendSessionReminders(admin, appServer), 200, origin);
+      const sessions = await sendSessionReminders(admin, appServer);
+      const tasks = await sendRecentTaskAnnouncements(admin, appServer);
+      const announcements = await sendRecentAnnouncements(admin, appServer);
+      const deadlines = await sendTaskDeadlineReminders(admin, appServer);
+      const events = await sendEventReminders(admin, appServer);
+      return json({ ok: true, sessions, tasks, announcements, deadlines, events }, 200, origin);
     }
 
     const supabase = createClient(supabaseUrl, anonKey, {
@@ -198,8 +462,38 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) return json({ error: "Invalid session" }, 401, origin);
     const body = await req.json().catch(() => ({}));
-    if (body.mode !== "test") return json({ error: "Unsupported mode" }, 400, origin);
+    if (body.mode === "register_device") {
+      if (!serviceRoleKey) return json({ error: "Push registration service is not configured" }, 500, origin);
+      const sub = body.subscription || {};
+      if (typeof sub.endpoint !== "string" || !isKnownPushEndpoint(sub.endpoint)
+        || typeof sub.p256dh !== "string" || !sub.p256dh
+        || typeof sub.auth !== "string" || !sub.auth) {
+        return json({ error: "Invalid device subscription" }, 400, origin);
+      }
+      const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { error: saveError } = await admin.from("push_subscriptions").upsert({
+        user_id: user.id, endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth, updated_at: new Date().toISOString(),
+      }, { onConflict: "endpoint" });
+      if (saveError) throw new Error("Could not register this device");
+      return json({ ok: true }, 200, origin);
+    }
     const appServer = await createPushServer();
+    if (["task_created", "task_updated", "event_published"].includes(body.mode)) {
+      if (!serviceRoleKey) return json({ error: "Notification service is not configured" }, 500, origin);
+      const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: adminRow, error: adminError } = await admin.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+      if (adminError || !adminRow) return json({ error: "Forbidden" }, 403, origin);
+      const idField = body.mode === "event_published" ? body.event_id : body.task_id;
+      const recordId = typeof idField === "string" ? idField : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(recordId)) {
+        return json({ error: "Invalid record id" }, 400, origin);
+      }
+      const eventKey = typeof body.event_key === "string" && body.event_key.length <= 120 ? body.event_key : crypto.randomUUID();
+      if (body.mode === "task_created") return json(await sendTaskAnnouncement(admin, appServer, recordId), 200, origin);
+      if (body.mode === "task_updated") return json(await sendTaskUpdate(admin, appServer, recordId, eventKey), 200, origin);
+      return json(await sendEventAnnouncement(admin, appServer, recordId, eventKey), 200, origin);
+    }
+    if (body.mode !== "test") return json({ error: "Unsupported mode" }, 400, origin);
     const result = await sendTest(user.id, supabase, appServer);
     return json(result, result.ok ? 200 : 502, origin);
   } catch (error) {
