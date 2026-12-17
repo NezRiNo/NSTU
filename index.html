@@ -2885,7 +2885,7 @@ function amsgs(m){var e=$('aMsg');if(e)e.textContent=m||''}
 function toEmail(v){v=String(v||'').trim().toLowerCase();return v.indexOf('@')>=0?v:v+'@'+AUTH_DOMAIN}
 function shownName(u){var e=(u&&u.email)||'';var p=e.split('@');return p[1]===AUTH_DOMAIN?p[0]:e}
 function accOpen(mode){if(mode)amode=mode;if(!$('dData').open)ui.accView='ov';armed=false;drawAcc();if(!$('dData').open)$('dData').showModal()}
-function accountBack(){var av=ui.accView||'ov';if(av==='ov')return false;armed=false;ui.gradeDraft=null;ui.gradeDeleteConfirm='';ui.accView=av.indexOf('t:grade:')===0?'t:grades':av.indexOf('t:site:')===0?'t:site':av.indexOf('t:')===0&&['t:grades','t:favorites','t:profile','t:personal','t:site','t:notifications'].indexOf(av)<0?'set':'ov';drawAcc();$('dDataB').scrollTop=0;return true}
+function accountBack(){var av=ui.accView||'ov';if(av==='ov')return false;armed=false;ui.gradeDraft=null;ui.gradeDeleteConfirm='';ui.accView=av.indexOf('t:grade:')===0?'t:grades':av.indexOf('t:site:')===0?'t:site':av.indexOf('t:')===0&&['t:grades','t:statistics','t:favorites','t:profile','t:personal','t:site','t:notifications'].indexOf(av)<0?'set':'ov';drawAcc();$('dDataB').scrollTop=0;return true}
 function drawAcc(){
   var H=$('dDataH'),B=$('dDataB'),F=$('dDataF');
   var cancel='<button class="btn" data-a="close" data-t="dData">Закрыть</button>';
