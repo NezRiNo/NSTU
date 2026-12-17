@@ -2415,7 +2415,7 @@ chart:'<path d="M4 19V5M4 19h16"/><path d="m7 15 3-4 3 2 5-7"/><path d="M18 6h2v
 hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>'
 };
 function icon(k,sz,cls){sz=sz||18;return '<svg class="'+(cls||'bi')+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'}
-var BI={'Задания':'tasks','Материалы':'books','Преподаватели':'users','Афиша':'ticket','Новое задание':'plus','Добавить задание':'plus','Добавить книгу':'plus','Добавить ссылку':'plus','Добавить событие':'plus','Добавить дисциплину':'plus','Добавить преподавателя':'userplus','Изменить':'pencil','Дополнить данные':'pencil','Сегодня':'today','Активные':'circle','Выполненные':'done','Все':'list','Архив':'archive','Актуальные':'circle','Литература':'books','Ссылки':'link'};
+var BI={'Задания':'tasks','Материалы':'books','Преподаватели':'users','Афиша':'ticket','Новое задание':'plus','Добавить задание':'plus','Добавить книгу':'plus','Добавить ссылку':'plus','Добавить событие':'plus','Добавить дисциплину':'plus','Добавить преподавателя':'userplus','Изменить':'pencil','Дополнить данные':'pencil','Сегодня':'today','Активные':'circle','Текущие':'circle','Выполненные':'done','Все':'list','Архив':'archive','Актуальные':'circle','Литература':'books','Ссылки':'link'};
 function decorate(){
   var bs=document.querySelectorAll('.app button');
   for(var i=0;i<bs.length;i++){
