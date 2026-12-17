@@ -690,13 +690,11 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 </style>
 </head>
 <body>
-<div class="xmas-garland" aria-hidden="true"><svg viewBox="0 0 1440 52" preserveAspectRatio="none"><path class="wire" d="M0 2 C120 2 120 40 240 40 C360 40 360 2 480 2 C600 2 600 40 720 40 C840 40 840 2 960 2 C1080 2 1080 40 1200 40 C1320 40 1320 2 1440 2"/><g class="bulbs"><circle cx="60" cy="4" r="3"/><circle cx="180" cy="32" r="3"/><circle cx="300" cy="39" r="3"/><circle cx="420" cy="15" r="3"/><circle cx="540" cy="4" r="3"/><circle cx="660" cy="32" r="3"/><circle cx="780" cy="39" r="3"/><circle cx="900" cy="15" r="3"/><circle cx="1020" cy="4" r="3"/><circle cx="1140" cy="32" r="3"/><circle cx="1260" cy="39" r="3"/><circle cx="1380" cy="15" r="3"/></g></svg></div>
-<div class="xmas-snow" id="xmasSnow" aria-hidden="true"></div>
 <div class="app">
 <header>
   <div class="brand"><img id="appLogo" src="icon-nstu.png" width="40" height="40" alt="НГТУ+" style="display:block;border-radius:12px"><div><h1>НГТУ+</h1><div class="sub" id="today"></div></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-    <button class="btn ico xmas-toggle" data-a="xmasToggle" aria-label="Включить новогоднее оформление" title="Новогоднее оформление" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 13.2 6l3.2-.5-2 2.6 2.2 2.4-3.3-.1L12 13.5l-1.3-3.1-3.3.1 2.2-2.4-2-2.6 3.2.5L12 2.8Z" class="xmas-star"/><path d="M12 7.5 5.2 15h4l-3.1 3.6h11.8L14.8 15h4L12 7.5Z"/><path d="M12 18.6v3M9.5 21.6h5"/><circle class="xmas-bauble" cx="9.4" cy="14.8" r=".75"/><circle class="xmas-bauble" cx="15" cy="17.2" r=".75"/></svg></button>
+    
     <button class="btn ico" data-a="sopen" aria-label="Поиск" title="Поиск"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5L16 16"/></svg></button>
     <button class="btn" data-a="auth" id="authBtn">Войти</button>
   </div>
@@ -801,14 +799,14 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 async function load(){
   if(!sb){LOADING=false;return}
   var R;
-  try{R=await Promise.all([sb.from('subjects').select('*').order('created_at'),sb.from('tasks').select('*'),sb.from('books').select('*').order('created_at',{ascending:false}),sb.from('links').select('*').order('created_at'),sb.from('teachers').select('*').order('name'),sb.from('events').select('*').order('start_at',{ascending:true,nullsFirst:false}),sb.rpc('going_counts'),sb.from('lectures').select('*').order('created_at',{ascending:false}),sb.from('lecture_folders').select('*').order('created_at')])}catch(e){R=null}
+  try{R=await Promise.all([sb.from('subjects').select('*').order('created_at'),sb.from('tasks').select('*'),sb.from('books').select('*').order('created_at',{ascending:false}),sb.from('links').select('*').order('created_at'),sb.from('teachers').select('*').order('name'),sb.from('events').select('*').order('start_at',{ascending:true,nullsFirst:false}),USER?sb.rpc('going_counts'):Promise.resolve({data:{}}),sb.from('lectures').select('*').order('created_at',{ascending:false}),sb.from('lecture_folders').select('*').order('created_at')])}catch(e){R=null}
   var er={error:{message:'Нет связи с сервером'}};
   var a=R?R[0]:er,b=R?R[1]:er,c=R?R[2]:er,d=R?R[3]:er,e2=R?R[4]:er,e3=R?R[5]:er,e4=R?R[6]:er,e5=R?R[7]:er,e6=R?R[8]:er;
   LOADING=false;
   if(a.error||b.error||c.error||d.error||e5.error||e6.error){
     var cs=null;try{cs=JSON.parse(localStorage.getItem('uchyoba-cache'))}catch(e){}
     if(cs&&cs.subjects){S={subjects:cs.subjects,tasks:cs.tasks||[],books:cs.books||[],links:cs.links||[],teachers:cs.teachers||[],events:cs.events||[],lectures:cs.lectures||[],lectureFolders:cs.lectureFolders||[],trash:[],cfg:cs.cfg||{}};S.tasks.forEach(function(t){t.done=!!DONE[t.id]});LOADERR='';if(!window._off){window._off=1;toast('Нет связи: показаны сохранённые данные')}return}
-    LOADERR=(a.error||b.error||c.error||d.error).message;return
+    var loadError=a.error||b.error||c.error||d.error||e5.error||e6.error;LOADERR=loadError&&loadError.message?loadError.message:'Не удалось загрузить данные';return
   }
   window._off=0;
   LOADERR='';
@@ -838,10 +836,13 @@ function toast(m){var t=document.createElement('div');t.className='toast';t.text
 function pl(n,f){var a=Math.abs(n)%100,b=a%10;return n+' '+(a>10&&a<20?f[2]:b>1&&b<5?f[1]:b==1?f[0]:f[2])}
 function sod(d){var x=new Date(d);x.setHours(0,0,0,0);return x}
 function pad(n){return String(n).padStart(2,'0')}
-function toLocal(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+const APP_TIME_ZONE='Asia/Novosibirsk';
+function zonedParts(d){var parts=new Intl.DateTimeFormat('en-CA',{timeZone:APP_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),o={};parts.forEach(function(p){o[p.type]=p.value});return o}
+function toLocal(d){var p=zonedParts(d);return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute}
+function localInputToISO(value){if(!value)return null;var m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);if(!m)return null;var wall=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]),guess=wall;for(var i=0;i<3;i++){var p=zonedParts(new Date(guess)),represented=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);guess+=wall-represented}return new Date(guess).toISOString()}
 function subj(id){return S.subjects.find(function(s){return s.id===id})}
 function dayDiff(due){return Math.round((sod(due)-sod(new Date()))/864e5)}
-function fmtT(d){return pad(d.getHours())+':'+pad(d.getMinutes())}
+function fmtT(d){var p=zonedParts(d);return p.hour+':'+p.minute}
 function dueInfo(t){
   if(!t.due)return {txt:'Без срока',cls:'',g:5};
   var d=new Date(t.due),n=dayDiff(d),dt=d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
@@ -1093,6 +1094,7 @@ function openBook(id){
 function drawBookFile(){$('bDrop').textContent=bookFile?('Файл: '+bookFile.n+(bookFile.size?' ('+mb(bookFile.size)+')':'')+'. Нажмите, чтобы заменить'):'Нажмите, чтобы выбрать PDF (до 50 МБ)'}
 async function saveBook(){
   var title=$('bTitle').value.trim();
+  if(bookFile&&bookFile.size>50*1024*1024){toast('PDF больше 50 МБ. Выберите файл меньшего размера.');return}
   if(!title){$('bTitle').focus();toast('Введите название');return}
   if(!bookFile){toast('Выберите PDF-файл');return}
   var btn=document.querySelector('[data-a="saveBook"]');btn.disabled=true;btn.textContent='Загружаю…';
@@ -1184,14 +1186,14 @@ async function saveSessionEvent(){
   var date=$('seDate').value,time=$('seTime').value,sid=$('seSubject').value||null,title=$('seTitle').value,place=$('sePlace').value.trim();
   if(!date){toast('Выберите дату');return}
   if(!time){toast('Укажите время');return}
-  var localDate=new Date(date+'T'+time);
-  if(isNaN(localDate.getTime())){toast('Проверьте дату');return}
+  var localDate=localInputToISO(date+'T'+time);
+  if(!localDate){toast('Проверьте дату и время');return}
   var duplicate=SESSION_EVENTS.find(function(x){return x.id!==sessionEdit&&sessionDayKey(x)===date&&(x.subject_id||null)===sid});
   if(duplicate){toast('Эта дата для выбранной дисциплины уже добавлена');return}
   var saveButton=$('dSessionF').querySelector('[data-a="sessionSave"]');
   sessionBusy=true;if(saveButton)saveButton.disabled=true;
   try{
-    var row={title:title,kind:title,subject_id:sid,starts_at:localDate.toISOString(),place:place,teacher:'',note:''};
+    var row={title:title,kind:title,subject_id:sid,starts_at:localDate,place:place,teacher:'',note:''};
     var q=sessionEdit?sb.from('session_events').update(row).eq('id',sessionEdit):sb.from('session_events').insert(row);
     var r=await q.select('id,subject_id,starts_at,title,kind,place').single();
     if(r.error)throw r.error;
@@ -1459,8 +1461,11 @@ async function saveLectureFolder(){
   if(collision){toast('В этой папке уже есть папка с таким названием');return}
   if(info){
    if(parentId&&([info.id].concat(lectureFolderDescendants(info.id)).indexOf(parentId)>=0)){toast('Нельзя вложить папку саму в себя');return}
+   var tree=[info.id].concat(lectureFolderDescendants(info.id));
    var r=await sb.from('lecture_folders').update({name:name,subject_id:sid,parent_id:parentId}).eq('id',info.id);if(r.error)throw r.error;
-   var lr=await sb.from('lectures').update({folder_name:name,folder_subject_id:sid,subject_id:sid}).eq('folder_name',lectureFolderOld);if(lr.error)throw lr.error;
+   for(var fi=1;fi<tree.length;fi++){var childUpdate=await sb.from('lecture_folders').update({subject_id:sid}).eq('id',tree[fi]);if(childUpdate.error)throw childUpdate.error}
+   var folderNames=tree.map(function(fid){var folder=lectureFolderById(fid);return fid===info.id?name:(folder&&folder.name)}).filter(Boolean);
+   for(var fj=0;fj<folderNames.length;fj++){var oldName=fj===0?lectureFolderOld:folderNames[fj],newName=folderNames[fj];var lr=await sb.from('lectures').update({folder_name:newName,folder_subject_id:sid,subject_id:sid}).eq('folder_name',oldName);if(lr.error)throw lr.error}
    if(lectureFolderView===lectureFolderOld)lectureFolderView=name;
   }else{
    var r=await sb.from('lecture_folders').insert({name:name,subject_id:sid,parent_id:parentId});if(r.error)throw r.error;
@@ -1528,7 +1533,7 @@ function openLecture(id){
 }
 function drawLectureAtt(){$('lecAtt').innerHTML=lectureFiles.map(function(f,i){return '<div>'+(f.t&&f.t.indexOf('image/')===0?'<img class="th" data-a="zoomLectureFile" data-i="'+i+'" src="'+esc(f.d)+'" alt="'+esc(f.n)+'">':'<button class="file" type="button" data-a="zoomLectureFile" data-i="'+i+'">'+esc(f.n)+'</button>')+'<button class="x" data-a="rmLectureFile" data-i="'+i+'" aria-label="Убрать вложение">×</button></div>'}).join('')}
 function compLecture(f){
- if(!f||!f.type)return Promise.resolve(null);
+ if(!f||!f.type)return Promise.resolve(null);if(f.size>50*1024*1024){toast('Файл «'+(f.name||'без названия')+'» больше 50 МБ и не добавлен');return Promise.resolve(null)}
  if(f.type.indexOf('image/')!==0)return comp(f);
  return new Promise(function(resolve){
   var reader=new FileReader();
@@ -1738,7 +1743,7 @@ function pubH(p,o){
 }
 function pubVals(p){
   var m=$(p+'PubMode').value,at=$(p+'PubAt').value;
-  return {draft:m==='draft',publish_at:(m==='sched'&&at)?new Date(at).toISOString():null,bad:m==='sched'&&!at};
+  return {draft:m==='draft',publish_at:(m==='sched'&&at)?localInputToISO(at):null,bad:m==='sched'&&!at};
 }
 async function loadAdmins(){
   var r=await sb.rpc('list_admins');
@@ -2003,7 +2008,7 @@ function pushStatus(message,kind){var el=$('pushStatus');if(!el)return;el.textCo
 function pushSupported(){return !!(window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)}
 function pushKeyBytes(value){var pad='='.repeat((4-value.length%4)%4),raw=atob(value.replace(/-/g,'+').replace(/_/g,'/')+pad),out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
 async function loadPushStatus(){var el=$('pushStatus');if(!el)return;if(!USER||!sb){setPushDeviceUi(false);pushStatus('Войдите в аккаунт.','err');return}if(isIOS()&&!isStandalone()){setPushDeviceUi(false);pushStatus('На iPhone установите НГТУ+ на экран «Домой» и откройте приложение оттуда.','err');return}if(!pushSupported()){setPushDeviceUi(false);pushStatus('Этот браузер не поддерживает push-уведомления.','err');return}try{var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription(),perm=Notification.permission,active=false;if(sub){var check=await sb.from('push_subscriptions').select('id').eq('endpoint',sub.endpoint).maybeSingle();active=!!(check.data&&!check.error)}setPushDeviceUi(active);if(active)pushStatus('Уведомления включены на этом устройстве.','ok');else if(perm==='denied')pushStatus('Доступ запрещён в настройках браузера. Разрешите уведомления для сайта.','err');else pushStatus('Сначала включите уведомления, чтобы настроить категории.')}catch(e){setPushDeviceUi(false);console.error('Push status error',e);pushStatus('Не удалось проверить уведомления.','err')}}
-async function enablePush(){if(!USER||!sb){pushStatus('Сначала войдите в аккаунт.','err');return false}if(isIOS()&&!isStandalone()){pushStatus('На iPhone сначала добавьте сайт на экран «Домой» и откройте его как приложение.','err');return false}if(!pushSupported()){pushStatus('Этот браузер не поддерживает push-уведомления.','err');return false}try{var permission=Notification.permission;if(permission==='default')permission=await Notification.requestPermission();if(permission!=='granted'){pushStatus(permission==='denied'?'Доступ запрещён. Разрешите уведомления в настройках браузера.':'Разрешение не выдано.','err');return false}var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_VAPID_PUBLIC_KEY)});var json=sub.toJSON(),keys=json.keys||{};if(!json.endpoint||!keys.p256dh||!keys.auth)throw new Error('Не удалось получить подписку браузера');var row={user_id:USER.id,endpoint:json.endpoint,p256dh:keys.p256dh,auth:keys.auth,updated_at:new Date().toISOString()};var saved=await sb.from('push_subscriptions').upsert(row,{onConflict:'endpoint'});if(saved.error)throw saved.error;setPushDeviceUi(true);pushStatus('Готово! Теперь выберите нужные уведомления.','ok');return true}catch(e){console.error('Push subscription error',e);setPushDeviceUi(false);pushStatus('Не удалось включить уведомления: '+(e&&e.message?e.message:'ошибка'),'err');return false}}
+async function enablePush(){if(!USER||!sb){pushStatus('Сначала войдите в аккаунт.','err');return false}if(isIOS()&&!isStandalone()){pushStatus('На iPhone сначала добавьте сайт на экран «Домой» и откройте его как приложение.','err');return false}if(!pushSupported()){pushStatus('Этот браузер не поддерживает push-уведомления.','err');return false}try{var permission=Notification.permission;if(permission==='default')permission=await Notification.requestPermission();if(permission!=='granted'){pushStatus(permission==='denied'?'Доступ запрещён. Разрешите уведомления в настройках браузера.':'Разрешение не выдано.','err');return false}var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_VAPID_PUBLIC_KEY)});var json=sub.toJSON(),keys=json.keys||{};if(!json.endpoint||!keys.p256dh||!keys.auth)throw new Error('Не удалось получить подписку браузера');var row={user_id:USER.id,endpoint:json.endpoint,p256dh:keys.p256dh,auth:keys.auth,updated_at:new Date().toISOString()};var saved=await sb.functions.invoke('send-push',{body:{mode:'register_device',subscription:row}});if(saved.error||!saved.data||!saved.data.ok)throw(saved.error||new Error(saved.data&&saved.data.error||'Не удалось зарегистрировать устройство'));setPushDeviceUi(true);pushStatus('Готово! Теперь выберите нужные уведомления.','ok');return true}catch(e){console.error('Push subscription error',e);setPushDeviceUi(false);pushStatus('Не удалось включить уведомления: '+(e&&e.message?e.message:'ошибка'),'err');return false}}
 async function sendTestPush(){if(!USER||!sb){pushStatus('Сначала войдите в аккаунт.','err');return}if(!PUSH_DEVICE_ACTIVE){pushStatus('Сначала включите уведомления на этом устройстве.','err');return}var btn=$('pushTestBtn');if(btn)btn.disabled=true;pushStatus('Отправляем тестовое уведомление…');try{var r=await sb.functions.invoke('send-push',{body:{mode:'test'}});if(r.error)throw r.error;var data=r.data||{};if(!data.ok)throw new Error(data.error||'Сервер не подтвердил отправку');pushStatus('Тест отправлен. Устройств: '+(data.sent||0)+'. Проверьте уведомления телефона.','ok')}catch(e){console.error('Test push error',e);pushStatus('Не удалось отправить тест: '+(e.message||'ошибка сервера'),'err')}finally{if(btn)btn.disabled=!PUSH_DEVICE_ACTIVE}}
 async function disablePush(){if(!USER||!sb)return false;try{var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){var removed=await sb.from('push_subscriptions').delete().eq('user_id',USER.id).eq('endpoint',sub.endpoint);if(removed.error)throw removed.error;await sub.unsubscribe()}setPushDeviceUi(false);pushStatus('Уведомления выключены на этом устройстве.');return true}catch(e){console.error('Push unsubscribe error',e);pushStatus('Не удалось выключить уведомления: '+(e&&e.message?e.message:'ошибка'),'err');return false}}
 function renderNotifications(){var h='<div class="push-page"><section class="push-settings push-device-card"><label class="push-master-row"><span class="push-master-copy"><b>Разрешить уведомления</b><small>Включите или отключите уведомления для этого устройства.</small></span><span class="push-switch push-master-switch"><input id="pushMasterToggle" type="checkbox" '+(PUSH_DEVICE_ACTIVE?'checked':'')+' aria-label="Разрешить уведомления"><i></i></span></label><div class="push-status" id="pushStatus" role="status">Проверяем подключение…</div><button class="btn sm" id="pushTestBtn" data-a="pushTest" '+(PUSH_DEVICE_ACTIVE?'':'disabled')+'>Отправить тестовое уведомление</button></section><div id="pushCategories" '+(PUSH_DEVICE_ACTIVE?'':'hidden')+'><section class="push-settings"><div class="vsec">Задания</div>'+pushPrefRow('new_tasks','Новые задания','Публикация нового задания.')+pushPrefRow('task_updates','Изменения заданий','Изменение описания, файлов или срока.')+'</section><section class="push-settings"><div class="vsec">Сроки</div>'+pushPrefRow('deadline_1d','За день до срока','Напоминание за 24 часа.')+pushPrefRow('deadline_3h','За 3 часа до срока','Напоминание за 3 часа.')+'</section><section class="push-settings"><div class="vsec">Объявления и расписание</div>'+pushPrefRow('announcements','Новые публикации','Новые события и объявления в Афише.')+pushPrefRow('event_1d','За день до события','Напоминание за 24 часа до начала события.')+pushPrefRow('event_3h','За 3 часа до события','Напоминание за 3 часа до начала события.')+'</section><section class="push-settings"><div class="vsec">Сессия</div>'+pushPrefRow('session_3d','Экзамены и консультации','Напоминание за 3 дня до события с названием предмета.')+'</section><div class="push-details" id="pushPrefsStatus">Загружаем настройки…</div></div></div>';return h}
@@ -2376,11 +2381,15 @@ async function saveEv(){
     }
     var old=ui.editE?S.events.find(function(x){return x.id===ui.editE}):null;
     var st=$('eStart').value,rg=$('eReg').value;
-    var row={kind:$('eKind').value,title:title,descr:$('eDesc').value.trim(),start_at:st?new Date(st).toISOString():null,place:$('ePlace').value.trim(),reg_deadline:rg?new Date(rg).toISOString():null,reg_url:url||'',subject_id:$('eSub').value||null,files:out,pinned:$('ePin').checked,draft:pv.draft,publish_at:pv.publish_at};
-    var r=ui.editE?await sb.from('events').update(row).eq('id',ui.editE):await sb.from('events').insert(row);
+    var row={kind:$('eKind').value,title:title,descr:$('eDesc').value.trim(),start_at:st?localInputToISO(st):null,place:$('ePlace').value.trim(),reg_deadline:rg?localInputToISO(rg):null,reg_url:url||'',subject_id:$('eSub').value||null,files:out,pinned:$('ePin').checked,draft:pv.draft,publish_at:pv.publish_at};
+    var r=ui.editE?await sb.from('events').update(row).eq('id',ui.editE).select('id').single():await sb.from('events').insert(row).select('id').single();
     if(r.error)throw r.error;
     if(old){var keep=fPaths(out);var rm=fPaths(old.files).filter(function(p){return keep.indexOf(p)<0});if(rm.length)await bk.remove(rm)}
-    $('dEv').close();await load();render();toast('Сохранено');
+    var nowPublished=!pv.draft&&(!pv.publish_at||new Date(pv.publish_at).getTime()<=Date.now());
+    var isNewPublication=!old||old.draft||(old.publishAt&&new Date(old.publishAt).getTime()>Date.now());
+    var notificationWarning='';
+    if(nowPublished&&isNewPublication){try{var pushResult=await sb.functions.invoke('send-push',{body:{mode:'event_published',event_id:old?old.id:r.data.id,event_key:crypto.randomUUID()}});if(pushResult.error||!pushResult.data||!pushResult.data.ok)throw(pushResult.error||new Error(pushResult.data&&pushResult.data.error||'сервер не подтвердил отправку'));if(pushResult.data.sent===0)notificationWarning=' Активных получателей уведомления нет.'}catch(pushError){console.error('Event push error',pushError);notificationWarning=' Событие сохранено, но уведомление не отправлено.'}}
+    $('dEv').close();await load();render();toast('Сохранено.'+notificationWarning);
   }catch(e){toast('Ошибка: '+(e.message||e))}
   btn.disabled=false;btn.textContent='Сохранить';
 }
@@ -2776,18 +2785,20 @@ async function saveTask(){
     }
     var old=ui.editT?S.tasks.find(function(x){return x.id===ui.editT}):null;
     var due=$('tDue').value;
-    var row={subject_id:$('tSub').value,title:title,descr:$('tDesc').value.trim(),due:due?new Date(due).toISOString():null,prio:$('tPrio').value,teacher:$('tTeach').value,draft:pv.draft,publish_at:pv.publish_at,files:out};
+    var row={subject_id:$('tSub').value,title:title,descr:$('tDesc').value.trim(),due:due?localInputToISO(due):null,prio:$('tPrio').value,teacher:$('tTeach').value,draft:pv.draft,publish_at:pv.publish_at,files:out};
     var r=ui.editT?await sb.from('tasks').update(row).eq('id',ui.editT):await sb.from('tasks').insert(row).select('id').single();
     if(r.error)throw r.error;
     if(old){var keep=fPaths(out);var rm=fPaths(old.files).filter(function(p){return keep.indexOf(p)<0});if(rm.length)await bk.remove(rm)}
-    var shouldNotify=!pv.draft&&(!pv.publish_at||new Date(pv.publish_at).getTime()<=Date.now())&&(!old||old.draft||(old.publish_at&&new Date(old.publish_at).getTime()>Date.now()));
+    var nowPublished=!pv.draft&&(!pv.publish_at||new Date(pv.publish_at).getTime()<=Date.now());
+    var isNewPublication=!old||old.draft||(old.publishAt&&new Date(old.publishAt).getTime()>Date.now());
     var notificationWarning='';
-    if(shouldNotify){
+    if(nowPublished){
       try{
-        var pushResult=await sb.functions.invoke('send-push',{body:{mode:'task_created',task_id:old?old.id:r.data.id}});
+        var pushMode=isNewPublication?'task_created':'task_updated';
+        var pushResult=await sb.functions.invoke('send-push',{body:{mode:pushMode,task_id:old?old.id:r.data.id,event_key:crypto.randomUUID()}});
         if(pushResult.error||!pushResult.data||!pushResult.data.ok)throw(pushResult.error||new Error(pushResult.data&&pushResult.data.error||'сервер не подтвердил отправку'));
-        if(pushResult.data.sent===0)notificationWarning=' Задание сохранено, но активных получателей уведомления нет.';
-      }catch(pushError){console.error('New task push error',pushError);notificationWarning=' Задание сохранено, но уведомление не отправлено.'}
+        if(pushResult.data.sent===0&&isNewPublication)notificationWarning=' Задание сохранено, но активных получателей уведомления нет.';
+      }catch(pushError){console.error('Task push error',pushError);notificationWarning=' Задание сохранено, но уведомление не отправлено.'}
     }
     $('dTask').close();await load();render();toast('Сохранено.'+notificationWarning);
   }catch(e){toast('Ошибка: '+(e.message||e))}
@@ -2851,12 +2862,13 @@ async function delTask(el){
   }catch(e){toast('Ошибка: '+(e.message||e))}
 }
 async function delSub(el){
-  if(!armed){armed=true;el.textContent='Удалить вместе с заданиями?';return}
+  if(!armed){armed=true;el.textContent='Удалить дисциплину, задания, лекции и папки?';return}
   armed=false;
   try{
     var ps=paths(S.tasks.filter(function(x){return x.sid===ui.editS}));
+    S.lectures.filter(function(x){return x.sid===ui.editS}).forEach(function(x){ps=ps.concat(fPaths(x.files))});
     var r=await sb.from('subjects').delete().eq('id',ui.editS);if(r.error)throw r.error;
-    if(ps.length)await sb.storage.from('homework').remove(ps);
+    if(ps.length){var cleanup=await sb.storage.from('homework').remove(Array.from(new Set(ps)));if(cleanup.error)console.warn('Subject attachment cleanup failed',cleanup.error)}
     ui.sub='all';$('dSub').close();await load();render();
   }catch(e){toast('Ошибка: '+(e.message||e))}
 }
@@ -3007,30 +3019,6 @@ async function afterAuth(){
   if($('dData').open&&amode!=='reset')drawAcc();
 }
 async function refresh(){await load();await loadSiteSettings();await loadSessionEvents();render();applySiteSettings();openHash()}
-function buildXmasSnow(){
-  var box=$('xmasSnow');if(!box||box.childElementCount)return;
-  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var count=reduced?12:(window.innerWidth<700?18:30);
-  for(var i=0;i<count;i++){
-    var fl=document.createElement('span');fl.className='xmas-flake';
-    fl.textContent=i%5===0?'✧':'•';
-    fl.style.left=(Math.random()*100)+'%';
-    fl.style.fontSize=(8+Math.random()*10)+'px';
-    fl.style.animationDuration=(9+Math.random()*11)+'s';
-    fl.style.animationDelay=(-Math.random()*18)+'s';
-    fl.style.setProperty('--xmas-drift',(Math.random()*90-45)+'px');
-    box.appendChild(fl);
-  }
-}
-function setXmasMode(enabled){
-  var root=document.documentElement,btn=document.querySelector('[data-a="xmasToggle"]'),box=$('xmasSnow');
-  root.classList.toggle('nstu-xmas',!!enabled);
-  if(btn){btn.setAttribute('aria-pressed',String(!!enabled));btn.setAttribute('aria-label',enabled?'Выключить новогоднее оформление':'Включить новогоднее оформление');btn.title=enabled?'Выключить новогоднее оформление':'Новогоднее оформление'}
-  if(enabled)buildXmasSnow();else if(box)box.replaceChildren();
-  try{localStorage.setItem('nstu-xmas-mode',enabled?'1':'0')}catch(e){}
-}
-function toggleXmasMode(){setXmasMode(!document.documentElement.classList.contains('nstu-xmas'))}
-
 /* ---------- события ---------- */
 document.addEventListener('click',function(e){
   if(e.target.closest('.grip'))return;
@@ -3038,7 +3026,6 @@ document.addEventListener('click',function(e){
   var a=el.dataset.a,id=el.dataset.id,t;
   if(a==='none')return;
   if(a==='pushTest'){sendTestPush();return;}
-  if(a==='xmasToggle'){toggleXmasMode();return}
   if(a==='favoritesOpen'){if(ui.tab!=='favorites'){ui.favReturn={};['tab','sub','flt','q','day','cal','calOpen','wk','lastMat','fx','dx'].forEach(function(k){if(ui[k]!==undefined)ui.favReturn[k]=ui[k]})}ui.tab='favorites';ui.q='';$('q').value='';render();return}
   if(a==='favoritesBack'){var back=ui.favReturn||{tab:'tasks'};Object.keys(back).forEach(function(k){ui[k]=back[k]});ui.favReturn=null;$('q').value=ui.q||'';render();return}
   if(a==='favoriteToggle'){toggleFavorite(el.dataset.kind,id);return}
@@ -3353,8 +3340,6 @@ document.addEventListener('touchend',function(){
 },{passive:true});
 document.addEventListener('touchcancel',function(){var st=window.__nstuTouchDrag;if(st){clearTimeout(st.timer);st.card.classList.remove('folder-dragging','lecture-dragging')}window.__nstuTouchDrag=null;document.querySelectorAll('.folder-drop-over').forEach(function(x){x.classList.remove('folder-drop-over')})},{passive:true});
 document.addEventListener('click',function(e){if(Date.now()<(window.__nstuTouchDragSuppressUntil||0)){e.preventDefault();e.stopPropagation()}},true);
-document.addEventListener('dragleave',function(e){var d=e.target.closest&&e.target.closest('#drop,#lecDrop');if(d)d.classList.remove('over')});
-document.addEventListener('drop',function(e){var d=e.target.closest&&e.target.closest('#drop,#lecDrop');if(d){e.preventDefault();d.classList.remove('over');if(d.id==='lecDrop')addLectureFiles(e.dataTransfer.files);else addFiles(e.dataTransfer.files)}});
 ['dSearch','dTask','dSub','dBook','dLecture','dLink','dTeach','dEv','dDisc','dView','dData','dSession','lb'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===this)this.close()})});
  $('dData').addEventListener('cancel',function(e){e.preventDefault();if(!accountBack())$('dData').close()});
 try{var o0=JSON.parse(localStorage.getItem('uchyoba-opts'));if(o0)OPTS=Object.assign({},DEF_OPTS,o0)}catch(e){}
@@ -3380,7 +3365,6 @@ if(tg&&tg.initData){
   document.addEventListener('click',function(e){var l=e.target.closest('a[href^="http"]');if(l){e.preventDefault();tg.openLink(l.href)}});
 }
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
-try{setXmasMode(localStorage.getItem('nstu-xmas-mode')==='1')}catch(e){setXmasMode(false)}
 refresh();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!document.querySelector('dialog[open]'))refresh()});
 setInterval(function(){if(!document.hidden&&!document.querySelector('dialog[open]'))refresh()},300000);
