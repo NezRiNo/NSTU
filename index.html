@@ -969,8 +969,8 @@ function lessonsH(s){
 function hs(s){return (s.name+' '+(s.control||'')+' '+(s.notes||'')+' '+(s.lessons||[]).map(function(l){return l.type+' '+l.teacher+' '+l.room}).join(' ')).toLowerCase()}
 function mb(n){return (n/1048576).toFixed(1).replace('.',',')+' МБ'}
 function syncTabs(){
-  if(ui.tab==='today')ui.tab='tasks';
-  var grp=(ui.tab==='links'||ui.tab==='lectures')?'books':ui.tab,ids={tasks:'T',books:'B',teachers:'P',events:'E',notifications:'N'};
+  if(ui.tab==='today'||ui.tab==='notifications')ui.tab='tasks';
+  var grp=(ui.tab==='links'||ui.tab==='lectures')?'books':ui.tab,ids={tasks:'T',books:'B',teachers:'P',events:'E'};
   Object.keys(ids).forEach(function(k){var on=grp===k?'on':'';$('tab'+ids[k]).className=on;$('nb'+ids[k]).className=on});
   var ix=Math.max(0,['tasks','books','teachers','events'].indexOf(grp));
   $('tbi').style.transform='translateX('+(ix*100)+'%)';
@@ -2180,7 +2180,7 @@ function openHash(){
 }
 
 /* ---------- анимации ---------- */
-var TABORDER=['tasks','books','teachers','events','notifications'];
+var TABORDER=['tasks','books','teachers','events'];
 function isMob(){return matchMedia('(max-width:820px)').matches}
 function reduced(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}
 function animBars(){
