@@ -1,4 +1,4 @@
-const C='nstu-plus-v14';
+const C='nstu-plus-v15';
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./icon-nstu.png'])}).then(function(){return self.skipWaiting()}));
 });
@@ -9,13 +9,13 @@ self.addEventListener('push',function(e){
   var data={};
   try{data=e.data?e.data.json():{}}catch(_){try{data={body:e.data?e.data.text():''}}catch(__){data={}}}
   var title=data.title||'НГТУ+';
-  var options={body:data.body||'У вас новое уведомление.',icon:'./icon-nstu.png',badge:'./icon-nstu.png',tag:data.tag||'nstu-push',data:{url:data.data&&data.data.url?data.data.url:'/'},renotify:false};
+  var options={body:data.body||'У вас новое уведомление.',icon:'./icon-nstu.png',badge:'./icon-nstu.png',tag:data.tag||'nstu-push',data:{url:data.data&&data.data.url?data.data.url:'./'},renotify:false};
   e.waitUntil(self.registration.showNotification(title,options));
 });
 self.addEventListener('notificationclick',function(e){
   e.notification.close();
-  var target=e.notification.data&&e.notification.data.url?e.notification.data.url:'/';
-  var url=new URL(target,self.location.origin).href;
+  var target=e.notification.data&&e.notification.data.url?e.notification.data.url:'./';
+  var url=new URL(target,self.registration.scope).href;
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(function(list){
     for(var i=0;i<list.length;i++){var client=list[i];if(new URL(client.url).origin===self.location.origin){client.navigate(url);return client.focus()}}
     return clients.openWindow(url);
