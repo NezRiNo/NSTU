@@ -810,7 +810,7 @@ async function loadSessionEvents(){
 }
 function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3200)}
 function pl(n,f){var a=Math.abs(n)%100,b=a%10;return n+' '+(a>10&&a<20?f[2]:b>1&&b<5?f[1]:b==1?f[0]:f[2])}
-function sod(d){var p=zonedParts(new Date(d));return new Date(+p.year,+p.month-1,+p.day,12)}
+function sod(d){var p=zonedParts(appDate(d));return new Date(+p.year,+p.month-1,+p.day,12)}
 function pad(n){return String(n).padStart(2,'0')}
 const APP_TIME_ZONE='Asia/Novosibirsk';
 function zonedParts(d){var parts=new Intl.DateTimeFormat('en-CA',{timeZone:APP_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),o={};parts.forEach(function(p){o[p.type]=p.value});return o}
