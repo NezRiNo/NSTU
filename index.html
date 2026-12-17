@@ -258,7 +258,7 @@ body.admin .grip{display:inline-block}
 .nav.drag{opacity:.7;box-shadow:0 6px 20px rgba(0,0,0,.25);border-color:var(--acc)}
 #dData{width:min(600px,94vw)}
 .avs{display:inline-grid;place-items:center;border-radius:50%;object-fit:cover;flex:none;overflow:hidden;line-height:1}
-.authb{display:inline-flex;gap:8px;align-items:center}
+.authb{display:inline-flex;gap:0;align-items:center;justify-content:center}#authBtn.authb{width:40px;min-width:40px;height:40px;padding:0}
 .bar2{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--ok)}
 .soon{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:6px}html[data-fs="l"] body{zoom:1.12}html[data-fs="xl"] body{zoom:1.25}
 .acd summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}.acd[open] summary{margin-bottom:10px}
@@ -1907,7 +1907,7 @@ function viewOpts(){
 }
 
 /* ---------- кабинет: профиль, статистика, напоминания ---------- */
-function refreshAuthBtn(){var b=$('authBtn');if(!b)return;b.className=USER?'btn authb':'btn';b.innerHTML=USER?avatarH(26)+'<span class="bt">Кабинет</span>':icon('login')+'<span class="bt">Войти</span>';b.title=b.dataset.t=USER?'Кабинет':'Войти';b.setAttribute('aria-label',b.title)}
+function refreshAuthBtn(){var b=$('authBtn');if(!b)return;b.className=USER?'btn authb':'btn';b.innerHTML=USER?avatarH(26):icon('login')+'<span class="bt">Войти</span>';b.title=b.dataset.t=USER?'Личный кабинет':'Войти';b.setAttribute('aria-label',b.title)}
 function avatarH(px){var a=PROFILE.avatar;return (a&&a.t==='img')?'<img class="avs" style="width:'+px+'px;height:'+px+'px" src="'+esc(a.d)+'" alt="">':'<span class="avs-fallback" style="width:'+px+'px;height:'+px+'px">'+icon('user',Math.round(px*.52))+'</span>'}
 function applyProfile(){
   if(USER){
