@@ -640,30 +640,6 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 .lec-folder-subject{display:inline-flex;align-items:center;max-width:100%;min-width:0;padding:2px 9px;border:1px solid color-mix(in srgb,var(--subject-color) 38%,transparent);border-radius:999px;background:color-mix(in srgb,var(--subject-color) 15%,transparent);color:var(--subject-color);font-size:10px;font-weight:650;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 
-/* Новогоднее оформление НГТУ+: сезонные акценты без изменения структуры интерфейса */
-:root.nstu-xmas,:root.nstu-xmas[data-theme="light"],:root.nstu-xmas[data-theme="dark"]{
- color-scheme:dark;
- --bg:#1b191e;--grid:#29252c;--card:#242128;--ink:#f3eff1;--mut:#b5aab1;
- --line:#403740;--acc:#d59aaa;--acc2:#3a2b34;
- --bad:#d99aa8;--ok:#b5a0ad;--warn:#d7b978;
- --sh:0 1px 2px rgba(0,0,0,.32),0 6px 18px rgba(0,0,0,.16);
-}
-:root.nstu-xmas body{background-color:var(--bg);background-image:none}
-.xmas-toggle[aria-pressed="true"]{background:var(--acc2);border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 15%,transparent)}
-.xmas-toggle .xmas-star{stroke:#d7b978}
-.xmas-toggle .xmas-bauble{fill:#d7b978;stroke:#d7b978}
-.xmas-garland{display:none;position:fixed;z-index:40;inset:0 0 auto;height:48px;pointer-events:none;overflow:hidden}
-:root.nstu-xmas .xmas-garland{display:block}
-.xmas-garland svg{display:block;width:100%;height:100%;overflow:visible}
-.xmas-garland .wire{fill:none;stroke:#9b7180;stroke-width:1.6;opacity:.82}
-.xmas-garland .bulbs circle{fill:#d7b978;stroke:#f0d99c;stroke-width:.7;filter:drop-shadow(0 0 3px #d7b978)}
-.xmas-snow{display:none;position:fixed;inset:0;z-index:35;overflow:hidden;pointer-events:none}
-:root.nstu-xmas .xmas-snow{display:block}
-.xmas-flake{position:absolute;top:-18px;color:#fff;opacity:.62;text-shadow:0 0 6px #fff8;animation:xmas-fall linear infinite;will-change:transform}
-@keyframes xmas-fall{to{transform:translate3d(var(--xmas-drift),110vh,0) rotate(240deg)}}
-@media(max-width:820px){.xmas-garland{height:36px}.xmas-flake{opacity:.52}}
-@media(prefers-reduced-motion:reduce){.xmas-flake{animation:none;top:8px;opacity:.28}.xmas-toggle{transition:none!important}}
-
 /* Personal cabinet */
 #dData .dh{padding:18px 20px 10px}#dDataH [data-a="accset"]{display:none!important}#dData .db{gap:14px;padding:12px 20px 20px}#dData .df{padding:12px 20px 16px}
 .acc-profile-head{display:flex;align-items:center;gap:11px;padding:4px 0 17px;border-bottom:1px solid var(--line);animation:accEnter .28s ease both}.acc-profile-name{font-size:16px;font-weight:600;min-width:0;overflow-wrap:anywhere;flex:1}.acc-edit-profile{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mut);transition:transform .18s ease,background .18s ease,color .18s ease}.acc-edit-profile:hover{background:var(--acc2);color:var(--acc);transform:translateY(-1px)}.acc-always-icon{display:inline-block!important;flex:none}
