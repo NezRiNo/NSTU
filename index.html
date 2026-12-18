@@ -1374,7 +1374,7 @@ async function saveLectureOcrPage(){
  if(!ADMIN||!lectureOcrEdit)return;
  var pageNo=Math.max(1,parseInt($('lectureOcrPageNo').value,10)||1),textValue=$('lectureOcrText').value.trim(),latex=$('lectureOcrLatex').value.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
  if(!textValue&&!latex.length){toast('Добавьте распознанный текст или формулу');return}
- var row={lecture_id:lectureOcrEdit.lectureId,page_no:pageNo,recognized_text:textValue,latex_blocks:latex,status:'manual',engine:'manual',error:null,updated_at:new Date().toISOString()};
+ var previous=(S.lecturePages||[]).find(function(x){return x.id===lectureOcrEdit.pageId});var preserved=(previous&&Array.isArray(previous.latex_blocks)?previous.latex_blocks.filter(function(x){return x&&typeof x==='object'&&x.type==='graph'}):[]);var row={lecture_id:lectureOcrEdit.lectureId,page_no:pageNo,recognized_text:textValue,latex_blocks:latex.concat(preserved),status:'manual',engine:'manual',error:null,updated_at:new Date().toISOString()};
  try{
   var r=await sb.from('lecture_pages').upsert(row,{onConflict:'lecture_id,page_no'});if(r.error)throw r.error;
   $('dLectureOcr').close();await load();lectureViewMode='text';openLectureView(lectureOcrEdit.lectureId);toast('Текст страницы сохранён');
