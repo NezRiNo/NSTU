@@ -1425,12 +1425,12 @@ async function getLectureOcrWorker(){
  }
  return lectureOcrWorkerPromise;
 }
-async function lectureOcrPrepareImages(blob){
+async function lectureOcrPrepareImage(blob){
  var url=URL.createObjectURL(blob);
  try{
   var img=new Image();img.src=url;
   await (img.decode?img.decode():new Promise(function(ok,bad){img.onload=ok;img.onerror=bad}));
-  var scale=Math.min(1,2800/Math.max(img.naturalWidth,img.naturalHeight));
+  var scale=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
   var w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
   var base=document.createElement('canvas');base.width=w;base.height=h;
   var ctx=base.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
@@ -1438,11 +1438,10 @@ async function lectureOcrPrepareImages(blob){
   for(var i=0,p=0;i<data.length;i+=4,p++){var g=Math.max(0,Math.min(255,Math.round(.299*data[i]+.587*data[i+1]+.114*data[i+2])));gray[p]=g;hist[g]++;sum+=g}
   var total=w*h,best=0,maxVar=-1,wb=0,sb=0;
   for(var t=0;t<256;t++){wb+=hist[t];if(!wb)continue;var wf=total-wb;if(!wf)break;sb+=t*hist[t];var mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>maxVar){maxVar=v;best=t}}
-  var contrast=ctx.createImageData(w,h),binary=ctx.createImageData(w,h);
-  for(var q=0;q<gray.length;q++){var v=gray[q],c=Math.max(0,Math.min(255,Math.round((v-128)*1.28+128))),b=v<best?0:255,k=q*4;contrast.data[k]=contrast.data[k+1]=contrast.data[k+2]=c;contrast.data[k+3]=255;binary.data[k]=binary.data[k+1]=binary.data[k+2]=b;binary.data[k+3]=255}
-  var enhanced=document.createElement('canvas');enhanced.width=w;enhanced.height=h;enhanced.getContext('2d').putImageData(contrast,0,0);
-  var threshold=document.createElement('canvas');threshold.width=w;threshold.height=h;threshold.getContext('2d').putImageData(binary,0,0);
-  return [enhanced,threshold];
+  var out=document.createElement('canvas');out.width=w;out.height=h;
+  var ox=out.getContext('2d'),binary=ox.createImageData(w,h);
+  for(var q=0;q<gray.length;q++){var v=gray[q]<best?0:255,k=q*4;binary.data[k]=binary.data[k+1]=binary.data[k+2]=v;binary.data[k+3]=255}
+  ox.putImageData(binary,0,0);base.width=base.height=1;return out;
  }finally{URL.revokeObjectURL(url)}
 }
 async function lectureOcrPhotoBlob(file){
@@ -1480,11 +1479,11 @@ async function runLectureOcr(lectureId){
     if(btn)btn.textContent='Распознавание '+item.pageNo+' из '+photos.length+'…';
     var blob=await lectureOcrPhotoBlob(item.file);
     if(blob.size>18*1024*1024)throw new Error('Фото больше 18 МБ');
-    var variants=await lectureOcrPrepareImages(blob),result=null;
+    var prepared=await lectureOcrPrepareImage(blob),result=null;
+    await worker.setParameters({tessedit_pageseg_mode:'3'});
+    result=await worker.recognize(blob);
     await worker.setParameters({tessedit_pageseg_mode:'6'});
-    result=await worker.recognize(variants[0]);
-    await worker.setParameters({tessedit_pageseg_mode:'11'});
-    var alternate=await worker.recognize(variants[1]);
+    var alternate=await worker.recognize(prepared);
     if(Number(alternate.data&&alternate.data.confidence||0)>Number(result.data&&result.data.confidence||0))result=alternate;
     await worker.setParameters({tessedit_pageseg_mode:'3'});
     var recognized=String(result.data&&result.data.text||'').trim();
