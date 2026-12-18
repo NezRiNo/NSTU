@@ -818,7 +818,7 @@ async function load(){
   S.books=live(c.data,'book','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,author:r.author,kind:r.kind,file:r.file||{},draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
   S.links=live(d.data,'link','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,url:r.url,desc:r.descr,cat:r.category,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
   S.teachers=e2.error?[]:live(e2.data,'teacher','name').map(function(r){return {id:r.id,name:r.name,dept:r.dept,email:r.email,phone:r.phone,room:r.room,consult:r.consult,notes:r.notes,subject_ids:r.subject_ids||[],consults:r.consults||[]}});
-  S.events=e3.error?[]:live(e3.data,'event','title').map(function(r){return {id:r.id,kind:r.kind,title:r.title,desc:r.descr,start:r.start_at?toLocal(new Date(r.start_at)):'',place:r.place,regDeadline:r.reg_deadline?toLocal(new Date(r.reg_deadline)):'',regUrl:r.reg_url,sid:r.subject_id,files:r.files||[],pinned:!!r.pinned,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
+  S.events=e3.error?[]:live(e3.data,'event','title').map(function(r){return {id:r.id,kind:({'Олимпиада':'Олимпиада','Конкурс':'Мероприятие','Собрание':'Мероприятие','Лекция':'Мероприятие','Объявление':(r.subject_id?'Учебное':'Другое'),'Мероприятие':'Мероприятие','Учебное':'Учебное','Другое':'Другое'}[r.kind]||'Другое'),title:r.title,desc:r.descr,start:r.start_at?toLocal(new Date(r.start_at)):'',place:r.place,regDeadline:r.reg_deadline?toLocal(new Date(r.reg_deadline)):'',regUrl:r.reg_url,sid:r.subject_id,files:r.files||[],pinned:!!r.pinned,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
   GOING_N=(!e4.error&&e4.data)?e4.data:{};
   S.lectures=live(e5.data,'lecture','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,desc:r.descr||'',teacher:r.teacher||'',date:r.lecture_date||'',links:r.links||[],files:r.files||[],folder:r.folder_name||'',folderSid:r.folder_subject_id||r.subject_id,draft:!!r.draft,publishAt:r.publish_at||'',archived:!!r.archived}});
   S.lectureFolders=e6.data||[];
@@ -2274,7 +2274,7 @@ async function saveOrder(ids){
 })();
 
 /* ---------- афиша ---------- */
-var EK={'Олимпиада':'#c8102e','Конкурс':'#e0701a','Собрание':'#1e88e5','Лекция':'#8a4fe0','Объявление':'#6b7a8f','Другое':'#9aa3ad'};
+var EK={'Мероприятие':'#1e88e5','Олимпиада':'#c8102e','Учебное':'#8a4fe0','Другое':'#9aa3ad'};
 var evFiles=[];
 function fdt(str){if(!str)return '';var d=appDate(str);return fmtAppDate(d,{weekday:'short',day:'numeric',month:'long'})+', '+fmtT(d)}
 function fds(str){return str?fmtAppDate(str,{day:'numeric',month:'short'}):''}
@@ -2343,7 +2343,7 @@ function openEv(id){
   ui.editE=e?e.id:null;evFiles=e?(e.files||[]).slice():[];armed=false;
   $('dEvH').textContent=e?'Редактировать событие':'Новое событие';
   var v=function(k){return esc(e?e[k]:'')};
-  $('dEvB').innerHTML='<div class="r2"><label>Тип<select id="eKind">'+Object.keys(EK).map(function(k){return '<option'+(e&&e.kind===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label><label>Дисциплина<select id="eSub"><option value="">Для всех</option>'+S.subjects.map(function(s){return '<option value="'+s.id+'"'+(e&&e.sid===s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select></label></div>'+
+  $('dEvB').innerHTML='<div class="r2"><label>Тип<select id="eKind">'+['Мероприятие','Олимпиада','Учебное','Другое'].map(function(k){return '<option'+(e&&e.kind===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label><label>Дисциплина<select id="eSub"><option value="">Для всех</option>'+S.subjects.map(function(s){return '<option value="'+s.id+'"'+(e&&e.sid===s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select></label></div>'+
   '<label>Название<input id="eTitle" placeholder="Например, Олимпиада по линейной алгебре" value="'+v('title')+'"></label>'+
   '<div class="r2"><label>Дата и время<input type="datetime-local" id="eStart" value="'+v('start')+'"></label><label>Место<input id="ePlace" placeholder="Аудитория или «онлайн»" value="'+v('place')+'"></label></div>'+
   '<div class="r2"><label>Регистрация до<input type="datetime-local" id="eReg" value="'+v('regDeadline')+'"></label><label>Ссылка на регистрацию<input id="eUrl" type="url" inputmode="url" placeholder="https://" value="'+v('regUrl')+'"></label></div>'+
