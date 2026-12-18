@@ -1422,7 +1422,7 @@ function createLecturePaddleWorker(){
   '   const confidence=scores.length?scores.reduce(function(a,b){return a+b;},0)/scores.length:0;',
   '   self.postMessage({type:"result",id:data.id,text:text,confidence:confidence,lines:items.length,metrics:result&&result.metrics||null});',
   '  }',
-  ' }catch(error){self.postMessage({type:"error",id:data.id,message:error&&error.message?error.message:String(error)});}',
+  ' }catch(error){if(data.type==="init")self.postMessage({type:"init-error",message:error&&error.message?error.message:String(error)});else self.postMessage({type:"error",id:data.id,message:error&&error.message?error.message:String(error)});}',
   '};'
  ].join("\\n");
  var workerUrl=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
@@ -1432,6 +1432,7 @@ function createLecturePaddleWorker(){
   var data=event.data||{};
   if(data.type==="status"){if(lectureOcrProgressCallback)lectureOcrProgressCallback({status:data.message});return;}
   if(data.type==="ready"){if(lecturePaddleReadyResolve)lecturePaddleReadyResolve(true);return;}
+  if(data.type==="init-error"){var initError=new Error(data.message||"Не удалось загрузить модель PaddleOCR");if(lecturePaddleReadyReject)lecturePaddleReadyReject(initError);if(lecturePaddleWorker)lecturePaddleWorker.terminate();lecturePaddleWorker=null;lecturePaddleReady=null;return;}
   var pending=lecturePaddlePending[data.id];if(!pending)return;
   delete lecturePaddlePending[data.id];
   if(data.type==="result")pending.resolve(data);else pending.reject(new Error(data.message||"Ошибка PaddleOCR"));
@@ -1532,8 +1533,8 @@ async function runLectureOcr(lectureId){
  var done=0,failed=0,lastError='';
  try{
   if(btn){btn.disabled=true;btn.textContent='Загрузка движка…'}
-  lectureOcrProgressCallback=function(m){if(btn&&m&&m.status){var label=m.status==='loading tesseract core'?'Загрузка движка…':m.status==='loading language traineddata'?'Загрузка русского языка…':m.status==='initializing tesseract'?'Подготовка распознавания…':null;if(label)btn.textContent=label}};
-  var worker=await getLectureOcrWorker();
+  lectureOcrProgressCallback=function(m){if(btn&&m&&m.status){var label=m.status==='loading tesseract core'?'Загрузка резервного движка…':m.status==='loading language traineddata'?'Загрузка русского языка…':m.status==='initializing tesseract'?'Подготовка резервного распознавания…':String(m.status);if(label)btn.textContent=label}};
+  var worker=null;
   for(var i=0;i<pending.length;i++){
    var item=pending[i];
    try{
@@ -1550,6 +1551,7 @@ async function runLectureOcr(lectureId){
      if(!recognized||confidence<0.32)throw new Error('Низкая уверенность улучшенной модели — пробуем резервный движок');
     }catch(paddleError){
      if(btn)btn.textContent='Резервное распознавание…';
+     worker=worker||await getLectureOcrWorker();
      var prepared=await lectureOcrPrepareImage(blob),result=null;
      await worker.setParameters({tessedit_pageseg_mode:'3'});
      result=await worker.recognize(blob);
