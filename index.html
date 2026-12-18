@@ -1034,7 +1034,7 @@ function searchRows(){
   var q=searchQuery.toLowerCase().trim(),rows=[];
   if(!q)return rows;
   S.tasks.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid),txt=[x.title,x.desc,sj?sj.name:''].join(' ');if(txt.toLowerCase().indexOf(q)>=0||dateSearchMatch(x.due,q))rows.push({kind:'tasks',id:x.id,title:x.title,meta:'Задания'+(sj?' · '+sj.name:'')+(x.due?' · до '+fdt(x.due):''),icon:'▤',date:x.due||''})});
-  S.lectures.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid),txt=[x.title,x.desc,x.teacher,sj?sj.name:'',x.folder||''].join(' ');if(txt.toLowerCase().indexOf(q)>=0||dateSearchMatch(x.date,q))rows.push({kind:'lectures',id:x.id,title:x.title,meta:'Лекции'+(sj?' · '+sj.name:'')+(x.teacher?' · '+x.teacher:'')+(x.date?' · '+fdt(x.date):''),icon:'▤',date:x.date||''})});
+  S.lectures.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid),txt=[x.title,x.desc,x.teacher,sj?sj.name:'',x.folder||''].join(' '),ocrPages=(S.lecturePages||[]).filter(function(p){return p.lecture_id===x.id&&((p.recognized_text||'')+' '+JSON.stringify(p.latex_blocks||[])).toLowerCase().indexOf(q)>=0});if(txt.toLowerCase().indexOf(q)>=0||dateSearchMatch(x.date,q)||ocrPages.length)rows.push({kind:'lectures',id:x.id,title:x.title,meta:'Лекции'+(sj?' · '+sj.name:'')+(x.teacher?' · '+x.teacher:'')+(x.date?' · '+fdt(x.date):'')+(ocrPages.length?' · Текст, стр. '+ocrPages[0].page_no:''),icon:'▤',date:x.date||''})});
   S.books.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid),txt=[x.title,x.author,x.kind,sj?sj.name:''].join(' ');if(txt.toLowerCase().indexOf(q)>=0)rows.push({kind:'books',id:x.id,title:x.title,meta:'Книги'+(sj?' · '+sj.name:'')+(x.author?' · '+x.author:''),icon:'▣',url:x.file&&x.file.d||''})});
   teacherList().forEach(function(x){if(teacherMatch(x,q))rows.push({kind:'teachers',id:(x.rec&&x.rec.id)||'',title:x.name,meta:'Люди · Преподаватель'+(Object.keys(x.subs).length?' · '+Object.keys(x.subs).map(function(k){return x.subs[k].s.name}).join(', '):''),icon:'♙',name:x.name})});
   S.events.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid);if(evMatch(x,q)||dateSearchMatch(x.start,q)||dateSearchMatch(x.regDeadline,q))rows.push({kind:'events',id:x.id,title:x.title,meta:'Афиша · '+x.kind+(sj?' · '+sj.name:'')+(x.start?' · '+fdt(x.start):'')+(x.regDeadline?' · регистрация до '+fds(x.regDeadline):''),icon:'▦',date:x.start||x.regDeadline||''})});
@@ -1060,7 +1060,7 @@ function renderSearchModal(){
 function openSearchResult(kind,id){
   closeSearch();
   if(kind==='tasks'){openView(id);return}
-  if(kind==='lectures'){openLectureView(id);return}
+  if(kind==='lectures'){var oq=searchQuery.toLowerCase().trim(),op=(S.lecturePages||[]).find(function(p){return p.lecture_id===id&&((p.recognized_text||'')+' '+JSON.stringify(p.latex_blocks||[])).toLowerCase().indexOf(oq)>=0});lectureViewMode=op?'text':'photos';openLectureView(id);if(op){var oi=$('lectureOcrSearch'),ob=$('lectureOcrResults');if(oi)oi.value=searchQuery;if(ob){ob.innerHTML=lectureOcrResults((S.lecturePages||[]).filter(function(p){return p.lecture_id===id}),searchQuery);typesetLectureMath(ob)}}return}
   if(kind==='events'){openEvView(id);return}
   if(kind==='teachers'){ui.tab='teachers';ui.q=id?((teacherList().find(function(x){return x.rec&&x.rec.id===id})||{}).name||searchQuery):(searchRows().find(function(x){return x.kind==='teachers'&&x.title})||{}).title||searchQuery;$('q').value=ui.q;render();return}
   if(kind==='books'){var b=S.books.find(function(x){return x.id===id});if(b&&b.file&&b.file.d)window.open(b.file.d,'_blank','noopener');return}
@@ -1075,7 +1075,7 @@ function renderSearch(){
   var ls=S.links.filter(function(l){return visible(l)&&linkMatch(l,q)});
   var ps=teacherList().filter(function(o){return teacherMatch(o,q)});
   var es=S.events.filter(function(e){return visible(e)&&evMatch(e,q)});
-  var lec=S.lectures.filter(function(l){if(!visible(l))return false;var sj=subj(l.sid);return (l.title+' '+l.desc+' '+l.teacher+' '+(sj?sj.name:'')).toLowerCase().indexOf(q)>=0});
+  var lec=S.lectures.filter(function(l){if(!visible(l))return false;var sj=subj(l.sid),basic=(l.title+' '+l.desc+' '+l.teacher+' '+(sj?sj.name:'')).toLowerCase().indexOf(q)>=0,ocr=(S.lecturePages||[]).some(function(p){return p.lecture_id===l.id&&((p.recognized_text||'')+' '+JSON.stringify(p.latex_blocks||[])).toLowerCase().indexOf(q)>=0});return basic||ocr});
   if(subs.length){h+='<div class="grp">Дисциплины</div>'+subs.map(function(s){return '<button class="nav" style="background:var(--card);border-color:var(--line);margin-bottom:6px" data-a="sub" data-id="'+s.id+'"><span class="dot" style="background:'+s.color+'"></span><span class="nm">'+esc(s.name)+'</span></button>'}).join('')}
   if(ts.length){h+='<div class="grp">Задания</div>'+ts.map(function(t){return taskH(t,dueInfo(t))}).join('')}
   if(bs.length){h+='<div class="grp">Литература</div>'+bs.map(bookH).join('')}
