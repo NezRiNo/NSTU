@@ -1393,20 +1393,21 @@ async function deleteLectureOcrPage(id){
 
 var lectureOcrWorkerPromise=null;
 var lectureOcrProgressCallback=null;
+var tesseractLibraryPromise=null;
 function loadTesseractLibrary(){
- return new Promise(function(resolve,reject){
-  if(window.Tesseract){resolve(window.Tesseract);return}
-  var existing=document.querySelector('script[data-tesseract-loader]');
-  if(existing){existing.addEventListener('load',function(){resolve(window.Tesseract)});existing.addEventListener('error',function(){reject(new Error('Не удалось загрузить библиотеку распознавания'))});return}
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ if(tesseractLibraryPromise)return tesseractLibraryPromise;
+ tesseractLibraryPromise=new Promise(function(resolve,reject){
   var script=document.createElement('script');
   script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   script.async=true;script.dataset.tesseractLoader='1';
   script.onload=function(){if(window.Tesseract)resolve(window.Tesseract);else reject(new Error('Библиотека распознавания не загрузилась'))};
   script.onerror=function(){reject(new Error('Не удалось загрузить библиотеку распознавания'))};
   document.head.appendChild(script);
- });
+ }).catch(function(e){tesseractLibraryPromise=null;var failed=document.querySelector('script[data-tesseract-loader]');if(failed)failed.remove();throw e});
+ return tesseractLibraryPromise;
 }
-async function getLectureOcrWorker(onProgress){
+async function getLectureOcrWorker(){
  if(!lectureOcrWorkerPromise){
   lectureOcrWorkerPromise=(async function(){
    var T=await loadTesseractLibrary();
