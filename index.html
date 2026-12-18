@@ -1395,6 +1395,67 @@ async function deleteLectureOcrPage(id){
  }catch(e){toast('Не удалось удалить страницу: '+(e.message||e))}
 }
 
+var lecturePaddleWorker=null;
+var lecturePaddleReady=null;
+var lecturePaddleRequest=0;
+var lecturePaddlePending={};
+function createLecturePaddleWorker(){
+ if(lecturePaddleReady)return lecturePaddleReady;
+ if(!window.Worker||!window.Blob||!window.URL||!URL.createObjectURL) return Promise.reject(new Error('Браузер не поддерживает фоновое распознавание'));
+ var source=[
+  'import { PaddleOCR } from "https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm";',
+  'let engine=null;let loading=null;',
+  'self.onmessage=async function(event){',
+  ' const data=event.data||{};',
+  ' try{',
+  '  if(data.type==="init"){',
+  '   if(!loading)loading=PaddleOCR.create({lang:"ru",ocrVersion:"PP-OCRv5",textDetectionBatchSize:1,textRecognitionBatchSize:1,ortOptions:{backend:"wasm",numThreads:1}}).then(function(value){engine=value;return value;});',
+  '   await loading;self.postMessage({type:"ready"});return;',
+  '  }',
+  '  if(data.type==="recognize"){',
+  '   if(!engine)throw new Error("OCR-модель ещё не загружена");',
+  '   self.postMessage({type:"status",message:"Анализ фотографии моделью PP-OCRv5…"});',
+  '   const results=await engine.predict(data.blob);const result=results&&results[0];',
+  '   const items=result&&Array.isArray(result.items)?result.items:[];',
+  '   const text=items.map(function(item){return String(item.text||"").trim();}).filter(Boolean).join("\\n");',
+  '   const scores=items.map(function(item){return Number(item.score)||0;}).filter(function(n){return n>0;});',
+  '   const confidence=scores.length?scores.reduce(function(a,b){return a+b;},0)/scores.length:0;',
+  '   self.postMessage({type:"result",id:data.id,text:text,confidence:confidence,lines:items.length,metrics:result&&result.metrics||null});',
+  '  }',
+  ' }catch(error){self.postMessage({type:"error",id:data.id,message:error&&error.message?error.message:String(error)});}',
+  '};'
+ ].join("\\n");
+ var workerUrl=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
+ lecturePaddleWorker=new Worker(workerUrl,{type:"module"});
+ URL.revokeObjectURL(workerUrl);
+ lecturePaddleWorker.onmessage=function(event){
+  var data=event.data||{};
+  if(data.type==="status"){if(lectureOcrProgressCallback)lectureOcrProgressCallback({status:data.message});return;}
+  if(data.type==="ready"){if(lecturePaddleReadyResolve)lecturePaddleReadyResolve(true);return;}
+  var pending=lecturePaddlePending[data.id];if(!pending)return;
+  delete lecturePaddlePending[data.id];
+  if(data.type==="result")pending.resolve(data);else pending.reject(new Error(data.message||"Ошибка PaddleOCR"));
+ };
+ lecturePaddleWorker.onerror=function(event){
+  var error=new Error(event.message||"Не удалось запустить PaddleOCR");
+  Object.keys(lecturePaddlePending).forEach(function(id){lecturePaddlePending[id].reject(error);delete lecturePaddlePending[id]});
+  if(lecturePaddleReadyReject)lecturePaddleReadyReject(error);
+  lecturePaddleWorker=null;lecturePaddleReady=null;
+ };
+ var readyResolve,readyReject;
+ lecturePaddleReady=new Promise(function(resolve,reject){readyResolve=resolve;readyReject=reject});
+ var lecturePaddleReadyResolve=readyResolve,lecturePaddleReadyReject=readyReject;
+ lecturePaddleWorker.postMessage({type:"init"});
+ return lecturePaddleReady;
+}
+async function recognizeLectureWithPaddle(blob){
+ await createLecturePaddleWorker();
+ var id=String(++lecturePaddleRequest);
+ return await new Promise(function(resolve,reject){
+  lecturePaddlePending[id]={resolve:resolve,reject:reject};
+  lecturePaddleWorker.postMessage({type:"recognize",id:id,blob:blob});
+ });
+}
 var lectureOcrWorkerPromise=null;
 var lectureOcrProgressCallback=null;
 var tesseractLibraryPromise=null;
@@ -1479,22 +1540,35 @@ async function runLectureOcr(lectureId){
     if(btn)btn.textContent='Распознавание '+item.pageNo+' из '+photos.length+'…';
     var blob=await lectureOcrPhotoBlob(item.file);
     if(blob.size>18*1024*1024)throw new Error('Фото больше 18 МБ');
-    var prepared=await lectureOcrPrepareImage(blob),result=null;
-    await worker.setParameters({tessedit_pageseg_mode:'3'});
-    result=await worker.recognize(blob);
-    await worker.setParameters({tessedit_pageseg_mode:'6'});
-    var alternate=await worker.recognize(prepared);
-    if(Number(alternate.data&&alternate.data.confidence||0)>Number(result.data&&result.data.confidence||0))result=alternate;
-    await worker.setParameters({tessedit_pageseg_mode:'3'});
-    var recognized=String(result.data&&result.data.text||'').trim();
+    var recognized='',confidence=0,engineName='';
+    try{
+     if(btn)btn.textContent='Загрузка улучшенной модели…';
+     var paddleResult=await recognizeLectureWithPaddle(blob);
+     recognized=String(paddleResult.text||'').trim();
+     confidence=Math.max(0,Math.min(1,Number(paddleResult.confidence||0)));
+     engineName='paddleocr-ppocrv5-ru';
+     if(!recognized||confidence<0.32)throw new Error('Низкая уверенность улучшенной модели — пробуем резервный движок');
+    }catch(paddleError){
+     if(btn)btn.textContent='Резервное распознавание…';
+     var prepared=await lectureOcrPrepareImage(blob),result=null;
+     await worker.setParameters({tessedit_pageseg_mode:'3'});
+     result=await worker.recognize(blob);
+     await worker.setParameters({tessedit_pageseg_mode:'6'});
+     var alternate=await worker.recognize(prepared);
+     if(Number(alternate.data&&alternate.data.confidence||0)>Number(result.data&&result.data.confidence||0))result=alternate;
+     await worker.setParameters({tessedit_pageseg_mode:'3'});
+     recognized=String(result.data&&result.data.text||'').trim();
+     confidence=Math.max(0,Math.min(1,Number(result.data.confidence||0)/100));
+     engineName='tesseract.js-rus-fallback';
+    }
     if(!recognized)throw new Error('Текст на странице не распознан');
-    var row={lecture_id:lectureId,page_no:item.pageNo,file_path:item.file.p||null,recognized_text:recognized,latex_blocks:[],status:'completed',confidence:Math.max(0,Math.min(1,Number(result.data.confidence||0)/100)),engine:'tesseract.js-rus',error:null,updated_at:new Date().toISOString()};
+    var row={lecture_id:lectureId,page_no:item.pageNo,file_path:item.file.p||null,recognized_text:recognized,latex_blocks:[],status:'completed',confidence:confidence,engine:engineName,error:null,updated_at:new Date().toISOString()};
     var saved=await sb.from('lecture_pages').upsert(row,{onConflict:'lecture_id,page_no'});
     if(saved.error)throw saved.error;
     done++;
    }catch(pageError){
     failed++;lastError=pageError.message||String(pageError);
-    var failRow={lecture_id:lectureId,page_no:item.pageNo,file_path:item.file.p||null,recognized_text:'',latex_blocks:[],status:'failed',engine:'tesseract.js-rus',error:lastError,updated_at:new Date().toISOString()};
+    var failRow={lecture_id:lectureId,page_no:item.pageNo,file_path:item.file.p||null,recognized_text:'',latex_blocks:[],status:'failed',engine:'ocr-fallback',error:lastError,updated_at:new Date().toISOString()};
     try{await sb.from('lecture_pages').upsert(failRow,{onConflict:'lecture_id,page_no'})}catch(_){}
    }
   }
