@@ -1,12 +1,13 @@
 import { ONNXPaddleOCR } from 'https://cdn.jsdelivr.net/npm/onnx-ocr-js@0.0.6/+esm';
+import { load as parseYaml } from 'https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/+esm';
 import cvReadyPromise from 'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.11.0-release.1/+esm';
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/+esm';
 
 const MODEL_ROOT='https://huggingface.co/metrika-labs/PP-OCRv6_tiny_rec_cyrillic_onnx/resolve/main/';
 const MODEL_URLS={
  detection:'https://raw.githubusercontent.com/403323726/PP-OCRv5/master/det/ch_PP-OCRv5_det_mobile.onnx',
- recognition:MODEL_ROOT+'model.onnx',
- dictionary:MODEL_ROOT+'ppocrv5_cyrillic_dict.txt'
+ recognition:MODEL_ROOT+'inference.onnx',
+ dictionary:MODEL_ROOT+'inference.yml'
 };
 let engine=null;
 let textSystem=null;
@@ -36,8 +37,10 @@ async function initialize(){
    fetchAsset(MODEL_URLS.recognition,'Загрузка русской модели распознавания'),
    fetchAsset(MODEL_URLS.dictionary,'Загрузка словаря')
   ]);
-  const dictionary=new TextDecoder('utf-8').decode(assets[2]);
-  if(dictionary.trim().split(/\r?\n/).length<100)throw new Error('Словарь OCR повреждён или неполный');
+  const modelConfig=parseYaml(new TextDecoder('utf-8').decode(assets[2]));
+  const characters=modelConfig&&modelConfig.PostProcess&&modelConfig.PostProcess.character_dict;
+  if(!Array.isArray(characters)||characters.length<100)throw new Error('В конфигурации PP-OCRv6 не найден полный символьный словарь');
+  const dictionary=characters.join('\n');
   engine=new ONNXPaddleOCR({
    use_angle_cls:false,
    rec_image_shape:[3,48,640],
