@@ -1615,7 +1615,7 @@ async function runLectureOcr(lectureId){
      var paddleResult=await recognizeLectureWithPaddle(blob);
      recognized=String(paddleResult.text||'').trim();
      confidence=Math.max(0,Math.min(1,Number(paddleResult.confidence||0)));
-     engineName='paddleocr-ppocrv5-ru';
+     engineName='paddleocr-ppocrv6-cyrillic-ru';
      if(!recognized||confidence<0.32)throw new Error('Низкая уверенность улучшенной модели — пробуем резервный движок');
     }catch(paddleError){
      if(btn)btn.textContent='Резервное распознавание…';
