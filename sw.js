@@ -1,6 +1,6 @@
-const C='nstu-plus-v58';
+const C='nstu-plus-v59';
 self.addEventListener('install',function(e){
-  e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./manifest.json','./icon-nstu.png','./lecture-ocr-worker.js'])}).then(function(){return self.skipWaiting()}));
+  e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./manifest.json','./icon-nstu.png'])}).then(function(){return self.skipWaiting()}));
 });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}));
@@ -35,7 +35,7 @@ self.addEventListener('fetch',function(e){
         return Response.error();
       });
     }));
-  }else if(u.hostname==='cdn.jsdelivr.net'||u.hostname==='raw.githubusercontent.com'||u.hostname==='huggingface.co'){
+  }else if(u.hostname==='cdn.jsdelivr.net'){
     e.respondWith(caches.match(r).then(function(m){return m||fetch(r).then(function(res){if(res&&res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res})}));
   }
 });
