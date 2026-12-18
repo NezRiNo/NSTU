@@ -1,4 +1,4 @@
-const C='nstu-plus-v55';
+const C='nstu-plus-v56';
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./manifest.json','./icon-nstu.png','./lecture-ocr-worker.js'])}).then(function(){return self.skipWaiting()}));
 });
@@ -35,7 +35,7 @@ self.addEventListener('fetch',function(e){
         return Response.error();
       });
     }));
-  }else if(u.hostname==='cdn.jsdelivr.net'||u.hostname==='raw.githubusercontent.com'){
+  }else if(u.hostname==='cdn.jsdelivr.net'||u.hostname==='raw.githubusercontent.com'||u.hostname==='huggingface.co'){
     e.respondWith(caches.match(r).then(function(m){return m||fetch(r).then(function(res){if(res&&res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res})}));
   }
 });
