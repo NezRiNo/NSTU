@@ -228,6 +228,7 @@ dialog{max-height:94dvh}.db{max-height:calc(94dvh - 140px)}
 .lec-view-tab.active{background:var(--acc2);border-color:color-mix(in srgb,var(--acc) 35%,var(--line));color:var(--acc);font-weight:600}
 .lec-ocr-page{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);margin:10px 0;min-width:0}
 .lec-ocr-pagehead{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mut);font-size:12px;margin-bottom:10px}
+.lec-ocr-quality{font-size:11px;color:var(--mut);margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--bg)}.lec-ocr-quality.warn{color:#b87927}.lec-ocr-source{margin-top:10px}.lec-ocr-source summary{font-size:12px;color:var(--mut);cursor:pointer}.lec-ocr-source img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;margin-top:8px;border-radius:9px;border:1px solid var(--line)}
 .lec-ocr-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px}
 .lec-ocr-math{overflow-x:auto;max-width:100%;padding:8px 0}
 .lec-ocr-empty{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut);font-size:13px}
@@ -1345,7 +1346,7 @@ function lectureOcrTabs(l,imgs,other,links){
   var photoCount=(l.files||[]).filter(function(f){return !f.cover&&(f.p||f.d)&&f.t&&f.t.indexOf('image/')===0}).length;
   h+='<div class="lec-ocr-actions"><button class="btn pri" data-a="runLectureOcr" data-id="'+l.id+'" '+(photoCount?'':'disabled')+'>'+icon('scan-text',16)+' Распознать текст'+(photoCount?' ('+photoCount+')':'')+'</button><button class="btn" data-a="newLectureOcrPage" data-id="'+l.id+'">'+icon('plus',16)+' Добавить текст страницы</button></div>';
  }
- if(!pages.length)h+='<div class="lec-ocr-empty">Распознанного текста пока нет. Распознайте русский текст прямо в браузере или добавьте его вручную. Формулы можно внести в LaTeX вручную.</div>';
+ if(!pages.length)h+='<div class="lec-ocr-empty">Распознанного текста пока нет. Автораспознавание создаёт черновик: обязательно сверяйте его с фотографией. Формулы можно добавить вручную в LaTeX.</div>';
  return tabs+h;
 }
 function lectureOcrResults(pages,q){
@@ -1354,7 +1355,10 @@ function lectureOcrResults(pages,q){
  if(!rows.length)return '<div class="lec-ocr-empty">По запросу ничего не найдено.</div>';
  return rows.map(function(p){
   var blocks=Array.isArray(p.latex_blocks)?p.latex_blocks:[];
-  return '<article class="lec-ocr-page"><div class="lec-ocr-pagehead"><b>Страница '+p.page_no+'</b><span>'+esc(p.status==='manual'?'Проверено вручную':p.status==='completed'?'Распознано':p.status==='failed'?'Ошибка OCR':'Ожидает распознавания')+'</span></div><div class="lec-ocr-text">'+esc(p.recognized_text||'')+'</div>'+blocks.map(function(x){var v=typeof x==='string'?x:(x&&x.latex)||'';return v?'<div class="lec-ocr-math">\\['+esc(v)+'\\]</div>':''}).join('')+(ADMIN?'<div class="lec-ocr-actions"><button class="btn sm" data-a="editLectureOcrPage" data-id="'+p.id+'">Исправить текст</button><button class="btn sm danger" data-a="deleteLectureOcrPage" data-id="'+p.id+'">Удалить страницу</button></div>':'')+'</article>';
+  var score=Math.round(Math.max(0,Math.min(1,Number(p.confidence||0)))*100),sourceUrl=p.file_path&&sb?sb.storage.from('homework').getPublicUrl(p.file_path).data.publicUrl:'';
+  var quality=p.status==='completed'?'<div class="lec-ocr-quality warn">Черновик распознавания · оценка движка '+score+'/100. Сверьте текст с оригиналом и исправьте ошибки.</div>':'';
+  var source=sourceUrl?'<details class="lec-ocr-source"><summary>Показать исходную фотографию страницы</summary><img src="'+esc(sourceUrl)+'" alt="Исходная фотография страницы" loading="lazy"></details>':'';
+  return '<article class="lec-ocr-page"><div class="lec-ocr-pagehead"><b>Страница '+p.page_no+'</b><span>'+esc(p.status==='manual'?'Проверено вручную':p.status==='completed'?'Черновик · проверить':p.status==='failed'?'Ошибка OCR':'Ожидает распознавания')+'</span></div><div class="lec-ocr-text">'+esc(p.recognized_text||'')+'</div>'+quality+source+blocks.map(function(x){var v=typeof x==='string'?x:(x&&x.latex)||'';return v?'<div class="lec-ocr-math">\\['+esc(v)+'\\]</div>':''}).join('')+(ADMIN?'<div class="lec-ocr-actions"><button class="btn sm" data-a="editLectureOcrPage" data-id="'+p.id+'">Исправить текст</button><button class="btn sm danger" data-a="deleteLectureOcrPage" data-id="'+p.id+'">Удалить страницу</button></div>':'')+'</article>';
  }).join('');
 }
 function typesetLectureMath(root){
@@ -1421,6 +1425,26 @@ async function getLectureOcrWorker(){
  }
  return lectureOcrWorkerPromise;
 }
+async function lectureOcrPrepareImages(blob){
+ var url=URL.createObjectURL(blob);
+ try{
+  var img=new Image();img.src=url;
+  await (img.decode?img.decode():new Promise(function(ok,bad){img.onload=ok;img.onerror=bad}));
+  var scale=Math.min(1,2800/Math.max(img.naturalWidth,img.naturalHeight));
+  var w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+  var base=document.createElement('canvas');base.width=w;base.height=h;
+  var ctx=base.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+  var image=ctx.getImageData(0,0,w,h),data=image.data,hist=new Uint32Array(256),gray=new Uint8Array(w*h),sum=0;
+  for(var i=0,p=0;i<data.length;i+=4,p++){var g=Math.max(0,Math.min(255,Math.round(.299*data[i]+.587*data[i+1]+.114*data[i+2])));gray[p]=g;hist[g]++;sum+=g}
+  var total=w*h,best=0,maxVar=-1,wb=0,sb=0;
+  for(var t=0;t<256;t++){wb+=hist[t];if(!wb)continue;var wf=total-wb;if(!wf)break;sb+=t*hist[t];var mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>maxVar){maxVar=v;best=t}}
+  var contrast=ctx.createImageData(w,h),binary=ctx.createImageData(w,h);
+  for(var q=0;q<gray.length;q++){var v=gray[q],c=Math.max(0,Math.min(255,Math.round((v-128)*1.28+128))),b=v<best?0:255,k=q*4;contrast.data[k]=contrast.data[k+1]=contrast.data[k+2]=c;contrast.data[k+3]=255;binary.data[k]=binary.data[k+1]=binary.data[k+2]=b;binary.data[k+3]=255}
+  var enhanced=document.createElement('canvas');enhanced.width=w;enhanced.height=h;enhanced.getContext('2d').putImageData(contrast,0,0);
+  var threshold=document.createElement('canvas');threshold.width=w;threshold.height=h;threshold.getContext('2d').putImageData(binary,0,0);
+  return [enhanced,threshold];
+ }finally{URL.revokeObjectURL(url)}
+}
 async function lectureOcrPhotoBlob(file){
  if(file.p){
   var dl=await sb.storage.from('homework').download(file.p);
@@ -1456,7 +1480,13 @@ async function runLectureOcr(lectureId){
     if(btn)btn.textContent='Распознавание '+item.pageNo+' из '+photos.length+'…';
     var blob=await lectureOcrPhotoBlob(item.file);
     if(blob.size>18*1024*1024)throw new Error('Фото больше 18 МБ');
-    var result=await worker.recognize(blob);
+    var variants=await lectureOcrPrepareImages(blob),result=null;
+    await worker.setParameters({tessedit_pageseg_mode:'6'});
+    result=await worker.recognize(variants[0]);
+    await worker.setParameters({tessedit_pageseg_mode:'11'});
+    var alternate=await worker.recognize(variants[1]);
+    if(Number(alternate.data&&alternate.data.confidence||0)>Number(result.data&&result.data.confidence||0))result=alternate;
+    await worker.setParameters({tessedit_pageseg_mode:'3'});
     var recognized=String(result.data&&result.data.text||'').trim();
     if(!recognized)throw new Error('Текст на странице не распознан');
     var row={lecture_id:lectureId,page_no:item.pageNo,file_path:item.file.p||null,recognized_text:recognized,latex_blocks:[],status:'completed',confidence:Math.max(0,Math.min(1,Number(result.data.confidence||0)/100)),engine:'tesseract.js-rus',error:null,updated_at:new Date().toISOString()};
