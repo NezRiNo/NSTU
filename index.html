@@ -1396,6 +1396,7 @@ async function deleteLectureOcrPage(id){
 }
 
 var lecturePaddleWorker=null;
+var lecturePaddleWorkerUrl=null;
 var lecturePaddleReady=null;
 var lecturePaddleRequest=0;
 var lecturePaddlePending={};
@@ -1424,15 +1425,14 @@ function createLecturePaddleWorker(){
   '  }',
   ' }catch(error){if(data.type==="init")self.postMessage({type:"init-error",message:error&&error.message?error.message:String(error)});else self.postMessage({type:"error",id:data.id,message:error&&error.message?error.message:String(error)});}',
   '};'
- ].join("\\n");
- var workerUrl=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
- lecturePaddleWorker=new Worker(workerUrl,{type:"module"});
- URL.revokeObjectURL(workerUrl);
+ ].join("\n");
+ lecturePaddleWorkerUrl=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
+ lecturePaddleWorker=new Worker(lecturePaddleWorkerUrl,{type:"module"});
  lecturePaddleWorker.onmessage=function(event){
   var data=event.data||{};
   if(data.type==="status"){if(lectureOcrProgressCallback)lectureOcrProgressCallback({status:data.message});return;}
-  if(data.type==="ready"){if(lecturePaddleReadyResolve)lecturePaddleReadyResolve(true);return;}
-  if(data.type==="init-error"){var initError=new Error(data.message||"Не удалось загрузить модель PaddleOCR");if(lecturePaddleReadyReject)lecturePaddleReadyReject(initError);if(lecturePaddleWorker)lecturePaddleWorker.terminate();lecturePaddleWorker=null;lecturePaddleReady=null;return;}
+  if(data.type==="ready"){if(lecturePaddleWorkerUrl){URL.revokeObjectURL(lecturePaddleWorkerUrl);lecturePaddleWorkerUrl=null;}if(lecturePaddleReadyResolve)lecturePaddleReadyResolve(true);return;}
+  if(data.type==="init-error"){var initError=new Error(data.message||"Не удалось загрузить модель PaddleOCR");if(lecturePaddleReadyReject)lecturePaddleReadyReject(initError);if(lecturePaddleWorker)lecturePaddleWorker.terminate();if(lecturePaddleWorkerUrl){URL.revokeObjectURL(lecturePaddleWorkerUrl);lecturePaddleWorkerUrl=null;}lecturePaddleWorker=null;lecturePaddleReady=null;return;}
   var pending=lecturePaddlePending[data.id];if(!pending)return;
   delete lecturePaddlePending[data.id];
   if(data.type==="result")pending.resolve(data);else pending.reject(new Error(data.message||"Ошибка PaddleOCR"));
@@ -1441,7 +1441,7 @@ function createLecturePaddleWorker(){
   var error=new Error(event.message||"Не удалось запустить PaddleOCR");
   Object.keys(lecturePaddlePending).forEach(function(id){lecturePaddlePending[id].reject(error);delete lecturePaddlePending[id]});
   if(lecturePaddleReadyReject)lecturePaddleReadyReject(error);
-  lecturePaddleWorker=null;lecturePaddleReady=null;
+  if(lecturePaddleWorkerUrl){URL.revokeObjectURL(lecturePaddleWorkerUrl);lecturePaddleWorkerUrl=null;}lecturePaddleWorker=null;lecturePaddleReady=null;
  };
  var readyResolve,readyReject;
  lecturePaddleReady=new Promise(function(resolve,reject){readyResolve=resolve;readyReject=reject});
