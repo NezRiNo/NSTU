@@ -1396,57 +1396,46 @@ async function deleteLectureOcrPage(id){
 }
 
 var lecturePaddleWorker=null;
-var lecturePaddleWorkerUrl=null;
 var lecturePaddleReady=null;
 var lecturePaddleRequest=0;
 var lecturePaddlePending={};
+var lecturePaddleReadyResolve=null;
+var lecturePaddleReadyReject=null;
 function createLecturePaddleWorker(){
  if(lecturePaddleReady)return lecturePaddleReady;
- if(!window.Worker||!window.Blob||!window.URL||!URL.createObjectURL) return Promise.reject(new Error('Браузер не поддерживает фоновое распознавание'));
- var source=[
-  'import { PaddleOCR } from "https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm";',
-  'let engine=null;let loading=null;',
-  'self.onmessage=async function(event){',
-  ' const data=event.data||{};',
-  ' try{',
-  '  if(data.type==="init"){',
-  '   if(!loading)loading=PaddleOCR.create({lang:"ru",ocrVersion:"PP-OCRv5",textDetectionBatchSize:1,textRecognitionBatchSize:1,ortOptions:{backend:"wasm",numThreads:1}}).then(function(value){engine=value;return value;});',
-  '   await loading;self.postMessage({type:"ready"});return;',
-  '  }',
-  '  if(data.type==="recognize"){',
-  '   if(!engine)throw new Error("OCR-модель ещё не загружена");',
-  '   self.postMessage({type:"status",message:"Анализ фотографии моделью PP-OCRv5…"});',
-  '   const results=await engine.predict(data.blob);const result=results&&results[0];',
-  '   const items=result&&Array.isArray(result.items)?result.items:[];',
-  '   const text=items.map(function(item){return String(item.text||"").trim();}).filter(Boolean).join("\\n");',
-  '   const scores=items.map(function(item){return Number(item.score)||0;}).filter(function(n){return n>0;});',
-  '   const confidence=scores.length?scores.reduce(function(a,b){return a+b;},0)/scores.length:0;',
-  '   self.postMessage({type:"result",id:data.id,text:text,confidence:confidence,lines:items.length,metrics:result&&result.metrics||null});',
-  '  }',
-  ' }catch(error){if(data.type==="init")self.postMessage({type:"init-error",message:error&&error.message?error.message:String(error)});else self.postMessage({type:"error",id:data.id,message:error&&error.message?error.message:String(error)});}',
-  '};'
- ].join("\n");
- lecturePaddleWorkerUrl=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
- lecturePaddleWorker=new Worker(lecturePaddleWorkerUrl,{type:"module"});
+ if(!window.Worker)return Promise.reject(new Error('Браузер не поддерживает фоновое распознавание'));
+ lecturePaddleReady=new Promise(function(resolve,reject){lecturePaddleReadyResolve=resolve;lecturePaddleReadyReject=reject});
+ try{
+  lecturePaddleWorker=new Worker(new URL('./lecture-ocr-worker.js',document.baseURI),{type:'module'});
+ }catch(e){
+  lecturePaddleReady=null;lecturePaddleReadyResolve=null;lecturePaddleReadyReject=null;
+  return Promise.reject(e);
+ }
  lecturePaddleWorker.onmessage=function(event){
   var data=event.data||{};
-  if(data.type==="status"){if(lectureOcrProgressCallback)lectureOcrProgressCallback({status:data.message});return;}
-  if(data.type==="ready"){if(lecturePaddleWorkerUrl){URL.revokeObjectURL(lecturePaddleWorkerUrl);lecturePaddleWorkerUrl=null;}if(lecturePaddleReadyResolve)lecturePaddleReadyResolve(true);return;}
-  if(data.type==="init-error"){var initError=new Error(data.message||"Не удалось загрузить модель PaddleOCR");if(lecturePaddleReadyReject)lecturePaddleReadyReject(initError);if(lecturePaddleWorker)lecturePaddleWorker.terminate();if(lecturePaddleWorkerUrl){URL.revokeObjectURL(lecturePaddleWorkerUrl);lecturePaddleWorkerUrl=null;}lecturePaddleWorker=null;lecturePaddleReady=null;return;}
+  if(data.type==='status'){if(lectureOcrProgressCallback)lectureOcrProgressCallback({status:data.message||'Подготовка OCR…'});return}
+  if(data.type==='ready'){
+   if(lecturePaddleReadyResolve)lecturePaddleReadyResolve(true);
+   lecturePaddleReadyResolve=null;lecturePaddleReadyReject=null;return;
+  }
+  if(data.type==='init-error'){
+   var initError=new Error(data.message||'Не удалось загрузить модель PP-OCRv5');
+   if(lecturePaddleReadyReject)lecturePaddleReadyReject(initError);
+   if(lecturePaddleWorker)lecturePaddleWorker.terminate();
+   lecturePaddleWorker=null;lecturePaddleReady=null;lecturePaddleReadyResolve=null;lecturePaddleReadyReject=null;return;
+  }
   var pending=lecturePaddlePending[data.id];if(!pending)return;
   delete lecturePaddlePending[data.id];
-  if(data.type==="result")pending.resolve(data);else pending.reject(new Error(data.message||"Ошибка PaddleOCR"));
+  if(data.type==='result')pending.resolve(data);else pending.reject(new Error(data.message||'Ошибка PP-OCRv5'));
  };
  lecturePaddleWorker.onerror=function(event){
-  var error=new Error(event.message||"Не удалось запустить PaddleOCR");
+  var error=new Error(event.message||'Не удалось запустить OCR в фоновом потоке');
   Object.keys(lecturePaddlePending).forEach(function(id){lecturePaddlePending[id].reject(error);delete lecturePaddlePending[id]});
   if(lecturePaddleReadyReject)lecturePaddleReadyReject(error);
-  if(lecturePaddleWorkerUrl){URL.revokeObjectURL(lecturePaddleWorkerUrl);lecturePaddleWorkerUrl=null;}lecturePaddleWorker=null;lecturePaddleReady=null;
+  if(lecturePaddleWorker)lecturePaddleWorker.terminate();
+  lecturePaddleWorker=null;lecturePaddleReady=null;lecturePaddleReadyResolve=null;lecturePaddleReadyReject=null;
  };
- var readyResolve,readyReject;
- lecturePaddleReady=new Promise(function(resolve,reject){readyResolve=resolve;readyReject=reject});
- var lecturePaddleReadyResolve=readyResolve,lecturePaddleReadyReject=readyReject;
- lecturePaddleWorker.postMessage({type:"init"});
+ lecturePaddleWorker.postMessage({type:'init'});
  return lecturePaddleReady;
 }
 async function recognizeLectureWithPaddle(blob){
@@ -1454,7 +1443,7 @@ async function recognizeLectureWithPaddle(blob){
  var id=String(++lecturePaddleRequest);
  return await new Promise(function(resolve,reject){
   lecturePaddlePending[id]={resolve:resolve,reject:reject};
-  lecturePaddleWorker.postMessage({type:"recognize",id:id,blob:blob});
+  lecturePaddleWorker.postMessage({type:'recognize',id:id,blob:blob});
  });
 }
 var lectureOcrWorkerPromise=null;
