@@ -230,7 +230,16 @@ dialog{max-height:94dvh}.db{max-height:calc(94dvh - 140px)}
 .lec-ocr-pagehead{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mut);font-size:12px;margin-bottom:10px}
 .lec-ocr-quality{font-size:11px;color:var(--mut);margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--bg)}.lec-ocr-quality.warn{color:#b87927}.lec-ocr-source{margin-top:10px}.lec-ocr-source summary{font-size:12px;color:var(--mut);cursor:pointer}.lec-ocr-source img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;margin-top:8px;border-radius:9px;border:1px solid var(--line)}
 .lec-ocr-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px}
+.lec-doc-paper{background:#fff;color:#252525;border:1px solid #e7e3df;border-radius:10px;padding:clamp(18px,4vw,34px);max-width:820px;margin:0 auto;box-shadow:0 3px 14px rgba(0,0,0,.07);overflow:hidden}
+.lec-doc-content{font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+.lec-doc-content p{margin:0 0 12px;text-indent:1.2em}
+.lec-doc-content h3{font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.4;margin:18px 0 10px;font-weight:700}
+.lec-doc-content h3:first-child{margin-top:0}
+.lec-doc-list{margin:5px 0 5px 1.4em;line-height:1.7}
+.lec-doc-muted{color:#777}
+.lec-doc-paper .lec-ocr-math{color:#222;border-top:1px solid #eee;margin-top:8px;padding:12px 0;overflow-x:auto}
 .lec-ocr-math{overflow-x:auto;max-width:100%;padding:8px 0}
+@media(max-width:520px){.lec-doc-paper{padding:16px 13px;border-radius:8px}.lec-doc-content{font-size:15px;line-height:1.7}.lec-doc-content h3{font-size:17px}}
 .lec-ocr-empty{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut);font-size:13px}
 .lec-ocr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .lec-ocr-editor textarea{min-height:110px}
@@ -1341,13 +1350,70 @@ function lectureOcrTabs(l,imgs,other,links){
   var content=(imgs?'<div class="lec-gallery">'+imgs+'</div><div class="lec-hint">Прокручивайте фотографии в сторону</div>':'<div class="lec-ocr-empty">Фотографий в этой лекции нет.</div>')+(other?'<div class="lec-view-files"><div class="vsec">Файлы</div><div class="thumbs">'+other+'</div></div>':'')+(links.length?'<div><div class="vsec">Ссылки</div><div class="thumbs">'+links.map(function(u){return '<a class="file" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">↗ '+esc(host(u))+'</a>'}).join('')+'</div></div>':'');
   return tabs+content;
  }
- var h='<div class="tools"><b>Поиск по распознанному тексту</b><span class="sp"></span><span class="sub">'+pages.length+' стр.</span></div><input id="lectureOcrSearch" type="search" placeholder="Слово, определение или обозначение…" autocomplete="off"><div id="lectureOcrResults">'+lectureOcrResults(pages,'')+'</div>';
+ var h='<div class="tools"><b>Цифровой конспект</b><span class="sp"></span><span class="sub">'+pages.length+' стр.</span></div><input id="lectureOcrSearch" type="search" placeholder="Поиск по тексту и формулам…" autocomplete="off"><div id="lectureOcrResults">'+lectureOcrResults(pages,'')+'</div>';
  if(ADMIN){
+  if(pages.length)h+='<div class="lec-ocr-actions"><button class="btn" data-a="downloadLectureTex" data-id="'+l.id+'">Скачать LaTeX (.tex)</button></div>';
   var photoCount=(l.files||[]).filter(function(f){return !f.cover&&(f.p||f.d)&&f.t&&f.t.indexOf('image/')===0}).length;
   h+='<div class="lec-ocr-actions"><button class="btn pri" data-a="runLectureOcr" data-id="'+l.id+'" '+(photoCount?'':'disabled')+'>'+icon('scan-text',16)+' Распознать текст'+(photoCount?' ('+photoCount+')':'')+'</button><button class="btn" data-a="newLectureOcrPage" data-id="'+l.id+'">'+icon('plus',16)+' Добавить текст страницы</button></div>';
  }
  if(!pages.length)h+='<div class="lec-ocr-empty">Распознанного текста пока нет. Автораспознавание создаёт черновик: обязательно сверяйте его с фотографией. Формулы можно добавить вручную в LaTeX.</div>';
  return tabs+h;
+}
+function lectureOcrFormatText(value){
+ var lines=String(value||'').replace(/\r/g,'').split('\n'),out=[],paragraph=[];
+ function flush(){if(paragraph.length){out.push('<p>'+paragraph.map(esc).join(' ')+'</p>');paragraph=[]}}
+ lines.forEach(function(line){
+  var v=line.trim();
+  if(!v){flush();return}
+  if(/^(лекция|тема|раздел|глава)\b/i.test(v)||/^\d+(?:\.\d+)*\.?\s+[А-ЯЁA-Z]/.test(v)){
+   flush();out.push('<h3>'+esc(v)+'</h3>');return;
+  }
+  if(/^\d+[.)]\s+/.test(v)||/^[-•]\s+/.test(v)){
+   flush();out.push('<div class="lec-doc-list">'+esc(v)+'</div>');return;
+  }
+  paragraph.push(v);
+ });
+ flush();
+ return out.length?out.join(''):'<p class="lec-doc-muted">Текст страницы пока не распознан.</p>';
+}
+function lectureTexEscape(value){
+ return String(value||'').replace(/\\/g,'\\textbackslash{}').replace(/([{}#$%&_])/g,'\\$1').replace(/\^/g,'\\textasciicircum{}').replace(/~/g,'\\textasciitilde{}');
+}
+function downloadLectureTex(lectureId){
+ if(!ADMIN)return;
+ var lecture=S.lectures.find(function(x){return x.id===lectureId});
+ var pages=(S.lecturePages||[]).filter(function(p){return p.lecture_id===lectureId}).sort(function(a,b){return a.page_no-b.page_no});
+ if(!lecture||!pages.length){toast('Нет страниц для экспорта');return}
+ var lines=[
+  '\\documentclass[12pt,a4paper]{article}',
+  '\\usepackage[T2A]{fontenc}',
+  '\\usepackage[utf8]{inputenc}',
+  '\\usepackage[russian]{babel}',
+  '\\usepackage{amsmath,amssymb,geometry}',
+  '\\geometry{left=25mm,right=20mm,top=20mm,bottom=20mm}',
+  '\\setlength{\\parindent}{1.25cm}',
+  '\\setlength{\\parskip}{4pt}',
+  '\\begin{document}',
+  '\\begin{center}\\Large\\bfseries '+lectureTexEscape(lecture.title||'Конспект')+'\\end{center}',
+  ''
+ ];
+ pages.forEach(function(p,index){
+  if(index)lines.push('\\newpage');
+  lines.push('\\section*{Страница '+p.page_no+'}');
+  String(p.recognized_text||'').split(/\r?\n/).forEach(function(line){
+   var v=line.trim();if(v)lines.push(lectureTexEscape(v)+'\\\\');
+  });
+  (Array.isArray(p.latex_blocks)?p.latex_blocks:[]).forEach(function(block){
+   var formula=typeof block==='string'?block:(block&&block.latex)||'';
+   if(formula)lines.push('\\['+formula+'\\]');
+  });
+ });
+ lines.push('\\end{document}');
+ var blob=new Blob([lines.join('\n')],{type:'application/x-tex;charset=utf-8'});
+ var url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=(lecture.title||'lecture').replace(/[\\/:*?"<>|]+/g,'_')+'.tex';
+ document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);
+ toast('LaTeX-файл подготовлен');
 }
 function lectureOcrResults(pages,q){
  q=String(q||'').trim().toLowerCase();
@@ -1358,7 +1424,8 @@ function lectureOcrResults(pages,q){
   var score=Math.round(Math.max(0,Math.min(1,Number(p.confidence||0)))*100),sourceUrl=p.file_path&&sb?sb.storage.from('homework').getPublicUrl(p.file_path).data.publicUrl:'';
   var quality=p.status==='completed'?'<div class="lec-ocr-quality warn">Черновик распознавания · оценка движка '+score+'/100. Сверьте текст с оригиналом и исправьте ошибки.</div>':'';
   var source=sourceUrl?'<details class="lec-ocr-source"><summary>Показать исходную фотографию страницы</summary><img src="'+esc(sourceUrl)+'" alt="Исходная фотография страницы" loading="lazy"></details>':'';
-  return '<article class="lec-ocr-page"><div class="lec-ocr-pagehead"><b>Страница '+p.page_no+'</b><span>'+esc(p.status==='manual'?'Проверено вручную':p.status==='completed'?'Черновик · проверить':p.status==='failed'?'Ошибка OCR':'Ожидает распознавания')+'</span></div><div class="lec-ocr-text">'+esc(p.recognized_text||'')+'</div>'+quality+source+blocks.map(function(x){var v=typeof x==='string'?x:(x&&x.latex)||'';return v?'<div class="lec-ocr-math">\\['+esc(v)+'\\]</div>':''}).join('')+(ADMIN?'<div class="lec-ocr-actions"><button class="btn sm" data-a="editLectureOcrPage" data-id="'+p.id+'">Исправить текст</button><button class="btn sm danger" data-a="deleteLectureOcrPage" data-id="'+p.id+'">Удалить страницу</button></div>':'')+'</article>';
+  var math=blocks.map(function(x){var v=typeof x==='string'?x:(x&&x.latex)||'';return v?'<div class="lec-ocr-math">\\['+esc(v)+'\\]</div>':''}).join('');
+  return '<article class="lec-ocr-page"><div class="lec-ocr-pagehead"><b>Страница '+p.page_no+'</b><span>'+esc(p.status==='manual'?'Проверено вручную':p.status==='completed'?'Черновик · проверить':p.status==='failed'?'Ошибка OCR':'Ожидает распознавания')+'</span></div><div class="lec-doc-paper"><div class="lec-doc-content">'+lectureOcrFormatText(p.recognized_text)+'</div>'+math+'</div>'+quality+source+(ADMIN?'<div class="lec-ocr-actions"><button class="btn sm" data-a="editLectureOcrPage" data-id="'+p.id+'">Исправить текст и формулы</button><button class="btn sm danger" data-a="deleteLectureOcrPage" data-id="'+p.id+'">Удалить страницу</button></div>':'')+'</article>';
  }).join('');
 }
 function typesetLectureMath(root){
@@ -3367,6 +3434,7 @@ document.addEventListener('click',function(e){
   else if(a==='lectureView')openLectureView(id);
   else if(a==='downloadLecturePdf')downloadLecturePdf(id,el);
   else if(a==='lectureOcrTab'){lectureViewMode=id==='text'?'text':'photos';openLectureView(window.currentLectureViewId)}
+  else if(a==='downloadLectureTex')downloadLectureTex(id);
   else if(a==='runLectureOcr')runLectureOcr(id);
   else if(a==='newLectureOcrPage')openLectureOcrEditor(id,null);
   else if(a==='editLectureOcrPage'){var op=(S.lecturePages||[]).find(function(x){return x.id===id});if(op)openLectureOcrEditor(op.lecture_id,id)}
