@@ -2,11 +2,11 @@ import { ONNXPaddleOCR } from 'https://cdn.jsdelivr.net/npm/onnx-ocr-js@0.0.6/+e
 import cvReadyPromise from 'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.11.0-release.1/+esm';
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/+esm';
 
-const MODEL_ROOT='https://raw.githubusercontent.com/403323726/PP-OCRv5/master/';
+const MODEL_ROOT='https://huggingface.co/metrika-labs/PP-OCRv6_tiny_rec_cyrillic_onnx/resolve/main/';
 const MODEL_URLS={
- detection:MODEL_ROOT+'det/ch_PP-OCRv5_det_mobile.onnx',
- recognition:MODEL_ROOT+'rec/eslav_PP-OCRv5_rec_mobile.onnx',
- dictionary:MODEL_ROOT+'dict/ppocrv5_eslav_dict.txt'
+ detection:'https://raw.githubusercontent.com/403323726/PP-OCRv5/master/det/ch_PP-OCRv5_det_mobile.onnx',
+ recognition:MODEL_ROOT+'model.onnx',
+ dictionary:MODEL_ROOT+'ppocrv5_cyrillic_dict.txt'
 };
 let engine=null;
 let textSystem=null;
@@ -40,7 +40,7 @@ async function initialize(){
   if(dictionary.trim().split(/\r?\n/).length<100)throw new Error('Словарь OCR повреждён или неполный');
   engine=new ONNXPaddleOCR({
    use_angle_cls:false,
-   rec_image_shape:[3,48,320],
+   rec_image_shape:[3,48,640],
    rec_algorithm:'SVTR_LCNet',
    rec_batch_num:4,
    drop_score:0.25,
