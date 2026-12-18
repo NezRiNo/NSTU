@@ -1482,7 +1482,10 @@ async function runLectureOcr(lectureId){
     if(btn)btn.textContent='Распознавание '+item.pageNo+' из '+photos.length+'…';
     var blob=await lectureOcrPhotoBlob(item.file);
     if(blob.size>18*1024*1024)throw new Error('Фото больше 18 МБ');
-    var sourceCanvas=await lectureOcrLoadCanvas(blob);\n    var graphCanvas=lectureOcrFindGraphCrop(sourceCanvas);\n    var result=await worker.recognize(sourceCanvas,{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});\n    if(Number(result.data&&result.data.confidence||0)<42){var retry=await worker.recognize(sourceCanvas,{tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});if(Number(retry.data&&retry.data.confidence||0)>Number(result.data&&result.data.confidence||0))result=retry;}
+    var sourceCanvas=await lectureOcrLoadCanvas(blob);
+    var graphCanvas=lectureOcrFindGraphCrop(sourceCanvas);
+    var result=await worker.recognize(sourceCanvas,{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+    if(Number(result.data&&result.data.confidence||0)<42){var retry=await worker.recognize(sourceCanvas,{tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});if(Number(retry.data&&retry.data.confidence||0)>Number(result.data&&result.data.confidence||0))result=retry;}
     var recognized=String(result.data&&result.data.text||'').trim();
     if(!recognized)throw new Error('Текст на странице не распознан');
     var visualBlocks=[];
