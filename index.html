@@ -1342,7 +1342,7 @@ function lectureOcrTabs(l,imgs,other,links){
  }
  var h='<div class="tools"><b>Поиск по распознанному тексту</b><span class="sp"></span><span class="sub">'+pages.length+' стр.</span></div><input id="lectureOcrSearch" type="search" placeholder="Слово, определение или обозначение…" autocomplete="off"><div id="lectureOcrResults">'+lectureOcrResults(pages,'')+'</div>';
  if(ADMIN){
-  var photoCount=(l.files||[]).filter(function(f){return !f.cover&&f.p&&f.t&&f.t.indexOf('image/')===0}).length;
+  var photoCount=(l.files||[]).filter(function(f){return !f.cover&&(f.p||f.d)&&f.t&&f.t.indexOf('image/')===0}).length;
   h+='<div class="lec-ocr-actions"><button class="btn pri" data-a="runLectureOcr" data-id="'+l.id+'" '+(photoCount?'':'disabled')+'>'+icon('scan-text',16)+' Распознать текст'+(photoCount?' ('+photoCount+')':'')+'</button><button class="btn" data-a="newLectureOcrPage" data-id="'+l.id+'">'+icon('plus',16)+' Добавить текст страницы</button></div>';
  }
  if(!pages.length)h+='<div class="lec-ocr-empty">Распознанного текста пока нет. Распознайте русский текст прямо в браузере или добавьте его вручную. Формулы можно внести в LaTeX вручную.</div>';
