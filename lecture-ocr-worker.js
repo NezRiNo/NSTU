@@ -37,7 +37,7 @@ async function initialize(){
    fetchAsset(MODEL_URLS.dictionary,'Загрузка словаря')
   ]);
   const dictionary=new TextDecoder('utf-8').decode(assets[2]);
-  if(dictionary.trim().split(/\\r?\\n/).length<100)throw new Error('Словарь OCR повреждён или неполный');
+  if(dictionary.trim().split(/\r?\n/).length<100)throw new Error('Словарь OCR повреждён или неполный');
   engine=new ONNXPaddleOCR({
    use_angle_cls:false,
    rec_image_shape:[3,48,320],
@@ -85,7 +85,7 @@ async function recognize(blob){
    const lines=(result&&result[0]?result[0]:[]).map(function(item){
     return {text:String(item&&item[1]?item[1][0]||'':'' ).trim(),score:Number(item&&item[1]?item[1][1]||0:0)};
    }).filter(function(item){return item.text});
-   const text=lines.map(function(item){return item.text}).join('\\n');
+   const text=lines.map(function(item){return item.text}).join('\n');
    const confidence=lines.length?lines.reduce(function(sum,item){return sum+item.score},0)/lines.length:0;
    return {text:text,confidence:confidence,lines:lines.length};
   }finally{rgba.delete();bgr.delete()}
