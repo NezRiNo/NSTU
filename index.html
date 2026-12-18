@@ -1392,6 +1392,7 @@ async function deleteLectureOcrPage(id){
 }
 
 var lectureOcrWorkerPromise=null;
+var lectureOcrProgressCallback=null;
 function loadTesseractLibrary(){
  return new Promise(function(resolve,reject){
   if(window.Tesseract){resolve(window.Tesseract);return}
@@ -1411,9 +1412,9 @@ async function getLectureOcrWorker(onProgress){
    var T=await loadTesseractLibrary();
    return await T.createWorker('rus',1,{
     workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
-    corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/tesseract-core.wasm.js',
-    langPath:'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0',
-    logger:function(m){if(onProgress&&m&&typeof m.progress==='number')onProgress(m)}
+    corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0',
+    langPath:'https://tessdata.projectnaptha.com/4.0.0',
+    logger:function(m){if(lectureOcrProgressCallback)lectureOcrProgressCallback(m)}
    });
   })().catch(function(e){lectureOcrWorkerPromise=null;throw e});
  }
@@ -1446,6 +1447,7 @@ async function runLectureOcr(lectureId){
  var done=0,failed=0,lastError='';
  try{
   if(btn){btn.disabled=true;btn.textContent='Загрузка движка…'}
+  lectureOcrProgressCallback=function(m){if(btn&&m&&m.status){var label=m.status==='loading tesseract core'?'Загрузка движка…':m.status==='loading language traineddata'?'Загрузка русского языка…':m.status==='initializing tesseract'?'Подготовка распознавания…':null;if(label)btn.textContent=label}};
   var worker=await getLectureOcrWorker();
   for(var i=0;i<pending.length;i++){
    var item=pending[i];
@@ -1473,6 +1475,7 @@ async function runLectureOcr(lectureId){
  }catch(e){toast('Ошибка OCR: '+(e.message||e))}
  finally{
   lectureOcrBusy=false;
+  lectureOcrProgressCallback=null;
   if(btn){btn.disabled=false;btn.textContent='Распознать фото'}
  }
 }
