@@ -1343,9 +1343,9 @@ function lectureOcrTabs(l,imgs,other,links){
  var h='<div class="tools"><b>Поиск по распознанному тексту</b><span class="sp"></span><span class="sub">'+pages.length+' стр.</span></div><input id="lectureOcrSearch" type="search" placeholder="Слово, определение или обозначение…" autocomplete="off"><div id="lectureOcrResults">'+lectureOcrResults(pages,'')+'</div>';
  if(ADMIN){
   var photoCount=(l.files||[]).filter(function(f){return !f.cover&&f.p&&f.t&&f.t.indexOf('image/')===0}).length;
-  h+='<div class="lec-ocr-actions"><button class="btn pri" data-a="runLectureOcr" data-id="'+l.id+'" '+(photoCount?'':'disabled')+'>'+icon('scan-text',16)+' Запустить автоматическое распознавание'+(photoCount?' ('+photoCount+' фото)':'')+'</button><button class="btn" data-a="newLectureOcrPage" data-id="'+l.id+'">'+icon('plus',16)+' Добавить текст страницы</button></div>';
+  h+='<div class="lec-ocr-actions"><button class="btn pri" disabled title="Бесплатный OCR-сервер ещё не подключён">'+icon('scan-text',16)+' Бесплатное распознавание скоро появится</button><button class="btn" data-a="newLectureOcrPage" data-id="'+l.id+'">'+icon('plus',16)+' Добавить текст страницы</button></div>';
  }
- if(!pages.length)h+='<div class="lec-ocr-empty">Распознанного текста пока нет. Администратор может запустить автоматическое распознавание фотографий лекции.</div>';
+ if(!pages.length)h+='<div class="lec-ocr-empty">Распознанного текста пока нет. Подключаем бесплатный OCR-сервер; пока можно добавить текст страницы вручную.</div>';
  return tabs+h;
 }
 function lectureOcrResults(pages,q){
@@ -3219,7 +3219,7 @@ document.addEventListener('click',function(e){
   else if(a==='lectureView')openLectureView(id);
   else if(a==='downloadLecturePdf')downloadLecturePdf(id,el);
   else if(a==='lectureOcrTab'){lectureViewMode=id==='text'?'text':'photos';openLectureView(window.currentLectureViewId)}
-  else if(a==='runLectureOcr')runLectureOcr(id);
+  else if(a==='runLectureOcr')toast('Бесплатный OCR-сервер ещё не подключён');
   else if(a==='newLectureOcrPage')openLectureOcrEditor(id,null);
   else if(a==='editLectureOcrPage'){var op=(S.lecturePages||[]).find(function(x){return x.id===id});if(op)openLectureOcrEditor(op.lecture_id,id)}
   else if(a==='saveLectureOcrPage')saveLectureOcrPage();
