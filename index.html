@@ -688,6 +688,16 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 @keyframes xmas-fall{to{transform:translate3d(var(--xmas-drift),110vh,0) rotate(240deg)}}
 @media(max-width:820px){.xmas-garland{height:36px}.xmas-flake{opacity:.52}}
 @media(prefers-reduced-motion:reduce){.xmas-flake{animation:none;top:8px;opacity:.28}.xmas-toggle{transition:none!important}}
+
+/* Обмен материалами: компактная панель в стиле остальных разделов */
+.exchange-mode .exchange-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:0;margin:0 0 10px;padding:0}
+.exchange-mode .exchange-toolbar>.btn{min-height:38px;padding:7px 12px;border-radius:10px}
+.exchange-mode .exchange-form{margin:8px 0 12px;padding:12px;gap:9px;border-radius:14px}
+.exchange-mode .exchange-form .exchange-toolbar{justify-content:flex-end;gap:8px;margin:2px 0 0}
+.exchange-mode .exchange-form label{gap:4px}
+.exchange-mode .exchange-form input,.exchange-mode .exchange-form select,.exchange-mode .exchange-form textarea{min-height:38px;padding:8px 10px}
+.exchange-mode .exchange-form textarea{min-height:64px}
+@media(max-width:520px){.exchange-mode .exchange-toolbar>.btn{width:auto;max-width:100%}.exchange-mode .exchange-form{padding:10px}.exchange-mode .exchange-form .exchange-toolbar{gap:6px}.exchange-mode .exchange-form .exchange-toolbar .btn{flex:1;min-width:0}}
 </style>
 </head>
 <body>
@@ -938,20 +948,21 @@ function renderExchange(){
  if(!USER){$('main').innerHTML='<div class="empty"><b>Обмен материалами доступен после входа</b>Войдите в аккаунт НГТУ+, чтобы просматривать публикации и делиться файлами.<div style="margin-top:14px"><button class="btn pri" data-a="auth">'+icon('login',16)+'<span class="bt">Войти</span></button></div></div>';return}
  if(!EXCHANGE_LOADED){$('main').innerHTML='<div class="empty">Загружаем материалы…</div>';loadExchange();return}
  if(EXCHANGE_ERROR){$('main').innerHTML='<div class="empty"><b>Не удалось загрузить обмен материалами</b>'+esc(EXCHANGE_ERROR)+'<div style="margin-top:12px"><button class="btn" data-a="exchangeReload">Повторить</button></div></div>';return}
- var form=ui.exchangeForm?'<section class="exchange-form"><b>Новая публикация</b><label>Название<input id="exchangeTitle" maxlength="140" placeholder="Например, конспект по физике"></label><label>Дисциплина<select id="exchangeSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('')+'</select></label><label>Описание<textarea id="exchangeDescription" maxlength="2000" placeholder="Кратко опишите содержимое"></textarea></label><div><label class="drop" for="exchangeFiles">'+icon('document',18)+' Выбрать файлы (до 5, до 50 МБ каждый)</label><input id="exchangeFiles" type="file" multiple hidden><div class="sub" id="exchangeFileNames" style="margin-top:4px">Файлы не выбраны</div></div><div class="exchange-toolbar"><button class="btn" data-a="exchangeForm">Отмена</button><button class="btn pri" data-a="exchangePublish">'+icon('download',16)+'<span class="bt">Опубликовать</span></button></div></section>':'';
- $('main').innerHTML='<div class="exchange-toolbar"><div style="flex:1;min-width:220px"><input id="exchangeSearch" type="search" value="'+esc(ui.q||'')+'" placeholder="Поиск по названию, описанию и дисциплине"></div><button class="btn pri" data-a="exchangeForm">'+icon('plus',16)+'<span class="bt">Добавить материал</span></button></div>'+form+'<div id="exchangeResults">'+exchangeResultsHtml()+'</div>';
+ var form=ui.exchangeForm?'<section class="exchange-form"><b>Новая публикация</b><label>Название<input id="exchangeTitle" maxlength="140" placeholder="Например, конспект по физике"></label><label>Дисциплина<select id="exchangeSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('')+'</select></label><label>Тип материала<select id="exchangeTag" required><option value="">Выберите тип</option><option value="Лекция">Лекция</option><option value="Ответы">Ответы</option><option value="Задачи">Задачи</option><option value="Учебный материал">Учебный материал</option></select></label><label>Описание<textarea id="exchangeDescription" maxlength="2000" placeholder="Кратко опишите содержимое"></textarea></label><div><label class="drop" for="exchangeFiles">'+icon('document',18)+' Выбрать файлы (до 5, до 50 МБ каждый)</label><input id="exchangeFiles" type="file" multiple hidden><div class="sub" id="exchangeFileNames" style="margin-top:4px">Файлы не выбраны</div></div><div class="exchange-toolbar"><button class="btn" data-a="exchangeForm">Отмена</button><button class="btn pri" data-a="exchangePublish">'+icon('download',16)+'<span class="bt">Опубликовать</span></button></div></section>':'';
+ $('main').innerHTML='<div class="exchange-toolbar"><button class="btn pri" data-a="exchangeForm">'+icon('plus',16)+'<span class="bt">Добавить материал</span></button></div>'+form+'<div id="exchangeResults">'+exchangeResultsHtml()+'</div>';
 }
 async function publishExchange(){
  if(!USER||!sb){toast('Сначала войдите в аккаунт');return}
- var title=$('exchangeTitle'),subject=$('exchangeSubject'),desc=$('exchangeDescription'),input=$('exchangeFiles');
+ var title=$('exchangeTitle'),subject=$('exchangeSubject'),tag=$('exchangeTag'),desc=$('exchangeDescription'),input=$('exchangeFiles');
  var files=[].slice.call(input&&input.files||[]);
  if(!title||title.value.trim().length<2){toast('Введите название материала');return}
+ if(!tag||!['Лекция','Ответы','Задачи','Учебный материал'].includes(tag.value)){toast('Выберите тип материала');return}
  if(!files.length){toast('Прикрепите хотя бы один файл');return}
  if(files.length>5||files.some(function(f){return f.size>50*1048576||f.size===0})){toast('Можно прикрепить до 5 файлов, каждый до 50 МБ');return}
  var button=document.querySelector('[data-a="exchangePublish"]');if(button){button.disabled=true;button.textContent='Публикуем…'}
  var uploaded=[],material=null;
  try{
-  var ins=await sb.from('exchange_materials').insert({user_id:USER.id,author_name:accountDisplayName().slice(0,60)||'Студент',title:title.value.trim(),description:desc?desc.value.trim():'',subject_id:subject&&subject.value?subject.value:null,tag:'Учебный материал'}).select('*').single();
+  var ins=await sb.from('exchange_materials').insert({user_id:USER.id,author_name:accountDisplayName().slice(0,60)||'Студент',title:title.value.trim(),description:desc?desc.value.trim():'',subject_id:subject&&subject.value?subject.value:null,tag:tag.value}).select('*').single();
   if(ins.error)throw ins.error;material=ins.data;
   for(var i=0;i<files.length;i++){
    var f=files[i],safe=f.name.replace(/[^a-zA-Zа-яА-ЯёЁ0-9._-]+/g,'_').slice(-180)||('file-'+i),path=USER.id+'/'+material.id+'/'+uid()+'-'+safe;
@@ -3403,8 +3414,7 @@ document.addEventListener('input',function(e){
   else if(/^lecCover(X|Y|Zoom)$/.test(el.id)){if(!lectureCover)lectureCover={cover:true,enabled:true,n:'Обложка',t:'image/jpeg',posX:50,posY:50,zoom:1};if(el.id==='lecCoverX')lectureCover.posX=+el.value;else if(el.id==='lecCoverY')lectureCover.posY=+el.value;else lectureCover.zoom=+el.value;var ci=$('lecCoverPreview');if(ci){ci.style.objectPosition=(lectureCover.posX==null?50:lectureCover.posX)+'% '+(lectureCover.posY==null?50:lectureCover.posY)+'%';ci.style.transform='scale('+(lectureCover.zoom||1)+')'}}
   else if(/^[te]PubMode$/.test(el.id)){var pw=$(el.id.charAt(0)+'PubWrap');if(pw)pw.style.display=el.value==='sched'?'':'none'}
   else if(el.id==='vNote'){if(el.value.trim())NOTES[ui.viewId]=el.value;else delete NOTES[ui.viewId];saveDone()}
-  else if(el.id==='exchangeSearch'){ui.q=el.value;drawExchangeResults()}
-  else if(el.id==='q'){ui.q=el.value;render()}
+  else if(el.id==='q'){ui.q=el.value;if(ui.tab==='exchange')drawExchangeResults();else render()}
   else if(el.id==='searchInput'){searchQuery=el.value;renderSearchModal()}
   else if(el.id==='cpick'){pickC=el.value;[].forEach.call(document.querySelectorAll('#sw button'),function(b){b.classList.remove('on')});el.parentNode.classList.add('on')}
 });
