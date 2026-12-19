@@ -1061,7 +1061,7 @@ async function loadExchange(){
   var previewJobs=[];
   EXCHANGE.forEach(function(m){
    (m.files||[]).forEach(function(mf){
-    if(/^image\\//i.test(mf.mime_type||'')){
+    if(String(mf.mime_type||'').toLowerCase().indexOf('image/')===0){
      var job=sb.storage.from('exchange-materials').createSignedUrl(mf.storage_path,3600).then(function(preview){
       if(!preview.error&&preview.data){mf.preview_url=preview.data.signedUrl;if(ui.tab==='exchange')renderExchange()}
      }).catch(function(err){console.warn('Не удалось получить превью файла:',err)});
