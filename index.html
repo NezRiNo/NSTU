@@ -1078,7 +1078,7 @@ async function publishExchange(){
   var ins=await sb.from('exchange_materials').insert({user_id:USER.id,author_name:accountDisplayName().slice(0,60)||'Студент',title:title.value.trim(),description:desc?desc.value.trim():'',subject_id:subject&&subject.value?subject.value:null,tag:tag.value}).select('*').single();
   if(ins.error)throw ins.error;material=ins.data;
   for(var i=0;i<files.length;i++){
-   var f=files[i],safe=f.name.replace(/[^a-zA-Zа-яА-ЯёЁ0-9._-]+/g,'_').slice(-180)||('file-'+i),path=USER.id+'/'+material.id+'/'+uid()+'-'+safe;
+   var f=files[i],ext=(String(f.name||'').match(/\.([a-zA-Z0-9]{1,12})$/)||[])[1]||'bin',base=String(f.name||'').replace(/\.[^.]*$/,'').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/_+/g,'_').replace(/^_+|_+$/g,'').slice(-100),safe=(base||'file')+'.'+ext.toLowerCase(),path=USER.id+'/'+material.id+'/'+uid()+'-'+safe;
    var up=await sb.storage.from('exchange-materials').upload(path,f,{upsert:false,contentType:f.type||exchangeMimeForName(f.name)});
    if(up.error)throw up.error;uploaded.push(path);
    var meta=await sb.from('exchange_material_files').insert({material_id:material.id,user_id:USER.id,storage_path:path,file_name:f.name.slice(0,240),mime_type:f.type||'application/octet-stream',size_bytes:f.size});
