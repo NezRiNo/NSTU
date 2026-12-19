@@ -816,6 +816,10 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
  .exchange-mode .exchange-card-title{font-size:13px}
 }
 @media(max-width:380px){.exchange-mode .exchange-file{gap:5px;padding:5px 6px}.exchange-mode .exchange-file-name{font-size:10px}}
+
+/* Счётчик скрытых вложений в компактной карточке */
+.exchange-mode .exchange-more-files{display:inline-flex;align-items:center;width:fit-content;margin-top:1px;padding:3px 8px;border:1px dashed var(--line);border-radius:8px;color:var(--mut);font-size:11px;font-weight:600;background:var(--bg)}
+@media(max-width:600px){.exchange-mode .exchange-more-files{font-size:10px;padding:3px 7px}}
 </style>
 </head>
 <body>
@@ -1059,6 +1063,7 @@ async function loadExchange(){
  }catch(e){EXCHANGE_ERROR=e&&e.message?e.message:'Не удалось загрузить публикации';EXCHANGE_LOADED=true}
  finally{EXCHANGE_LOADING=false;if(ui.tab==='exchange')renderExchange()}
 }
+function exchangeFilesCountLabel(n){var v=n%100;if(v>=11&&v<=14)return 'файлов';v=n%10;return v===1?'файл':v>=2&&v<=4?'файла':'файлов'}
 function exchangeResultsHtml(){
  var q=String(ui.q||'').trim().toLowerCase();
  var rows=EXCHANGE.filter(function(m){
@@ -1069,10 +1074,12 @@ function exchangeResultsHtml(){
  return rows.map(function(m){
   var sub=S.subjects.find(function(x){return x.id===m.subject_id}),own=USER&&m.user_id===USER.id;
   var authorLabel=ADMIN&&own?'<span class="exchange-author">'+icon('shield',13)+' Администратор</span>':'';
-  var files=(m.files||[]).map(function(f){
-   var isImage=/^image\//i.test(f.mime_type||''),preview=isImage&&f.preview_url;
+  var allFiles=m.files||[];
+  var files=allFiles.slice(0,2).map(function(f){
+   var isImage=/^image\\//i.test(f.mime_type||''),preview=isImage&&f.preview_url;
    return '<div class="exchange-file">'+(preview?'<a class="exchange-preview" href="'+esc(f.preview_url)+'" target="_blank" rel="noopener" aria-label="Открыть изображение"><img src="'+esc(f.preview_url)+'" alt="" loading="lazy"></a>':'<span class="exchange-file-icon">'+icon(isImage?'image':'document',18)+'</span>')+'<span class="exchange-file-name">'+esc(f.file_name)+' <small class="sub">('+mb(f.size_bytes)+')</small></span><button class="btn sm exchange-download" data-a="exchangeDownload" data-id="'+esc(f.id)+'" aria-label="Скачать '+esc(f.file_name)+'" title="Скачать">'+icon('download',16)+'<span class="bt">Скачать</span></button></div>';
   }).join('');
+  if(allFiles.length>2)files+='<div class="exchange-more-files">+'+(allFiles.length-2)+' '+exchangeFilesCountLabel(allFiles.length-2)+'</div>';
   var subjectColor=sub&&sub.color?sub.color:'var(--acc)',tag=m.tag?'<span class="exchange-tag" style="--exchange-tag-color:'+esc(subjectColor)+'">'+esc(m.tag)+'</span>':'';
   return '<article class="exchange-card" role="button" tabindex="0" data-a="exchangeView" data-id="'+esc(m.id)+'" aria-label="Открыть публикацию: '+esc(m.title)+'" style="--exchange-color:'+esc(subjectColor)+'"><div class="exchange-card-head"><div class="exchange-card-title">'+esc(m.title)+'</div><div class="exchange-card-meta">'+tag+(sub?'<span class="exchange-subject">'+esc(sub.name)+'</span>':'')+authorLabel+'<span class="exchange-date">'+fmtAppDate(m.created_at,{day:'numeric',month:'short'})+'</span></div></div>'+(m.description?'<div class="exchange-card-description">'+esc(m.description)+'</div>':'')+(files?'<div class="exchange-files">'+files+'</div>':'')+(own?'<div class="exchange-card-actions"><button class="btn sm dng" data-a="exchangeDelete" data-id="'+esc(m.id)+'">'+icon('trash',15)+'<span class="bt">Удалить публикацию</span></button></div>':'')+'</article>';
  }).join('');
