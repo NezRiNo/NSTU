@@ -746,6 +746,20 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 .exchange-mode .exchange-preview img{width:100%;height:100%;display:block;object-fit:cover}
 .exchange-mode .exchange-file-icon{width:40px;height:40px}
 @media(max-width:600px){.exchange-mode .exchange-preview{width:44px;height:42px}.exchange-mode .exchange-file-icon{width:32px;height:32px}}
+
+/* Обмен: интерактивные карточки в духе главного экрана */
+.exchange-mode .exchange-card{cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.exchange-mode .exchange-card:hover,.exchange-mode .exchange-card:focus-visible{background:var(--acc2);border-color:var(--acc);box-shadow:0 7px 22px rgba(25,30,38,.10);transform:translateY(-2px);outline:none}
+.exchange-mode .exchange-card:active{transform:translateY(0);transition-duration:.08s}
+.exchange-view-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.exchange-view-files{display:grid;gap:8px;margin-top:8px}
+.exchange-view-file{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:11px;background:var(--card);min-width:0}
+.exchange-view-file-info{display:grid;gap:3px;min-width:0;flex:1;overflow-wrap:anywhere;font-size:13px}
+.exchange-view-file-info small{color:var(--mut)}
+.exchange-view-image{width:88px;height:68px;flex:none;display:block;overflow:hidden;border-radius:8px;background:var(--bg)}
+.exchange-view-image img{width:100%;height:100%;object-fit:cover;display:block}
+@media(hover:none){.exchange-mode .exchange-card:hover{transform:none}}
+@media(max-width:520px){.exchange-view-image{width:68px;height:58px}.exchange-view-file{gap:7px;padding:7px}}
 </style>
 </head>
 <body>
@@ -1003,8 +1017,23 @@ function exchangeResultsHtml(){
    return '<div class="exchange-file">'+(preview?'<a class="exchange-preview" href="'+esc(f.preview_url)+'" target="_blank" rel="noopener" aria-label="Открыть изображение"><img src="'+esc(f.preview_url)+'" alt="" loading="lazy"></a>':'<span class="exchange-file-icon">'+icon(isImage?'image':'file-text',18)+'</span>')+'<span class="exchange-file-name">'+esc(f.file_name)+' <small class="sub">('+mb(f.size_bytes)+')</small></span><button class="btn sm exchange-download" data-a="exchangeDownload" data-id="'+esc(f.id)+'" aria-label="Скачать '+esc(f.file_name)+'" title="Скачать">'+icon('download',16)+'<span class="bt">Скачать</span></button></div>';
   }).join('');
   var subjectColor=sub&&sub.color?sub.color:'var(--acc)',tag=m.tag?'<span class="exchange-tag" style="--exchange-tag-color:'+esc(subjectColor)+'">'+esc(m.tag)+'</span>':'';
-  return '<article class="exchange-card" style="--exchange-color:'+esc(subjectColor)+'"><div class="exchange-card-head"><div class="exchange-card-title">'+esc(m.title)+'</div><div class="exchange-card-meta">'+tag+(sub?'<span class="exchange-subject">'+esc(sub.name)+'</span>':'')+authorLabel+'<span class="exchange-date">'+fmtAppDate(m.created_at,{day:'numeric',month:'short'})+'</span></div></div>'+(m.description?'<div class="exchange-card-description">'+esc(m.description)+'</div>':'')+(files?'<div class="exchange-files">'+files+'</div>':'')+(own?'<div class="exchange-card-actions"><button class="btn sm dng" data-a="exchangeDelete" data-id="'+esc(m.id)+'">'+icon('trash',15)+'<span class="bt">Удалить публикацию</span></button></div>':'')+'</article>';
+  return '<article class="exchange-card" role="button" tabindex="0" data-a="exchangeView" data-id="'+esc(m.id)+'" aria-label="Открыть публикацию: '+esc(m.title)+'" style="--exchange-color:'+esc(subjectColor)+'"><div class="exchange-card-head"><div class="exchange-card-title">'+esc(m.title)+'</div><div class="exchange-card-meta">'+tag+(sub?'<span class="exchange-subject">'+esc(sub.name)+'</span>':'')+authorLabel+'<span class="exchange-date">'+fmtAppDate(m.created_at,{day:'numeric',month:'short'})+'</span></div></div>'+(m.description?'<div class="exchange-card-description">'+esc(m.description)+'</div>':'')+(files?'<div class="exchange-files">'+files+'</div>':'')+(own?'<div class="exchange-card-actions"><button class="btn sm dng" data-a="exchangeDelete" data-id="'+esc(m.id)+'">'+icon('trash',15)+'<span class="bt">Удалить публикацию</span></button></div>':'')+'</article>';
  }).join('');
+}
+function openExchangeView(id){
+ var m=EXCHANGE.find(function(x){return x.id===id});if(!m)return;
+ var sub=S.subjects.find(function(x){return x.id===m.subject_id}),own=USER&&m.user_id===USER.id;
+ var subjectColor=sub&&sub.color?sub.color:'var(--acc)';
+ var files=(m.files||[]).map(function(f){
+  var isImage=/^image\\//i.test(f.mime_type||''),preview=isImage&&f.preview_url;
+  return '<div class="exchange-view-file">'+(preview?'<a class="exchange-view-image" href="'+esc(f.preview_url)+'" target="_blank" rel="noopener"><img src="'+esc(f.preview_url)+'" alt="'+esc(f.file_name)+'"></a>':'<span class="exchange-file-icon">'+icon(isImage?'image':'file-text',20)+'</span>')+'<div class="exchange-view-file-info"><b>'+esc(f.file_name)+'</b><small>'+mb(f.size_bytes)+'</small></div><button class="btn sm" data-a="exchangeDownload" data-id="'+esc(f.id)+'" aria-label="Скачать">'+icon('download',16)+'</button></div>';
+ }).join('');
+ $('dViewH').textContent=m.title;
+ $('dViewB').innerHTML='<div class="exchange-view-meta">'+(m.tag?'<span class="exchange-tag" style="--exchange-tag-color:'+esc(subjectColor)+'">'+esc(m.tag)+'</span>':'')+(sub?'<span class="chip">'+esc(sub.name)+'</span>':'')+(ADMIN&&own?'<span class="exchange-author">'+icon('shield',13)+' Администратор</span>':'')+'<span class="sub">'+fmtAppDate(m.created_at,{day:'numeric',month:'long',year:'numeric'})+'</span></div>'+
+ (m.description?'<div class="vdesc">'+esc(m.description).replace(/\\n/g,'<br>')+'</div>':'<div class="sub">Описание не добавлено</div>')+
+ (files?'<div><div class="vsec">Прикреплённые файлы ('+(m.files||[]).length+')</div><div class="exchange-view-files">'+files+'</div></div>':'<div class="sub">Файлы не прикреплены</div>');
+ $('dViewF').innerHTML=(own?'<button class="btn dng" data-a="exchangeDelete" data-id="'+esc(m.id)+'">'+icon('trash',15)+'<span class="bt">Удалить публикацию</span></button>':'')+'<button class="btn" data-a="close" data-t="dView">Закрыть</button>';
+ $('dView').showModal();
 }
 function drawExchangeResults(){var el=$('exchangeResults');if(el)el.innerHTML=exchangeResultsHtml()}
 function renderExchange(){
@@ -3249,6 +3278,7 @@ document.addEventListener('click',function(e){
   if(!ADMIN&&/^(newTask|editTask|newSub|editSub|saveTask|saveSub|delTask|delSub|newBook|editBook|saveBook|delBook|addLes|rmLes|newLink|editLink|saveLink|delLink|newTeach|editTeach|saveTeach|delTeach|addCons|rmCons|tsub|newEv|editEv|saveEv|delEv|rmEF|newLecture|editLecture|saveLecture|delLecture|rmLectureFile|createLectureFolder|saveLectureFolder|renameLectureFolder|removeLectureFolder)$/.test(a))return;
   if(a==='sub'){if($('dDisc').open)$('dDisc').close();ui.sub=id;ui.q='';$('q').value='';ui.fx='casc';render()}
   else if(a==='tab'){var ot=TABORDER.indexOf(ui.tab);ui.tab=id==='mat'?(ui.lastMat||'books'):id;if(ui.tab==='books'||ui.tab==='links'||ui.tab==='lectures')ui.lastMat=ui.tab;if(ui.tab==='exchange'){ui.q='';$('q').value='';ui.sub='all';ui.day='';}var nt=TABORDER.indexOf(ui.tab);if(nt!==ot){ui.fx='slide';ui.dx=nt>ot?16:-16}else ui.fx='casc';render()}
+  else if(a==='exchangeView'){openExchangeView(id)}
   else if(a==='exchangeForm'){ui.exchangeForm=!ui.exchangeForm;render()}
   else if(a==='exchangePublish'){publishExchange()}
   else if(a==='exchangeDelete'){deleteExchangeMaterial(id)}
