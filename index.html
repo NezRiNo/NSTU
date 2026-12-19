@@ -760,6 +760,9 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 .exchange-view-image img{width:100%;height:100%;object-fit:cover;display:block}
 @media(hover:none){.exchange-mode .exchange-card:hover{transform:none}}
 @media(max-width:520px){.exchange-view-image{width:68px;height:58px}.exchange-view-file{gap:7px;padding:7px}}
+
+/* Обмен материалами: очередь файлов */
+.exchange-upload{display:grid;gap:9px}.exchange-drop{display:flex!important;align-items:center;justify-content:center;gap:12px;min-height:76px;border:1.5px dashed var(--acc)!important;background:var(--acc2);color:var(--ink);border-radius:13px!important;transition:border-color .18s,transform .18s,background .18s}.exchange-drop:hover{transform:translateY(-1px);border-style:solid!important}.exchange-drop>svg{color:var(--acc);flex:none}.exchange-drop>span{display:grid;gap:2px;text-align:left}.exchange-drop b{font-size:14px;color:var(--ink)}.exchange-drop small{font-size:12px;color:var(--mut)}.exchange-file-queue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.exchange-queue-empty{grid-column:1/-1;padding:11px 12px;border:1px dashed var(--line);border-radius:11px;color:var(--mut);font-size:12px;text-align:center}.exchange-picked-file{display:flex;align-items:center;gap:9px;min-width:0;padding:9px;background:var(--bg);border:1px solid var(--line);border-radius:12px;transition:border-color .16s,background .16s}.exchange-picked-file:hover{border-color:var(--acc);background:var(--acc2)}.exchange-picked-icon{position:relative;width:40px;height:44px;display:grid;place-items:center;flex:none;border-radius:9px;background:var(--card);color:var(--acc);border:1px solid var(--line)}.exchange-picked-icon small{position:absolute;bottom:2px;right:3px;font-size:7px;font-weight:800;letter-spacing:.02em;background:var(--card);padding:0 2px;border-radius:3px}.exchange-picked-icon.is-image{color:var(--ok)}.exchange-picked-info{display:grid;gap:3px;min-width:0;flex:1}.exchange-picked-info b{font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.exchange-picked-info small{font-size:11px;color:var(--mut)}.exchange-picked-remove{width:26px;height:26px;flex:none;border:0;border-radius:8px;background:var(--card);color:var(--bad);font-size:19px;line-height:1}.exchange-picked-remove:hover{background:var(--bad);color:white}@media(max-width:520px){.exchange-file-queue{grid-template-columns:minmax(0,1fr)}.exchange-picked-file{padding:8px}}
 </style>
 </head>
 <body>
@@ -867,6 +870,7 @@ async function syncPendingTaskCompletions(){
 }
 var S={subjects:[],tasks:[],books:[],links:[],teachers:[],events:[],lectures:[],lectureFolders:[],trash:[],cfg:{}},SESSION_EVENTS=[],sessionEdit=null,sessionBusy=false;
 var EXCHANGE=[],EXCHANGE_LOADED=false,EXCHANGE_LOADING=false,EXCHANGE_ERROR='';
+var EXCHANGE_SELECTED_FILES=[];
 var ui={sub:'all',flt:'active',tab:'tasks',q:'',editT:null,editS:null,editB:null,fx:'casc',lecFoldersHidden:false,lecListHidden:false};
 try{var lsh=JSON.parse(localStorage.getItem('uchyoba-lec-sections')||'{}');ui.lecFoldersHidden=!!lsh.folders;ui.lecListHidden=!!lsh.lectures}catch(e){}
 var $=function(i){return document.getElementById(i)};
@@ -1040,13 +1044,26 @@ function renderExchange(){
  if(!USER){$('main').innerHTML='<div class="empty"><b>Обмен материалами доступен после входа</b>Войдите в аккаунт НГТУ+, чтобы просматривать публикации и делиться файлами.<div style="margin-top:14px"><button class="btn pri" data-a="auth">'+icon('login',16)+'<span class="bt">Войти</span></button></div></div>';return}
  if(!EXCHANGE_LOADED){$('main').innerHTML='<div class="empty">Загружаем материалы…</div>';loadExchange();return}
  if(EXCHANGE_ERROR){$('main').innerHTML='<div class="empty"><b>Не удалось загрузить обмен материалами</b>'+esc(EXCHANGE_ERROR)+'<div style="margin-top:12px"><button class="btn" data-a="exchangeReload">Повторить</button></div></div>';return}
- var form=ui.exchangeForm?'<section class="exchange-form"><b>Новая публикация</b><label>Название<input id="exchangeTitle" maxlength="140" placeholder="Например, конспект по физике"></label><label>Дисциплина<select id="exchangeSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('')+'</select></label><label>Тип материала<select id="exchangeTag" required><option value="">Выберите тип</option><option value="Лекция">Лекция</option><option value="Ответы">Ответы</option><option value="Задачи">Задачи</option><option value="Учебный материал">Учебный материал</option></select></label><label>Описание<textarea id="exchangeDescription" maxlength="2000" placeholder="Кратко опишите содержимое"></textarea></label><div><label class="drop" for="exchangeFiles">'+icon('document',18)+' Выбрать файлы (до 5, до 50 МБ каждый)</label><input id="exchangeFiles" type="file" multiple hidden><div class="sub" id="exchangeFileNames" style="margin-top:4px">Файлы не выбраны</div></div><div class="exchange-toolbar"><button class="btn" data-a="exchangeForm">Отмена</button><button class="btn pri" data-a="exchangePublish">'+icon('download',16)+'<span class="bt">Опубликовать</span></button></div></section>':'';
+ var form=ui.exchangeForm?'<section class="exchange-form"><b>Новая публикация</b><label>Название<input id="exchangeTitle" maxlength="140" placeholder="Например, конспект по физике"></label><label>Дисциплина<select id="exchangeSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('')+'</select></label><label>Тип материала<select id="exchangeTag" required><option value="">Выберите тип</option><option value="Лекция">Лекция</option><option value="Ответы">Ответы</option><option value="Задачи">Задачи</option><option value="Учебный материал">Учебный материал</option></select></label><label>Описание<textarea id="exchangeDescription" maxlength="2000" placeholder="Кратко опишите содержимое"></textarea></label><div class="exchange-upload"><label class="drop exchange-drop" for="exchangeFiles">'+icon('upload-cloud',20)+'<span><b>Добавить файлы</b><small>До 5 файлов · до 50 МБ каждый</small></span></label><input id="exchangeFiles" type="file" multiple hidden><div id="exchangeFileQueue" class="exchange-file-queue" aria-live="polite"></div></div><div class="exchange-toolbar"><button class="btn" data-a="exchangeForm">Отмена</button><button class="btn pri" data-a="exchangePublish">'+icon('download',16)+'<span class="bt">Опубликовать</span></button></div></section>':'';
  $('main').innerHTML='<div class="exchange-toolbar"><button class="btn pri" data-a="exchangeForm">'+icon('plus',16)+'<span class="bt">Добавить материал</span></button></div>'+form+'<div id="exchangeResults">'+exchangeResultsHtml()+'</div>';
+}
+function exchangeFileExt(name){var m=String(name||'').split('.').pop();return m&&m!==name?m.slice(0,5).toUpperCase():'FILE'}
+function drawExchangeFileQueue(){
+ var box=$('exchangeFileQueue');if(!box)return;
+ if(!EXCHANGE_SELECTED_FILES.length){box.innerHTML='<div class="exchange-queue-empty">Файлы ещё не добавлены</div>';return}
+ box.innerHTML=EXCHANGE_SELECTED_FILES.map(function(f,i){var image=/^image\//i.test(f.type||''),ext=exchangeFileExt(f.name);return '<div class="exchange-picked-file"><span class="exchange-picked-icon '+(image?'is-image':'')+'">'+icon(image?'image':'file-text',20)+'<small>'+esc(ext)+'</small></span><span class="exchange-picked-info"><b title="'+esc(f.name)+'">'+esc(f.name)+'</b><small>'+mb(f.size)+(image?' · изображение':'')+'</small></span><button type="button" class="exchange-picked-remove" data-a="exchangeFileRemove" data-id="'+i+'" aria-label="Убрать '+esc(f.name)+'" title="Убрать файл">×</button></div>'}).join('');
+}
+function addExchangeFiles(list){
+ var incoming=Array.prototype.slice.call(list||[]),added=0;
+ incoming.forEach(function(f){if(EXCHANGE_SELECTED_FILES.length>=5)return;var duplicate=EXCHANGE_SELECTED_FILES.some(function(x){return x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified});if(!duplicate){EXCHANGE_SELECTED_FILES.push(f);added++}});
+ if(incoming.length>added&&EXCHANGE_SELECTED_FILES.length>=5)toast('Можно добавить не более 5 файлов');
+ else if(incoming.length>added)toast('Повторяющийся файл уже добавлен');
+ drawExchangeFileQueue();
 }
 async function publishExchange(){
  if(!USER||!sb){toast('Сначала войдите в аккаунт');return}
  var title=$('exchangeTitle'),subject=$('exchangeSubject'),tag=$('exchangeTag'),desc=$('exchangeDescription'),input=$('exchangeFiles');
- var files=[].slice.call(input&&input.files||[]);
+ var files=EXCHANGE_SELECTED_FILES.slice();
  if(!title||title.value.trim().length<2){toast('Введите название материала');return}
  if(!tag||!['Лекция','Ответы','Задачи','Учебный материал'].includes(tag.value)){toast('Выберите тип материала');return}
  if(!files.length){toast('Прикрепите хотя бы один файл');return}
@@ -1063,7 +1080,7 @@ async function publishExchange(){
    var meta=await sb.from('exchange_material_files').insert({material_id:material.id,user_id:USER.id,storage_path:path,file_name:f.name.slice(0,240),mime_type:f.type||'application/octet-stream',size_bytes:f.size});
    if(meta.error)throw meta.error;
   }
-  toast('Материал опубликован');ui.exchangeForm=false;ui.q='';$('q').value='';EXCHANGE_LOADED=false;await loadExchange();
+  toast('Материал опубликован');EXCHANGE_SELECTED_FILES=[];ui.exchangeForm=false;ui.q='';$('q').value='';EXCHANGE_LOADED=false;await loadExchange();
  }catch(e){
   if(uploaded.length)await sb.storage.from('exchange-materials').remove(uploaded);
   if(material)await sb.from('exchange_materials').delete().eq('id',material.id);
@@ -3267,7 +3284,7 @@ document.addEventListener('keydown',function(e){
 });
 document.addEventListener('click',function(e){
  var card=e.target.closest&&e.target.closest('.exchange-card[data-a="exchangeView"]');
- if(!card||e.target.closest('button,a,[data-a="exchangeDownload],[data-a="exchangeDelete"]'))return;
+ if(!card||e.target.closest('button,a,[data-a="exchangeDownload"],[data-a="exchangeDelete"]'))return;
  e.preventDefault();e.stopPropagation();
  try{openExchangeView(card.getAttribute('data-id'))}
  catch(err){console.error('Не удалось открыть публикацию',err);toast('Не удалось открыть публикацию')}
@@ -3290,7 +3307,8 @@ document.addEventListener('click',function(e){
   if(a==='sub'){if($('dDisc').open)$('dDisc').close();ui.sub=id;ui.q='';$('q').value='';ui.fx='casc';render()}
   else if(a==='tab'){var ot=TABORDER.indexOf(ui.tab);ui.tab=id==='mat'?(ui.lastMat||'books'):id;if(ui.tab==='books'||ui.tab==='links'||ui.tab==='lectures')ui.lastMat=ui.tab;if(ui.tab==='exchange'){ui.q='';$('q').value='';ui.sub='all';ui.day='';}var nt=TABORDER.indexOf(ui.tab);if(nt!==ot){ui.fx='slide';ui.dx=nt>ot?16:-16}else ui.fx='casc';render()}
   else if(a==='exchangeView'){openExchangeView(id)}
-  else if(a==='exchangeForm'){ui.exchangeForm=!ui.exchangeForm;render()}
+  else if(a==='exchangeFileRemove'){var fi=Number(id);if(Number.isInteger(fi)&&fi>=0&&fi<EXCHANGE_SELECTED_FILES.length){EXCHANGE_SELECTED_FILES.splice(fi,1);drawExchangeFileQueue()}}
+  else if(a==='exchangeForm'){if(ui.exchangeForm)EXCHANGE_SELECTED_FILES=[];ui.exchangeForm=!ui.exchangeForm;render();if(ui.exchangeForm)drawExchangeFileQueue()}
   else if(a==='exchangePublish'){publishExchange()}
   else if(a==='exchangeDelete'){deleteExchangeMaterial(id)}
   else if(a==='exchangeDownload'){downloadExchangeFile(id)}
@@ -3485,7 +3503,7 @@ document.addEventListener('change',function(e){
   if(e.target.id==='lectureSubjectFilter'){ui.lecFilter=e.target.value;if(lectureFolderView&&ui.lecFilter!=='all'&&lectureFolderInfo(lectureFolderView).sid!==ui.lecFilter)lectureFolderView='';renderLectures();return}
   if(e.target.id==='lectureFolderSubject'){drawFolderLectureChoices(e.target.value,[]);return}
   if(e.target.id==='lecSub'){var fs=$('lecFolder'),old=fs?fs.value:'';if(fs)fs.innerHTML=lectureFolderSelect(e.target.value,old);return}
-  if(e.target.id==='exchangeFiles'){var names=[].map.call(e.target.files||[],function(f){return f.name+' · '+mb(f.size)});var out=$('exchangeFileNames');if(out)out.textContent=names.join(' · ')||'Файлы не выбраны';return}
+  if(e.target.id==='exchangeFiles'){addExchangeFiles(e.target.files);e.target.value='';return}
   if(e.target.id==='tFile'){addFiles(e.target.files);e.target.value=''}
   if(e.target.id==='bkFile'){
     var bf=e.target.files[0];e.target.value='';if(!bf)return;
