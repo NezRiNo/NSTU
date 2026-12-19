@@ -1076,7 +1076,7 @@ function exchangeResultsHtml(){
   var authorLabel=ADMIN&&own?'<span class="exchange-author">'+icon('shield',13)+' Администратор</span>':'';
   var allFiles=m.files||[];
   var files=allFiles.slice(0,2).map(function(f){
-   var isImage=/^image\\//i.test(f.mime_type||''),preview=isImage&&f.preview_url;
+   var isImage=/^image\//i.test(f.mime_type||''),preview=isImage&&f.preview_url;
    return '<div class="exchange-file">'+(preview?'<a class="exchange-preview" href="'+esc(f.preview_url)+'" target="_blank" rel="noopener" aria-label="Открыть изображение"><img src="'+esc(f.preview_url)+'" alt="" loading="lazy"></a>':'<span class="exchange-file-icon">'+icon(isImage?'image':'document',18)+'</span>')+'<span class="exchange-file-name">'+esc(f.file_name)+' <small class="sub">('+mb(f.size_bytes)+')</small></span><button class="btn sm exchange-download" data-a="exchangeDownload" data-id="'+esc(f.id)+'" aria-label="Скачать '+esc(f.file_name)+'" title="Скачать">'+icon('download',16)+'<span class="bt">Скачать</span></button></div>';
   }).join('');
   if(allFiles.length>2)files+='<div class="exchange-more-files">+'+(allFiles.length-2)+' '+exchangeFilesCountLabel(allFiles.length-2)+'</div>';
