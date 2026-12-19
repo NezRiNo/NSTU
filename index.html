@@ -3119,6 +3119,7 @@ function saveGradeModal(mode){
 }
 function loadSiteLogo(file){if(!file)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>2*1024*1024){toast('Выберите PNG, JPG или WebP до 2 МБ');return}var im=new Image(),url=URL.createObjectURL(file);im.onload=function(){var c=document.createElement('canvas'),z=160;c.width=c.height=z;var x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(url);siteLogoDraft=c.toDataURL('image/jpeg',.84);var p=document.querySelector('.acc-logo-preview');if(p)p.innerHTML='<img src="'+siteLogoDraft+'" alt="">'};im.onerror=function(){URL.revokeObjectURL(url);toast('Не удалось открыть логотип')};im.src=url}
 async function afterAuth(){
+  EXCHANGE=[];EXCHANGE_LOADED=false;EXCHANGE_LOADING=false;EXCHANGE_ERROR='';
   ADMIN=false;
   if(USER&&sb){var r=await sb.rpc('is_admin');ADMIN=!!(r&&!r.error&&r.data===true)}
   OWNER=false;if(ADMIN){var r2=await sb.rpc('is_owner');OWNER=!!(r2&&!r2.error&&r2.data===true)}
