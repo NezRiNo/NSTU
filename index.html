@@ -3265,6 +3265,13 @@ document.addEventListener('keydown',function(e){
  var card=e.target.closest&&e.target.closest('.exchange-card[data-a="exchangeView"]');
  if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openExchangeView(card.dataset.id)}
 });
+document.addEventListener('click',function(e){
+ var card=e.target.closest&&e.target.closest('.exchange-card[data-a="exchangeView"]');
+ if(!card||e.target.closest('button,a,[data-a="exchangeDownload],[data-a="exchangeDelete"]'))return;
+ e.preventDefault();e.stopPropagation();
+ try{openExchangeView(card.getAttribute('data-id'))}
+ catch(err){console.error('Не удалось открыть публикацию',err);toast('Не удалось открыть публикацию')}
+},true);
 /* ---------- события ---------- */
 document.addEventListener('click',function(e){
   if(e.target.closest('.grip'))return;
