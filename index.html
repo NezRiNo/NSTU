@@ -3261,6 +3261,10 @@ function setXmasMode(enabled){
 }
 function toggleXmasMode(){setXmasMode(!document.documentElement.classList.contains('nstu-xmas'))}
 
+document.addEventListener('keydown',function(e){
+ var card=e.target.closest&&e.target.closest('.exchange-card[data-a="exchangeView"]');
+ if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openExchangeView(card.dataset.id)}
+});
 /* ---------- события ---------- */
 document.addEventListener('click',function(e){
   if(e.target.closest('.grip'))return;
