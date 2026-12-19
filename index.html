@@ -3103,7 +3103,7 @@ document.addEventListener('click',function(e){
   else if(a==='trclear'){if(!armed){armed=true;el.textContent='Точно очистить?';return}armed=false;trPurge(S.trash.slice())}
   else if(a==='logload')loadLog();
   else if(a==='thgen')genThumbs();
-  else if(a==='fabAdd'){var fm={tasks:openTask,books:openBook,links:openLink,teachers:openTeach,events:openEv,lectures:openLecture}[ui.tab];if(fm)fm()}
+  else if(a==='fabAdd'){if(ui.tab==='tasks'&&ui.flt==='session'){if(ADMIN)openSessionForm(null,ui.day);return}var fm={tasks:openTask,books:openBook,links:openLink,teachers:openTeach,events:openEv,lectures:openLecture}[ui.tab];if(fm)fm()}
   else if(a==='sopen'){openSearch()}
   else if(a==='searchClose')closeSearch()
   else if(a==='searchFilter'){searchFilter=id;renderSearchModal()}
