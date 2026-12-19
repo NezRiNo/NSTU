@@ -1,4 +1,4 @@
-const C='nstu-plus-v69';
+const C='nstu-plus-v70';
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./manifest.json','./icon-nstu.png'])}).then(function(){return self.skipWaiting()}));
 });
