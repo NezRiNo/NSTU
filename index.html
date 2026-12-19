@@ -698,6 +698,23 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 .exchange-mode .exchange-form input,.exchange-mode .exchange-form select,.exchange-mode .exchange-form textarea{min-height:38px;padding:8px 10px}
 .exchange-mode .exchange-form textarea{min-height:64px}
 @media(max-width:520px){.exchange-mode .exchange-toolbar>.btn{width:auto;max-width:100%}.exchange-mode .exchange-form{padding:10px}.exchange-mode .exchange-form .exchange-toolbar{gap:6px}.exchange-mode .exchange-form .exchange-toolbar .btn{flex:1;min-width:0}}
+
+/* Карточки обмена — аккуратная иерархия, без раскрытия email */
+.exchange-card{position:relative;overflow:hidden;padding:15px 16px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 88%,var(--acc) 12%));box-shadow:var(--sh)}
+.exchange-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--acc);opacity:.75}
+.exchange-card-head{display:grid;gap:7px;min-width:0}.exchange-card-title{font-size:15px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.exchange-card-meta{display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.exchange-subject{padding:3px 8px;border-radius:8px;background:var(--acc2);color:var(--acc);font-weight:600}
+.exchange-author{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:600}
+.exchange-date{color:var(--mut)}
+.exchange-card-description{margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.exchange-files{margin-top:11px;border-top:1px solid var(--line)}
+.exchange-file{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}
+.exchange-file-icon{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:9px;background:var(--acc2);color:var(--acc)}
+.exchange-file-name{min-width:0;overflow-wrap:anywhere;flex:1;font-size:13px}.exchange-file-name small{white-space:nowrap}
+.exchange-download{flex:none}
+.exchange-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:600px){.exchange-card{padding:12px 13px;border-radius:13px}.exchange-file{gap:7px}.exchange-file-name{font-size:12px}.exchange-download{min-width:36px}}
 </style>
 </head>
 <body>
@@ -939,8 +956,10 @@ function exchangeResultsHtml(){
  if(!rows.length)return '<div class="empty"><b>Материалы не найдены</b>Попробуйте изменить поиск или фильтры.</div>';
  return rows.map(function(m){
   var sub=S.subjects.find(function(x){return x.id===m.subject_id}),own=USER&&m.user_id===USER.id;
-  var files=(m.files||[]).map(function(f){return '<div class="exchange-file"><span>'+icon('document',17)+' '+esc(f.file_name)+' <small class="sub">('+mb(f.size_bytes)+')</small></span><button class="btn sm" data-a="exchangeDownload" data-id="'+esc(f.id)+'" aria-label="Скачать '+esc(f.file_name)+'" title="Скачать">'+icon('download',16)+'<span class="bt">Скачать</span></button></div>'}).join('');
-  return '<article class="exchange-card"><div class="exchange-card-title">'+esc(m.title)+'</div><div class="exchange-meta" style="margin-top:5px"><span>'+(sub?esc(sub.name):'Без дисциплины')+'</span><span>'+esc(m.author_name||'Студент')+'</span><span>'+fmtAppDate(m.created_at,{day:'numeric',month:'short'})+'</span></div>'+(m.description?'<div class="desc" style="display:block;margin-top:8px">'+esc(m.description)+'</div>':'')+files+(own?'<div class="exchange-card-actions"><button class="btn sm dng" data-a="exchangeDelete" data-id="'+esc(m.id)+'">'+icon('trash',15)+'<span class="bt">Удалить публикацию</span></button></div>':'')+'</article>';
+  var author=ADMIN&&own?'Администратор':String(m.author_name||'Студент').trim();
+  if(author.indexOf('@')>=0)author='Студент';
+  var files=(m.files||[]).map(function(f){return '<div class="exchange-file"><span class="exchange-file-icon">'+icon('document',18)+'</span><span class="exchange-file-name">'+esc(f.file_name)+' <small class="sub">('+mb(f.size_bytes)+')</small></span><button class="btn sm exchange-download" data-a="exchangeDownload" data-id="'+esc(f.id)+'" aria-label="Скачать '+esc(f.file_name)+'" title="Скачать">'+icon('download',16)+'<span class="bt">Скачать</span></button></div>'}).join('');
+  return '<article class="exchange-card"><div class="exchange-card-head"><div class="exchange-card-title">'+esc(m.title)+'</div><div class="exchange-card-meta">'+(sub?'<span class="exchange-subject">'+esc(sub.name)+'</span>':'')+'<span class="exchange-author">'+icon(ADMIN&&own?'shield':'user',13)+' '+esc(author)+'</span><span class="exchange-date">'+fmtAppDate(m.created_at,{day:'numeric',month:'short'})+'</span></div></div>'+(m.description?'<div class="exchange-card-description">'+esc(m.description)+'</div>':'')+(files?'<div class="exchange-files">'+files+'</div>':'')+(own?'<div class="exchange-card-actions"><button class="btn sm dng" data-a="exchangeDelete" data-id="'+esc(m.id)+'">'+icon('trash',15)+'<span class="bt">Удалить публикацию</span></button></div>':'')+'</article>';
  }).join('');
 }
 function drawExchangeResults(){var el=$('exchangeResults');if(el)el.innerHTML=exchangeResultsHtml()}
