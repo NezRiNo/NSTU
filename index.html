@@ -1043,25 +1043,41 @@ async function loadExchange(){
  if(!USER||!sb){EXCHANGE=[];EXCHANGE_LOADED=true;EXCHANGE_LOADING=false;return}
  if(EXCHANGE_LOADING)return;
  EXCHANGE_LOADING=true;EXCHANGE_ERROR='';
+ var timer;
  try{
-  var r=await sb.from('exchange_materials').select('*').order('created_at',{ascending:false});
+  var timeout=new Promise(function(_,reject){timer=setTimeout(function(){reject(new Error('Сервер не ответил за 20 секунд. Проверьте соединение и попробуйте ещё раз.'))},20000)});
+  var dataPromise=Promise.all([
+   sb.from('exchange_materials').select('*').order('created_at',{ascending:false}),
+   sb.from('exchange_material_files').select('*').order('created_at')
+  ]);
+  var results=await Promise.race([dataPromise,timeout]);
+  clearTimeout(timer);
+  var r=results[0],f=results[1];
   if(r.error)throw r.error;
-  var f=await sb.from('exchange_material_files').select('*').order('created_at');
   if(f.error)throw f.error;
   EXCHANGE=(r.data||[]).map(function(m){return Object.assign({},m,{files:(f.data||[]).filter(function(x){return x.material_id===m.id})})});
-  for(var mi=0;mi<EXCHANGE.length;mi++){
-   var mfiles=EXCHANGE[mi].files||[];
-   for(var fi=0;fi<mfiles.length;fi++){
-    var mf=mfiles[fi];
-    if(/^image\//i.test(mf.mime_type||'')){
-     var preview=await sb.storage.from('exchange-materials').createSignedUrl(mf.storage_path,3600);
-     if(!preview.error&&preview.data)mf.preview_url=preview.data.signedUrl;
-    }
-   }
-  }
   EXCHANGE_LOADED=true;
- }catch(e){EXCHANGE_ERROR=e&&e.message?e.message:'Не удалось загрузить публикации';EXCHANGE_LOADED=true}
- finally{EXCHANGE_LOADING=false;if(ui.tab==='exchange')renderExchange()}
+  /* Превью загружаются отдельно: задержка Storage не блокирует появление карточек. */
+  var previewJobs=[];
+  EXCHANGE.forEach(function(m){
+   (m.files||[]).forEach(function(mf){
+    if(/^image\\//i.test(mf.mime_type||'')){
+     var job=sb.storage.from('exchange-materials').createSignedUrl(mf.storage_path,3600).then(function(preview){
+      if(!preview.error&&preview.data){mf.preview_url=preview.data.signedUrl;if(ui.tab==='exchange')renderExchange()}
+     }).catch(function(err){console.warn('Не удалось получить превью файла:',err)});
+     previewJobs.push(job);
+    }
+   });
+  });
+  Promise.all(previewJobs).catch(function(err){console.warn('Ошибка загрузки превью:',err)});
+ }catch(e){
+  if(timer)clearTimeout(timer);
+  EXCHANGE_ERROR=e&&e.message?e.message:'Не удалось загрузить публикации';
+  EXCHANGE_LOADED=true;
+ }finally{
+  EXCHANGE_LOADING=false;
+  if(ui.tab==='exchange')renderExchange();
+ }
 }
 function exchangeFilesCountLabel(n){var v=n%100;if(v>=11&&v<=14)return 'файлов';v=n%10;return v===1?'файл':v>=2&&v<=4?'файла':'файлов'}
 function exchangeResultsHtml(){
