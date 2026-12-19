@@ -819,7 +819,7 @@ async function load(){
   S.books=live(c.data,'book','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,author:r.author,kind:r.kind,file:r.file||{},draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
   S.links=live(d.data,'link','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,url:r.url,desc:r.descr,cat:r.category,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
   S.teachers=e2.error?[]:live(e2.data,'teacher','name').map(function(r){return {id:r.id,name:r.name,dept:r.dept,email:r.email,phone:r.phone,room:r.room,consult:r.consult,notes:r.notes,subject_ids:r.subject_ids||[],consults:r.consults||[]}});
-  S.events=e3.error?[]:live(e3.data,'event','title').map(function(r){return {id:r.id,kind:({'Олимпиада':'Олимпиада','Конкурс':'Мероприятие','Собрание':'Мероприятие','Лекция':'Мероприятие','Объявление':(r.subject_id?'Учебное':'Другое'),'Мероприятие':'Мероприятие','Учебное':'Учебное','Другое':'Другое'}[r.kind]||'Другое'),title:r.title,desc:r.descr,start:r.start_at?toLocal(new Date(r.start_at)):'',place:r.place,regDeadline:r.reg_deadline?toLocal(new Date(r.reg_deadline)):'',regUrl:r.reg_url,sid:r.subject_id,files:r.files||[],pinned:!!r.pinned,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
+  S.events=e3.error?[]:live(e3.data,'event','title').map(function(r){var dates=Array.isArray(r.event_dates)&&r.event_dates.length?r.event_dates.map(function(x){return toLocal(new Date(x))}):(r.start_at?[toLocal(new Date(r.start_at))]:[]);return {id:r.id,kind:({'Олимпиада':'Олимпиада','Конкурс':'Мероприятие','Собрание':'Мероприятие','Лекция':'Мероприятие','Объявление':(r.subject_id?'Учебное':'Другое'),'Мероприятие':'Мероприятие','Учебное':'Учебное','Другое':'Другое'}[r.kind]||'Другое'),title:r.title,desc:r.descr,start:r.start_at?toLocal(new Date(r.start_at)):'',dates:dates,place:r.place,regDeadline:r.reg_deadline?toLocal(new Date(r.reg_deadline)):'',regUrl:r.reg_url,sid:r.subject_id,files:r.files||[],pinned:!!r.pinned,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
   GOING_N=(!e4.error&&e4.data)?e4.data:{};
   S.lectures=live(e5.data,'lecture','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,desc:r.descr||'',teacher:r.teacher||'',date:r.lecture_date||'',links:r.links||[],files:r.files||[],folder:r.folder_name||'',folderSid:r.folder_subject_id||r.subject_id,draft:!!r.draft,publishAt:r.publish_at||'',archived:!!r.archived}});
   S.lectureFolders=e6.data||[];
@@ -1023,7 +1023,7 @@ function searchRows(){
   S.lectures.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid),txt=[x.title,x.desc,x.teacher,sj?sj.name:'',x.folder||''].join(' ');if(txt.toLowerCase().indexOf(q)>=0||dateSearchMatch(x.date,q))rows.push({kind:'lectures',id:x.id,title:x.title,meta:'Лекции'+(sj?' · '+sj.name:'')+(x.teacher?' · '+x.teacher:'')+(x.date?' · '+fdt(x.date):''),icon:'▤',date:x.date||''})});
   S.books.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid),txt=[x.title,x.author,x.kind,sj?sj.name:''].join(' ');if(txt.toLowerCase().indexOf(q)>=0)rows.push({kind:'books',id:x.id,title:x.title,meta:'Книги'+(sj?' · '+sj.name:'')+(x.author?' · '+x.author:''),icon:'▣',url:x.file&&x.file.d||''})});
   teacherList().forEach(function(x){if(teacherMatch(x,q))rows.push({kind:'teachers',id:(x.rec&&x.rec.id)||'',title:x.name,meta:'Люди · Преподаватель'+(Object.keys(x.subs).length?' · '+Object.keys(x.subs).map(function(k){return x.subs[k].s.name}).join(', '):''),icon:'♙',name:x.name})});
-  S.events.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid);if(evMatch(x,q)||dateSearchMatch(x.start,q)||dateSearchMatch(x.regDeadline,q))rows.push({kind:'events',id:x.id,title:x.title,meta:'Афиша · '+x.kind+(sj?' · '+sj.name:'')+(x.start?' · '+fdt(x.start):'')+(x.regDeadline?' · регистрация до '+fds(x.regDeadline):''),icon:'▦',date:x.start||x.regDeadline||''})});
+  S.events.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid),dates=eventDates(x);if(evMatch(x,q)||dates.some(function(dt){return dateSearchMatch(dt,q)})||dateSearchMatch(x.regDeadline,q))rows.push({kind:'events',id:x.id,title:x.title,meta:'Афиша · '+x.kind+(sj?' · '+sj.name:'')+(dates.length?' · '+dates.map(fdt).join(', '):'')+(x.regDeadline?' · регистрация до '+fds(x.regDeadline):''),icon:'▦',date:dates[0]||x.regDeadline||''})});
   S.links.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid);if(linkMatch(x,q))rows.push({kind:'links',id:x.id,title:x.title,meta:'Ссылки · '+(x.cat||'Прочее')+(sj?' · '+sj.name:''),icon:'↗',url:x.url})});
   return rows;
 }
@@ -1242,7 +1242,7 @@ function renderCal(){
   }
   var cur=ui.sub==='all'?null:subj(ui.sub),by={};
   S.tasks.forEach(function(t){if(!visible(t)||!t.due||(cur&&t.sid!==cur.id))return;var k=t.due.slice(0,10);(by[k]=by[k]||[]).push(t)});
-  var evBy={};S.events.forEach(function(e){if(!visible(e)||!e.start||(cur&&e.sid&&e.sid!==cur.id))return;var k=e.start.slice(0,10);(evBy[k]=evBy[k]||[]).push(e)});
+  var evBy={};S.events.forEach(function(e){if(!visible(e)||(cur&&e.sid&&e.sid!==cur.id))return;eventDates(e).forEach(function(dt){var k=dt.slice(0,10);(evBy[k]=evBy[k]||[]).push({event:e,date:dt})})});
   var sesBy={};SESSION_EVENTS.forEach(function(e){var k=sessionDayKey(e);if(!k||(cur&&e.subject_id&&e.subject_id!==cur.id))return;(sesBy[k]=sesBy[k]||[]).push(e)});
   var td=ymd(now),nav=week?'cwk':'cmo';
   var h='<div class="calw"><div class="ch"><button data-a="'+nav+'" data-id="-1" aria-label="Назад">‹</button><button class="ct" data-a="ctog" aria-expanded="'+open+'">'+title.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})+' '+(open?'▴':'▾')+'</button><button data-a="'+nav+'" data-id="1" aria-label="Вперёд">›</button></div><div class="cg">'+DAYS.map(function(d){return '<div class="wd">'+d+'</div>'}).join('');
@@ -1251,7 +1251,7 @@ function renderCal(){
     var ses=(sesBy[k]||[]),colors=sessionColorSet(k),ring='',sessionConsult=ses.length>0&&ses.every(function(e){return String(e.title||e.kind||'').trim().toLowerCase()==='консультация';}),sessionBorder=sessionConsult?'dashed':'solid';
     if(colors.length===1)ring='border:2px '+sessionBorder+' '+colors[0]+';border-radius:7px;background:color-mix(in srgb, '+colors[0]+' 16%, var(--card));';
     else if(colors.length>1){var stops=colors.map(function(color,j){return color+' '+(j*100/colors.length)+'% '+((j+1)*100/colors.length)+'%'}).join(','),softStops=colors.map(function(color,j){return 'color-mix(in srgb, '+color+' 13%, var(--card)) '+(j*100/colors.length)+'% '+((j+1)*100/colors.length)+'%'}).join(',');ring='border:2px '+sessionBorder+' '+colors[0]+';border-radius:7px;background:linear-gradient(135deg,'+softStops+');';}
-    var markerItems=L.map(function(t){var s=subj(t.sid);return '<i style="--c:'+(s?s.color:'#8a8f98')+(t.done?';opacity:.38':'')+'"></i>'}).concat((evBy[k]||[]).map(function(e){return '<i class="rg" style="--c:'+(EK[e.kind]||EK['Другое'])+(evPast(e)?';opacity:.35':'')+'"></i>'}));var dots=markerItems.length>4?markerItems.slice(0,3).join('')+'<i class="more" aria-label="Есть ещё события"></i>':markerItems.join('');
+    var markerItems=L.map(function(t){var s=subj(t.sid);return '<i style="--c:'+(s?s.color:'#8a8f98')+(t.done?';opacity:.38':'')+'"></i>'}).concat((evBy[k]||[]).map(function(x){var e=x.event;return '<i class="rg" style="--c:'+(EK[e.kind]||EK['Другое'])+(evDatePast(e,x.date)?';opacity:.35':'')+'"></i>'}));var dots=markerItems.length>4?markerItems.slice(0,3).join('')+'<i class="more" aria-label="Есть ещё события"></i>':markerItems.join('');
     var cnt=(by[k]||[]).length;
     h+='<button class="cd'+(!week&&d.getMonth()!==curMo?' o':'')+(k===td?' t':'')+(k===ui.day?' s':'')+'" data-a="day" data-id="'+k+'" aria-label="'+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(cnt?', заданий: '+cnt:'')+((evBy[k]||[]).length?', событий: '+evBy[k].length:'')+(ses.length?', дат сессии: '+ses.length:'')+'"><span class="n" style="'+ring+'">'+d.getDate()+'</span><span class="dots">'+dots+'</span></button>';
   });
@@ -1269,7 +1269,7 @@ function renderDay(){
     return '<div class="task" style="--c:'+col+'"><div class="tb" style="cursor:default"><div class="tt">'+esc(e.title||e.kind||'Экзамен')+(sj?': '+esc(sj.name):'')+'</div><div class="meta"><span>'+esc(fmtAppDate(d,{day:'numeric',month:'long'}))+' · '+fmtT(sessionDate(e.starts_at))+'</span></div>'+(e.place?'<div class="meta session-room">Аудитория: '+esc(e.place)+'</div>':'')+'</div>'+actions+'</div>';
   }).join('');
   h+='<div class="grp">Дедлайны</div>'+(list.length?list.map(function(t){return taskH(t,dueInfo(t))}).join(''):'<div class="empty"><b>На этот день заданий нет</b>Выберите другой день в календаре.</div>');
-  var evd=S.events.filter(function(e){return visible(e)&&e.start&&e.start.slice(0,10)===ui.day&&(!cur||!e.sid||e.sid===cur.id)});
+  var evd=S.events.filter(function(e){return visible(e)&&eventDates(e).some(function(dt){return dt.slice(0,10)===ui.day})&&(!cur||!e.sid||e.sid===cur.id)});
   if(evd.length)h+='<div class="grp">События</div>'+evd.map(evH).join('');
   var ls=[];
   S.subjects.forEach(function(s){if(cur&&s.id!==cur.id)return;(s.lessons||[]).forEach(function(l){if(+l.day===wd)ls.push({s:s,l:l})})});
@@ -1956,8 +1956,8 @@ function soonList(){
   });
   S.events.forEach(function(e){
     if(!GOING[e.id]||evPast(e)||!isLive(e))return;
-    var col=EK[e.kind]||EK['Другое'];
-    if(e.start&&dayDiff(appDate(e.start))<=14)it.push({k:'ev',id:e.id,when:appDate(e.start),title:e.title,label:'Иду: '+fdt(e.start)+' ('+evRel(e.start)+')',cls:'',c:col});
+    var col=EK[e.kind]||EK['Другое'],upcoming=eventDates(e).filter(function(dt){return !evDatePast(e,dt)}).sort(function(a,b){return appDate(a)-appDate(b)})[0];
+    if(upcoming&&dayDiff(appDate(upcoming))<=14)it.push({k:'ev',id:e.id,when:appDate(upcoming),title:e.title,label:'Иду: '+fdt(upcoming)+' ('+evRel(upcoming)+')',cls:'',c:col});
     var ri=regInfo(e);
     if(ri&&!ri.closed)it.push({k:'ev',id:e.id,when:appDate(e.regDeadline),title:'Регистрация: '+e.title,label:ri.t,cls:ri.cls,c:col});
   });
@@ -2031,7 +2031,7 @@ function icsEvent(uid2,title,startStr,mins,place,desc,alarms){
 }
 function evIcs(e){
   var l=[];
-  if(e.start)l=l.concat(icsEvent(e.id,e.kind+': '+e.title,e.start,60,e.place,e.desc,['-P1D','-PT1H']));
+  eventDates(e).forEach(function(dt,i){l=l.concat(icsEvent(e.id+'-'+i,e.kind+': '+e.title,dt,60,e.place,e.desc,['-P1D','-PT1H']))});
   if(e.regDeadline&&appDate(e.regDeadline)>new Date())l=l.concat(icsEvent(e.id+'-reg','Регистрация: '+e.title,e.regDeadline,30,'',e.regUrl||'',['-P1D','-PT3H']));
   return l;
 }
@@ -2279,10 +2279,9 @@ var EK={'Мероприятие':'#0F9D8A','Олимпиада':'#E07A35','Уч�
 var evFiles=[];
 function fdt(str){if(!str)return '';var d=appDate(str);return fmtAppDate(d,{weekday:'short',day:'numeric',month:'long'})+', '+fmtT(d)}
 function fds(str){return str?fmtAppDate(str,{day:'numeric',month:'short'}):''}
-function evPast(e){
-  if(e.start){var d0=appDate(e.start);return sod(d0)<sod(new Date())}
-  return !!e.regDeadline&&appDate(e.regDeadline)<new Date();
-}
+function eventDates(e){var a=Array.isArray(e.dates)?e.dates.filter(Boolean):[];if(!a.length&&e.start)a=[e.start];return a}
+function evDatePast(e,value){if(!value)return false;var d=appDate(value);return !isNaN(d.getTime())&&sod(d)<sod(new Date())}
+function evPast(e){var a=eventDates(e);if(a.length)return a.every(function(x){return evDatePast(e,x)});return !!e.regDeadline&&appDate(e.regDeadline)<new Date();}
 function evRel(str){var n=dayDiff(appDate(str));return n===0?'сегодня':n===1?'завтра':n>1?'через '+pl(n,['день','дня','дней']):''}
 function regInfo(e){
   if(!e.regDeadline)return null;
@@ -2292,24 +2291,25 @@ function regInfo(e){
 }
 function evMatch(e,q){var s=subj(e.sid);return (e.title+' '+e.desc+' '+e.kind+' '+e.place+' '+(s?s.name:'')).toLowerCase().indexOf(q)>=0}
 function evH(e){
-  var s=subj(e.sid),col=EK[e.kind]||EK['Другое'],ri=regInfo(e),th='',past=evPast(e);
+  var s=subj(e.sid),col=EK[e.kind]||EK['Другое'],ri=regInfo(e),th='',past=evPast(e),dates=eventDates(e);
   (e.files||[]).forEach(function(f,i){if(f.t.indexOf('image/')===0&&OPTS.thumbs)th+='<img class="th" loading="lazy" data-a="zoomE" data-id="'+e.id+'" data-i="'+i+'" src="'+esc(f.th||f.d)+'" alt="'+esc(f.n)+'">'});
-  var when=e.start?'<span class="due">'+esc(fdt(e.start))+(past?'':' ('+evRel(e.start)+')')+'</span>':'';
+  var when=dates.map(function(x){return '<span class="due"'+(evDatePast(e,x)?' style="opacity:.45"':'')+'>'+esc(fdt(x))+(evDatePast(e,x)?'':' ('+evRel(x)+')')+'</span>'}).join('<span> · </span>');
   return '<div class="evc'+(past?' done':'')+'" style="--c:'+col+'" data-a="editEv" data-id="'+e.id+'"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="cb">'+esc(e.kind)+'</span>'+pubBadge(e)+(e.pinned&&!past?'<span class="pr">Закреплено</span>':'')+(s?'<span class="chip" style="--c:'+s.color+'">'+esc(s.name)+'</span>':'')+'</div><div class="tt" style="margin-top:6px">'+esc(e.title)+'</div><div class="meta">'+when+(e.place?'<span>'+esc(e.place)+'</span>':'')+(ri?'<span class="due '+ri.cls+'">'+ri.t+'</span>':'')+'</div>'+(e.desc?'<div class="desc">'+esc(e.desc)+'</div>':'')+(th?'<div class="thumbs">'+th+'</div>':'')+evActs(e,ri,past)+'</div>';
 }
 function bannerH(){
   if(!OPTS.banner)return '';
   var cur=ui.sub==='all'?null:subj(ui.sub);
-  var key=function(a,b){return appDate(a.start||a.regDeadline||8.64e15)-appDate(b.start||b.regDeadline||8.64e15)};
+  var firstDate=function(e){return eventDates(e).slice().sort(function(a,b){return appDate(a)-appDate(b)})[0]||e.regDeadline||8.64e15};
+  var key=function(a,b){return appDate(firstDate(a))-appDate(firstDate(b))};
   var base=S.events.filter(function(e){return isLive(e)&&!evPast(e)&&(!cur||!e.sid||e.sid===cur.id)});
   var l=base.filter(function(e){return e.pinned}).sort(key),auto=false;
-  if(!l.length){l=base.filter(function(e){return e.start&&dayDiff(appDate(e.start))<=30}).sort(key).slice(0,1);auto=true}
+  if(!l.length){l=base.filter(function(e){var dt=firstDate(e);return dt&&dayDiff(appDate(dt))<=30}).sort(key).slice(0,1);auto=true}
   return l.slice(0,2).map(function(e){
     var ri=regInfo(e),meta=[];
     if(ri&&!ri.closed)meta.push(ri.t);
     else if(e.place)meta.push(e.place);
     else if(!e.start&&e.desc)meta.push(e.desc.slice(0,70));
-    return '<button class="ban2" style="--c:'+(EK[e.kind]||EK['Другое'])+'" data-a="evopen" data-id="'+e.id+'"><span class="brow"><span class="bk">'+esc(e.kind)+(auto?', ближайшее':'')+'</span>'+(e.start?'<span class="bdate">'+esc(fdt(e.start))+'</span>':'')+'</span><b>'+esc(e.title)+'</b>'+(meta.length?'<span class="bs">'+esc(meta.join(' · '))+'</span>':'')+'</button>';
+    return '<button class="ban2" style="--c:'+(EK[e.kind]||EK['Другое'])+'" data-a="evopen" data-id="'+e.id+'"><span class="brow"><span class="bk">'+esc(e.kind)+(auto?', ближайшее':'')+'</span>'+(eventDates(e).length?'<span class="bdate">'+eventDates(e).map(fdt).join(' · ')+'</span>':'')+'</span><b>'+esc(e.title)+'</b>'+(meta.length?'<span class="bs">'+esc(meta.join(' · '))+'</span>':'')+'</button>';
   }).join('');
 }
 function renderEvents(){
@@ -2331,7 +2331,7 @@ function openEvView(id){
   var row=function(t,v){return v?'<div><div class="vsec">'+t+'</div>'+v+'</div>':''};
   $('dViewH').textContent=e.title;
   $('dViewB').innerHTML='<div class="meta" style="margin:0;--c:'+col+'"><span class="cb">'+esc(e.kind)+'</span>'+(s?'<span class="chip" style="--c:'+s.color+'">'+esc(s.name)+'</span>':'')+(e.pinned&&!evPast(e)?'<span class="pr">Закреплено</span>':'')+'</div>'+
-  row('Когда',e.start?esc(fdt(e.start))+(evPast(e)?'':' ('+evRel(e.start)+')'):'')+row('Где',esc(e.place))+row('Регистрация',ri?'<span class="due '+ri.cls+'">'+ri.t+'</span>':'')+row('Идут',(GOING_N[e.id]||0)>=3?String(GOING_N[e.id]):'')+
+  row('Когда',eventDates(e).map(function(dt){return esc(fdt(dt))+(evDatePast(e,dt)?'':' ('+evRel(dt)+')')}).join('<br>'))+row('Где',esc(e.place))+row('Регистрация',ri?'<span class="due '+ri.cls+'">'+ri.t+'</span>':'')+row('Идут',(GOING_N[e.id]||0)>=3?String(GOING_N[e.id]):'')+
   (e.desc?'<div><div class="vsec">Описание</div><div class="vdesc">'+linkify(e.desc)+'</div></div>':'')+
   (fl?'<div><div class="vsec">Файлы</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+fl+'</div></div>':'')+
   (imgs?'<div><div class="vsec">Афиша и фото</div><div class="vimgs">'+imgs+'</div></div>':'');
@@ -2339,14 +2339,21 @@ function openEvView(id){
   $('dViewF').innerHTML='<button class="btn" data-a="close" data-t="dView">Закрыть</button>'+copyBtn('event',e.id)+(!evPast(e)?'<button class="btn'+(GOING[e.id]?' pri':'')+'" data-a="going" data-id="'+e.id+'">'+(GOING[e.id]?'Иду ✓':'Иду')+'</button>':'')+'<button class="btn" data-a="evics" data-id="'+e.id+'">В календарь</button>'+(e.regUrl&&!(ri&&ri.closed)?'<a class="btn pri" data-a="none" href="'+esc(e.regUrl)+'" target="_blank" rel="noopener noreferrer">Зарегистрироваться</a>':'');
   if(!$('dView').open)$('dView').showModal();
 }
+function addEvDateField(value){
+  var box=$('eExtraDates');if(!box)return;
+  var row=document.createElement('div');row.className='r2 ev-date-row';row.style.marginTop='7px';
+  row.innerHTML='<label>Ещё одна дата<input type="datetime-local" class="ev-date-extra" value="'+esc(value||'')+'"></label><button class="btn sm" type="button" data-a="removeEvDate" style="align-self:end">Убрать</button>';
+  box.appendChild(row);
+}
 function openEv(id){
   var e=id?S.events.find(function(x){return x.id===id}):null;
   ui.editE=e?e.id:null;evFiles=e?(e.files||[]).slice():[];armed=false;
+  var dates=eventDates(e);
   $('dEvH').textContent=e?'Редактировать событие':'Новое событие';
   var v=function(k){return esc(e?e[k]:'')};
   $('dEvB').innerHTML='<div class="r2"><label>Тип<select id="eKind">'+['Мероприятие','Олимпиада','Учебное','Другое'].map(function(k){return '<option'+(e&&e.kind===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label><label>Дисциплина<select id="eSub"><option value="">Для всех</option>'+S.subjects.map(function(s){return '<option value="'+s.id+'"'+(e&&e.sid===s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select></label></div>'+
   '<label>Название<input id="eTitle" placeholder="Например, Олимпиада по линейной алгебре" value="'+v('title')+'"></label>'+
-  '<div class="r2"><label>Дата и время<input type="datetime-local" id="eStart" value="'+v('start')+'"></label><label>Место<input id="ePlace" placeholder="Аудитория или «онлайн»" value="'+v('place')+'"></label></div>'+
+  '<div class="r2"><label>Первая дата и время<input type="datetime-local" id="eStart" value="'+esc(dates[0]||'')+'"></label><label>Место<input id="ePlace" placeholder="Аудитория или «онлайн»" value="'+v('place')+'"></label></div><div id="eExtraDates">'+dates.slice(1).map(function(dt){return '<div class="r2 ev-date-row" style="margin-top:7px"><label>Ещё одна дата<input type="datetime-local" class="ev-date-extra" value="'+esc(dt)+'"></label><button class="btn sm" type="button" data-a="removeEvDate" style="align-self:end">Убрать</button></div>'}).join('')+'</div><button class="btn sm" type="button" data-a="addEvDate" style="margin:2px 0 10px">+ Добавить ещё одну дату</button>'+
   '<div class="r2"><label>Регистрация до<input type="datetime-local" id="eReg" value="'+v('regDeadline')+'"></label><label>Ссылка на регистрацию<input id="eUrl" type="url" inputmode="url" placeholder="https://" value="'+v('regUrl')+'"></label></div>'+
   '<label>Описание<textarea id="eDesc" placeholder="Правила, программа, что взять с собой">'+v('desc')+'</textarea></label>'+
   '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" id="ePin" style="width:auto"'+(e&&e.pinned?' checked':'')+'>Закрепить наверху (плашка над заданиями)</label>'+
@@ -2384,8 +2391,10 @@ async function saveEv(){
       }else out.push(f);
     }
     var old=ui.editE?S.events.find(function(x){return x.id===ui.editE}):null;
-    var st=$('eStart').value,rg=$('eReg').value;
-    var row={kind:$('eKind').value,title:title,descr:$('eDesc').value.trim(),start_at:st?localInputToISO(st):null,place:$('ePlace').value.trim(),reg_deadline:rg?localInputToISO(rg):null,reg_url:url||'',subject_id:$('eSub').value||null,files:out,pinned:$('ePin').checked,draft:pv.draft,publish_at:pv.publish_at};
+    var rawDates=[$('eStart').value].concat(Array.prototype.map.call(document.querySelectorAll('.ev-date-extra'),function(x){return x.value})).filter(Boolean);
+    rawDates=rawDates.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(a,b){return new Date(a)-new Date(b)});
+    var isoDates=rawDates.map(localInputToISO),st=rawDates[0]||'',rg=$('eReg').value;
+    var row={kind:$('eKind').value,title:title,descr:$('eDesc').value.trim(),start_at:st?localInputToISO(st):null,event_dates:isoDates,place:$('ePlace').value.trim(),reg_deadline:rg?localInputToISO(rg):null,reg_url:url||'',subject_id:$('eSub').value||null,files:out,pinned:$('ePin').checked,draft:pv.draft,publish_at:pv.publish_at};
     var r=ui.editE?await sb.from('events').update(row).eq('id',ui.editE).select('id').single():await sb.from('events').insert(row).select('id').single();
     if(r.error)throw r.error;
     if(old){var keep=fPaths(out);var rm=fPaths(old.files).filter(function(p){return keep.indexOf(p)<0});if(rm.length)await bk.remove(rm)}
@@ -3128,6 +3137,8 @@ document.addEventListener('click',function(e){
   else if(a==='newEv')openEv();
   else if(a==='editEv')openEv(id);
   else if(a==='saveEv')saveEv();
+  else if(a==='addEvDate')addEvDateField('');
+  else if(a==='removeEvDate'){var row=el.closest('.ev-date-row');if(row)row.remove()}
   else if(a==='delEv')delEv(el);
   else if(a==='pickEv')$('eFile').click();
   else if(a==='rmEF'){evFiles.splice(+el.dataset.i,1);drawEvAtt()}
