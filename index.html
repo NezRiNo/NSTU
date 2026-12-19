@@ -52,7 +52,7 @@ main{min-width:0}
 
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.mat-seg{width:100%}.mat-seg .seg{display:flex;width:100%}.mat-seg .seg button{flex:1;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}@media(max-width:380px){.mat-seg .seg button{font-size:12px;padding-left:5px;padding-right:5px}}
 .seg button{border:0;background:transparent;padding:7px 12px;font-size:14px}
-.seg button.session-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink);white-space:nowrap}.seg button.session-tab svg{display:none;flex:none;stroke:currentColor}.seg button.session-tab .bt{display:inline}.seg button.session-tab:hover{background:color-mix(in srgb,var(--mut) 9%,transparent)}.seg button.session-tab:active,.seg button.session-tab.on{color:var(--acc)!important}body.ic .seg button.session-tab svg{display:block}body.ic .seg button.session-tab .bt{display:none!important}body.ic .seg button.session-tab{min-width:40px;padding-left:11px;padding-right:11px;gap:0}#nbSession{color:var(--mut);gap:2px}#nbSession.on,#nbSession:active{color:var(--acc)!important}#nbSession svg{display:block;stroke:currentColor;flex:none}#nbSession .bt{display:block;font-size:11px;line-height:1.2}body.ic #nbSession svg{display:block}body.ic #nbSession .bt{display:block!important}
+
 .sp{flex:1}
 .info{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:16px;margin-bottom:16px;border-left:6px solid var(--c)}
 .info h2{font-family:Unbounded,Onest,sans-serif;font-size:19px;margin:0 0 10px;font-weight:500}
@@ -701,11 +701,11 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
     <button class="btn" data-a="auth" id="authBtn">Войти</button>
   </div>
 </header>
-<div class="srow"><div class="seg"><button data-a="tab" data-id="tasks" id="tabT">Задания</button><button data-a="tab" data-id="mat" id="tabB">Материалы</button><button data-a="tab" data-id="teachers" id="tabP">Преподаватели</button><button data-a="tab" data-id="events" id="tabE">Афиша</button><button class="session-tab" data-a="sessionOpen" aria-label="Сессия" title="Сессия"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3.3 3 8.7 3 12 0v-5"/><path d="M22 10v6"/></svg><span class="bt">Сессия</span></button></div><input id="q" type="search" placeholder="Поиск" autocomplete="off"></div>
+<div class="srow"><div class="seg"><button data-a="tab" data-id="tasks" id="tabT">Задания</button><button data-a="tab" data-id="mat" id="tabB">Материалы</button><button data-a="tab" data-id="teachers" id="tabP">Преподаватели</button><button data-a="tab" data-id="events" id="tabE">Афиша</button></div><input id="q" type="search" placeholder="Поиск" autocomplete="off"></div>
 <aside><div id="cal"></div><div class="navl" id="nav"></div><div class="inst inst-side" data-inst hidden><div class="ir"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="4" width="10" height="32" rx="1.5" fill="var(--acc)"/><rect x="24" y="4" width="10" height="32" rx="1.5" fill="var(--ok)"/><rect x="15" y="15" width="10" height="10" fill="var(--ink)"/></svg><div class="it"><b>Установить приложение</b><span>Откроется как обычное приложение, без адресной строки</span></div><button class="ix" data-a="insthide" aria-label="Скрыть">×</button></div><button class="btn pri" data-a="install">Установить</button></div></aside>
 <main id="main"></main>
 <footer class="foot"><div class="inst inst-foot" data-inst hidden><div class="ir"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="4" width="10" height="32" rx="1.5" fill="var(--acc)"/><rect x="24" y="4" width="10" height="32" rx="1.5" fill="var(--ok)"/><rect x="15" y="15" width="10" height="10" fill="var(--ink)"/></svg><div class="it"><b>Установить приложение</b><span>Откроется как обычное приложение, без адресной строки</span></div><button class="ix" data-a="insthide" aria-label="Скрыть">×</button></div><button class="btn pri" data-a="install">Установить</button></div><button class="lnk" id="instLink" data-a="install" hidden>Установить приложение</button></footer>
-<nav class="tabbar" id="tabbar" aria-label="Разделы"><i class="tbi" id="tbi"></i><button data-a="tab" data-id="tasks" id="nbT"><svg width="22" height="22" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="M7 10l2 2 4-4"/></svg><span>Задания</span></button><button data-a="tab" data-id="mat" id="nbB"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M3 4h5a2 2 0 0 1 2 2v10a2 2 0 0 0-2-2H3zM17 4h-5a2 2 0 0 0-2 2v10a2 2 0 0 1 2-2h5z"/></svg><span>Материалы</span></button><button data-a="tab" data-id="teachers" id="nbP"><svg width="22" height="22" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-5 6-5s6 1.7 6 5"/></svg><span>Люди</span></button><button data-a="tab" data-id="events" id="nbE"><svg width="22" height="22" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v3M13 2v3"/></svg><span>Афиша</span></button><button data-a="sessionOpen" id="nbSession" aria-label="Сессия" title="Сессия"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3.3 3 8.7 3 12 0v-5"/><path d="M22 10v6"/></svg><span class="bt">Сессия</span></button></nav>
+<nav class="tabbar" id="tabbar" aria-label="Разделы"><i class="tbi" id="tbi"></i><button data-a="tab" data-id="tasks" id="nbT"><svg width="22" height="22" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="M7 10l2 2 4-4"/></svg><span>Задания</span></button><button data-a="tab" data-id="mat" id="nbB"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M3 4h5a2 2 0 0 1 2 2v10a2 2 0 0 0-2-2H3zM17 4h-5a2 2 0 0 0-2 2v10a2 2 0 0 1 2-2h5z"/></svg><span>Материалы</span></button><button data-a="tab" data-id="teachers" id="nbP"><svg width="22" height="22" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-5 6-5s6 1.7 6 5"/></svg><span>Люди</span></button><button data-a="tab" data-id="events" id="nbE"><svg width="22" height="22" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v3M13 2v3"/></svg><span>Афиша</span></button></nav>
 <button class="fab" data-a="fabAdd" aria-label="Добавить">+</button>
 </div>
 
@@ -890,6 +890,19 @@ function renderNav(){
   $('nav').innerHTML=h;
 }
 function renderFavorites(){var f=favStore(),h='<div class="tools"><button class="btn sm" data-a="favoritesBack" aria-label="Вернуться назад" title="Вернуться назад"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Назад</button><b>Избранное</b><span class="sub">'+Object.keys(f).length+' сохранено</span></div>',n=0;[['Задания','task',S.tasks],['Лекции','lecture',S.lectures],['Книги и методички','book',S.books],['Ссылки','link',S.links]].forEach(function(g){var a=g[2].filter(function(x){return visible(x)&&f[g[1]+':'+x.id]});if(!a.length)return;n+=a.length;h+='<div class="grp">'+g[0]+'</div>';if(g[1]==='task')h+=a.map(function(x){return taskH(x,dueInfo(x))}).join('');else if(g[1]==='lecture')h+='<div class="tgrid">'+a.map(lectureH).join('')+'</div>';else if(g[1]==='book')h+=a.map(bookH).join('');else h+='<div class="lgrid">'+a.map(linkH).join('')+'</div>'});if(!n)h+='<div class="empty"><b>Пока ничего нет</b>Нажимайте флажок на карточке, чтобы сохранить важные задания и материалы здесь.</div>';$('main').innerHTML=h}
+function sessionPanelHtml(cur){
+  var now=ymd(new Date()),items=SESSION_EVENTS.filter(function(e){return !cur||!e.subject_id||e.subject_id===cur.id}).slice().sort(function(a,b){return sessionDayKey(a).localeCompare(sessionDayKey(b))});
+  if(!items.length)return '<div class="empty"><b>Даты сессии пока не добавлены</b>'+(ADMIN?'Добавьте экзамен или консультацию — они появятся здесь и в календаре.':'Администратор добавит экзамены и консультации — они появятся здесь и в календаре.')+'</div>';
+  function rows(arr){return arr.map(function(e){
+    var d=sessionDate(e.starts_at),sj=subj(e.subject_id),color=sj?sj.color:'var(--line)';
+    var actions=ADMIN?'<div class="bact"><button class="btn sm" data-a="sessionEdit" data-id="'+e.id+'">Изменить</button><button class="btn sm dng" data-a="sessionDelete" data-id="'+e.id+'">Удалить</button></div>':'';
+    return '<div class="task" style="--c:'+color+'"><div class="tb" style="cursor:default"><div class="tt">'+esc(e.title||e.kind||'Экзамен')+'</div><div class="meta"><span>'+esc(fmtAppDate(d,{weekday:'short',day:'numeric',month:'long'}))+' · '+fmtT(d)+'</span><span>'+esc(sj?sj.name:'Без дисциплины')+'</span></div>'+(e.place?'<div class="meta session-room">Аудитория: '+esc(e.place)+'</div>':'')+'</div>'+actions+'</div>';
+  }).join('')}
+  var future=items.filter(function(e){return sessionDayKey(e)>=now}),past=items.filter(function(e){return sessionDayKey(e)<now}),h='';
+  if(future.length)h+='<div class="grp" style="margin-top:0">Предстоящие</div>'+rows(future);
+  if(past.length)h+='<div class="grp">Прошедшие</div>'+rows(past);
+  return h;
+}
 function renderMain(){
   var h='',cur=ui.sub==='all'?null:subj(ui.sub);
   if(ui.sub!=='all'&&!cur){ui.sub='all'}
@@ -902,6 +915,7 @@ function renderMain(){
   if(ui.tab==='lectures'){renderLectures();return}
   if(ui.tab==='teachers'){renderTeachers();return}
   if(ui.tab==='events'){renderEvents();return}
+  if(ui.flt==='session'){h+=bannerH();h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные'],['session','Сессия']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div><span class="sp"></span>'+(ADMIN?'<button class="btn pri" data-a="sessionAdd">Добавить дату</button>':'')+'</div>';h+=sessionPanelHtml(cur);$('main').innerHTML=h;return}
   if(!S.subjects.length){
     $('main').innerHTML='<div class="empty"><b>Пока нет дисциплин</b>'+(ADMIN?'Добавьте первую дисциплину, затем задания с дедлайнами и фото.<div style="margin-top:14px"><button class="btn pri" data-a="newSub">Добавить дисциплину</button></div>':'Информации пока нет. Загляните позже.')+'</div>';return;
   }
@@ -919,7 +933,7 @@ function renderMain(){
     h+='<div class="info" style="--c:'+cur.color+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>'+esc(cur.name)+'</h2><button class="btn sm adm" data-a="editSub" data-id="'+cur.id+'">Изменить</button></div>'+(myResult?'<div class="mygrade-result" style="margin-top:8px"><span>Мои баллы: '+esc(myResult.points)+'</span>'+(myMark?'<b class="g'+esc(myMark)+'">'+myMark+'</b>':'<span class="sub">Оценка пока не выставлена</span>')+'</div>':'')+lessonsH(cur)+(cur.notes?'<div class="notes">'+esc(cur.notes)+'</div>':'')+'</div>';
   }
   h+=bannerH();
-  h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button></div>';
+  h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные'],['session','Сессия']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button></div>';
   if(ui.flt==='active')h+=weekBar();
   var list=all.filter(function(t){return ui.flt==='done'?t.done:!t.done});
   list.sort(function(a,b){var x=a.due?appDate(a.due):8.6e15,y=b.due?appDate(b.due):8.6e15;return x-y});
@@ -1205,7 +1219,7 @@ async function saveSessionEvent(){
       var ix=SESSION_EVENTS.findIndex(function(x){return x.id===sessionEdit});
       if(ix>=0)SESSION_EVENTS[ix]=r.data;
     }else SESSION_EVENTS.push(r.data);
-    render();renderSessionList();
+    $('dSession').close();render();
     toast('Дата сессии сохранена');
   }catch(e){toast('Не удалось сохранить дату: '+(e.message||'ошибка Supabase'))}
   finally{sessionBusy=false;if(saveButton)saveButton.disabled=false}
@@ -1218,7 +1232,7 @@ async function deleteSessionEvent(id){
     var r=await sb.from('session_events').delete().eq('id',id);
     if(r.error)throw r.error;
     SESSION_EVENTS=SESSION_EVENTS.filter(function(x){return x.id!==id});
-    render();if($('dSession').open)renderSessionList();toast('Дата сессии удалена');
+    render();toast('Дата сессии удалена');
   }catch(e){toast('Не удалось удалить дату: '+(e.message||e))}
   finally{sessionBusy=false}
 }
@@ -3001,7 +3015,7 @@ async function loadMine(){
   if(history.error)console.warn('Task completion history unavailable:',history.error.message);
   if(!r.data||Object.keys(DONE).length!==Object.keys(srv).length)pushState();
 }
-function applySiteSettings(){var title=SITE_SETTINGS.brandName||'НГТУ+',h=document.querySelector('.brand h1'),logo=document.getElementById('appLogo');if(h)h.textContent=title;if(logo)logo.src=SITE_SETTINGS.brandLogo||'icon-nstu.png';document.title=title;var order=SITE_SETTINGS.homeOrder||['tasks','mat','teachers','events'],seg=document.querySelector('.srow .seg');if(seg){order.forEach(function(k,i){var b=seg.querySelector('[data-a="tab"][data-id="'+k+'"]');if(b)b.style.order=String(i)});var ss=seg.querySelector('[data-a="sessionOpen"]');if(ss)ss.style.order='9'}}
+function applySiteSettings(){var title=SITE_SETTINGS.brandName||'НГТУ+',h=document.querySelector('.brand h1'),logo=document.getElementById('appLogo');if(h)h.textContent=title;if(logo)logo.src=SITE_SETTINGS.brandLogo||'icon-nstu.png';document.title=title;var order=SITE_SETTINGS.homeOrder||['tasks','mat','teachers','events'],seg=document.querySelector('.srow .seg');if(seg){order.forEach(function(k,i){var b=seg.querySelector('[data-a="tab"][data-id="'+k+'"]');if(b)b.style.order=String(i)});}}
 async function loadSiteSettings(){if(!sb){applySiteSettings();return}try{var r=await sb.from('site_settings').select('value').eq('key','app').maybeSingle();if(!r.error&&r.data&&r.data.value&&typeof r.data.value==='object')SITE_SETTINGS=Object.assign({},SITE_SETTINGS,r.data.value)}catch(e){}applySiteSettings()}
 async function saveSiteSettings(){if(!ADMIN||!sb){toast('Нет прав для изменения настроек');return false}var r=await sb.from('site_settings').upsert({key:'app',value:SITE_SETTINGS});if(r.error){toast('Не удалось сохранить настройки сайта');return false}applySiteSettings();toast('Настройки сайта сохранены');return true}
 function saveAccountDisplayName(){var el=$('profileDisplayName'),v=el?el.value.trim():'';if(!v){toast('Введите имя');return}PROFILE.displayName=v.slice(0,40);saveDone();refreshAuthBtn();drawAcc();toast('Имя обновлено')}
@@ -3094,11 +3108,11 @@ document.addEventListener('click',function(e){
   else if(a==='searchClose')closeSearch()
   else if(a==='searchFilter'){searchFilter=id;renderSearchModal()}
   else if(a==='searchResult'){openSearchResult(el.dataset.kind,id)}
-  else if(a==='sessionOpen')openSession();
+  else if(a==='sessionOpen'){ui.tab='tasks';ui.flt='session';ui.day='';ui.q='';$('q').value='';render()}
   else if(a==='sessionAdd')openSessionForm(null,el.dataset.date||ui.day);
   else if(a==='sessionList')renderSessionList();
   else if(a==='sessionEdit')openSessionForm(id);
-  else if(a==='sessionCancel'){sessionEdit=null;renderSessionList();}
+  else if(a==='sessionCancel'){sessionEdit=null;$('dSession').close();render()}
   else if(a==='sessionClose')$('dSession').close();
   else if(a==='sessionSave')saveSessionEvent();
   else if(a==='sessionDelete')deleteSessionEvent(id);
@@ -3215,7 +3229,7 @@ document.addEventListener('click',function(e){
   else if(a==='saveBook')saveBook();
   else if(a==='delBook')delBook(el);
   else if(a==='pickBook')$('bFile').click();
-  else if(a==='flt'){ui.flt=id;ui.fx='casc';render()}
+  else if(a==='flt'){ui.flt=id;ui.fx='casc';if(id!=='session'&&$('dSession').open)$('dSession').close();render()}
   else if(a==='newTask')openTask();
   else if(a==='editTask')openTask(id);
   else if(a==='newSub'){if($('dDisc').open)$('dDisc').close();openSub()}
