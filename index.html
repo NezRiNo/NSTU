@@ -1192,7 +1192,7 @@ function lessonsH(s){
   }).join('')+'</div>';
 }
 function hs(s){return (s.name+' '+(s.control||'')+' '+(s.notes||'')+' '+(s.lessons||[]).map(function(l){return l.type+' '+l.teacher+' '+l.room}).join(' ')).toLowerCase()}
-function mb(n){return (n/1048576).toFixed(1).replace('.',',')+' МБ'}
+function mb(n){n=Number(n)||0;if(n<1024)return Math.round(n)+' Б';if(n<1048576)return Math.max(1,Math.round(n/1024))+' КБ';return (n/1048576).toFixed(1).replace('.',',')+' МБ'}
 function syncTabs(){
   if(ui.tab==='today'||ui.tab==='notifications')ui.tab='tasks';
   var grp=(ui.tab==='links'||ui.tab==='lectures')?'books':ui.tab,ids={tasks:'T',books:'B',exchange:'X',teachers:'P',events:'E'};
