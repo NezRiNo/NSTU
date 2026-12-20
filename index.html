@@ -1080,6 +1080,7 @@ async function loadExchange(){
   EXCHANGE_LOADING=false;
   if(ui.tab==='exchange')renderExchange();
   if($('dSearch')&&$('dSearch').open)renderSearchModal();
+  if(ui.tab==='search')render();
  }
 }
 function exchangeFilesCountLabel(n){var v=n%100;if(v>=11&&v<=14)return 'файлов';v=n%10;return v===1?'файл':v>=2&&v<=4?'файла':'файлов'}
@@ -1416,6 +1417,7 @@ function openSearchResult(kind,id){
 }
 function renderSearch(){
   var q=ui.q.toLowerCase().trim(),h='';
+  if(USER&&!EXCHANGE_LOADED&&!EXCHANGE_LOADING)loadExchange();
   var subs=S.subjects.filter(function(s){return hs(s).indexOf(q)>=0});
   var ts=S.tasks.filter(function(t){if(!visible(t))return false;var s=subj(t.sid);return (t.title+' '+t.desc+' '+(s?hs(s):'')).toLowerCase().indexOf(q)>=0});
   ts.sort(function(a,b){return (a.done-b.done)||((a.due?appDate(a.due):8.6e15)-(b.due?appDate(b.due):8.6e15))});
@@ -1430,6 +1432,8 @@ function renderSearch(){
   if(ls.length){h+='<div class="grp">Ссылки</div><div class="lgrid">'+ls.map(linkH).join('')+'</div>'}
   if(es.length){h+='<div class="grp">Афиша</div>'+es.map(evH).join('')}
   if(lec.length){h+='<div class="grp">Лекции</div><div class="tgrid">'+lec.map(lectureH).join('')+'</div>'}
+  var exchangeMatches=EXCHANGE_LOADED?EXCHANGE.filter(function(m){var sj=subj(m.subject_id),files=(m.files||[]).map(function(f){return f.file_name||''}).join(' ');return [m.title,m.description,m.tag,sj?sj.name:'',files].join(' ').toLowerCase().replace(/ё/g,'е').indexOf(q.replace(/ё/g,'е'))>=0}):[];
+  if(exchangeMatches.length){h+='<div class="grp">Обмен материалами</div>'+exchangeResultsHtml()}
   if(ps.length){h+='<div class="grp">Преподаватели</div><div class="tgrid">'+ps.map(teacherH).join('')+'</div>'}
   if(!h)h='<div class="empty"><b>Ничего не найдено</b>Попробуйте другое слово: название задания, дисциплины или фамилию преподавателя.</div>';
   $('main').innerHTML=h;
