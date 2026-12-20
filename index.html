@@ -820,6 +820,7 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 /* Счётчик скрытых вложений в компактной карточке */
 .exchange-mode .exchange-more-files{display:inline-flex;align-items:center;width:fit-content;margin-top:1px;padding:3px 8px;border:1px dashed var(--line);border-radius:8px;color:var(--mut);font-size:11px;font-weight:600;background:var(--bg)}
 @media(max-width:600px){.exchange-mode .exchange-more-files{font-size:10px;padding:3px 7px}}
+.exchange-file-removed{opacity:.52;border-style:dashed!important}.exchange-file-removed .exchange-picked-info b{text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -1156,10 +1157,11 @@ function drawExchangeFileQueue(){
  box.innerHTML=EXCHANGE_SELECTED_FILES.map(function(f,i){var image=/^image\//i.test(f.type||''),ext=exchangeFileExt(f.name);return '<div class="exchange-picked-file"><span class="exchange-picked-icon '+(image?'is-image':'')+'">'+icon(image?'image':'document',20)+'<small>'+esc(ext)+'</small></span><span class="exchange-picked-info"><b title="'+esc(f.name)+'">'+esc(f.name)+'</b><small>'+mb(f.size)+(image?' · изображение':'')+'</small></span><button type="button" class="exchange-picked-remove" data-a="exchangeFileRemove" data-id="'+i+'" aria-label="Убрать '+esc(f.name)+'" title="Убрать файл">×</button></div>'}).join('');
 }
 function addExchangeFiles(list){
- var incoming=Array.prototype.slice.call(list||[]),added=0,editing=ui.exchangeForm&&EXCHANGE_EDIT_ID?EXCHANGE.find(function(x){return String(x.id)===String(EXCHANGE_EDIT_ID)}):null,remaining=editing?(editing.files||[]).filter(function(f){return EXCHANGE_REMOVE_FILE_IDS.indexOf(f.id)<0}).length:0,limit=Math.max(0,5-remaining);
- incoming.forEach(function(f){if(EXCHANGE_SELECTED_FILES.length>=limit)return;if(!exchangeMimeForName(f.name)){toast('Формат файла не поддерживается: '+f.name);return}var duplicate=EXCHANGE_SELECTED_FILES.some(function(x){return x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified});if(!duplicate){EXCHANGE_SELECTED_FILES.push(f);added++}});
- if(incoming.length>added&&EXCHANGE_SELECTED_FILES.length>=5)toast('Можно добавить не более 5 файлов');
- else if(incoming.length>added)toast('Повторяющийся файл уже добавлен');
+ var incoming=Array.prototype.slice.call(list||[]),added=0,invalid=0,duplicate=0,full=0,editing=ui.exchangeForm&&EXCHANGE_EDIT_ID?EXCHANGE.find(function(x){return String(x.id)===String(EXCHANGE_EDIT_ID)}):null,remaining=editing?(editing.files||[]).filter(function(f){return EXCHANGE_REMOVE_FILE_IDS.indexOf(f.id)<0}).length:0,limit=Math.max(0,5-remaining);
+ incoming.forEach(function(f){if(EXCHANGE_SELECTED_FILES.length>=limit){full++;return}if(!exchangeMimeForName(f.name)){invalid++;return}var same=EXCHANGE_SELECTED_FILES.some(function(x){return x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified});if(same){duplicate++;return}EXCHANGE_SELECTED_FILES.push(f);added++});
+ if(full)toast('Можно прикрепить не более 5 файлов');
+ else if(invalid)toast('Некоторые файлы имеют неподдерживаемый формат');
+ else if(duplicate)toast('Повторяющийся файл уже добавлен');
  drawExchangeFileQueue();
 }
 async function publishExchange(){
