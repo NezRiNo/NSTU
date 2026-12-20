@@ -1087,8 +1087,8 @@ function exchangeFilesCountLabel(n){var v=n%100;if(v>=11&&v<=14)return 'файл
 function exchangeResultsHtml(){
  var q=String(ui.q||'').trim().toLowerCase();
  var rows=EXCHANGE.filter(function(m){
-  var sub=S.subjects.find(function(x){return x.id===m.subject_id}),hay=(m.title+' '+m.description+' '+(sub?sub.name:'')+' '+(m.author_name||'')).toLowerCase();
-  return !q||hay.indexOf(q)>=0;
+  var sub=S.subjects.find(function(x){return x.id===m.subject_id}),files=(m.files||[]).map(function(f){return f.file_name||''}).join(' '),hay=[m.title,m.description,m.tag,sub?sub.name:'',m.author_name,files].join(' ').toLowerCase().replace(/ё/g,'е');
+  return !q||hay.indexOf(q.replace(/ё/g,'е'))>=0;
  });
  if(!rows.length)return '<div class="empty"><b>Материалы не найдены</b>Попробуйте изменить поиск или фильтры.</div>';
  return rows.map(function(m){
