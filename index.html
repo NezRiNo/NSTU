@@ -1769,7 +1769,7 @@ function lectureMonthKey(value){
 }
 function renderLectures(){
  var cur=ui.sub==='all'?null:subj(ui.sub),q=ui.q.toLowerCase().trim(),lf=ui.lecFilter||'all';
- var base=S.lectures.filter(function(l){return visible(l)&&(!cur||l.sid===cur.id)&&(lf==='all'||l.sid===lf)});
+ var folderContext=lectureFolderView?lectureFolderInfo(lectureFolderView):null,folderSid=folderContext&&folderContext.sid?folderContext.sid:null;var base=S.lectures.filter(function(l){return visible(l)&&(lectureFolderView?(l.folder===lectureFolderView&&(!folderSid||(l.folderSid||l.sid)===folderSid)):(!cur||l.sid===cur.id))&&(lf==='all'||(lectureFolderView?(l.folderSid||l.sid)===lf:l.sid===lf))});
  var currentInfo=lectureFolderView?lectureFolderInfo(lectureFolderView):null,parentId=currentInfo&&currentInfo.id?currentInfo.id:null;
  var folderRows=(S.lectureFolders||[]).filter(function(f){return (!cur||f.subject_id===cur.id)&&(lf==='all'||f.subject_id===lf)&&((f.parent_id||null)===parentId)});
  var folders=folderRows.map(function(f){return f.name});
