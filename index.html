@@ -1079,6 +1079,7 @@ async function loadExchange(){
  }finally{
   EXCHANGE_LOADING=false;
   if(ui.tab==='exchange')renderExchange();
+  if($('dSearch')&&$('dSearch').open)renderSearchModal();
  }
 }
 function exchangeFilesCountLabel(n){var v=n%100;if(v>=11&&v<=14)return 'файлов';v=n%10;return v===1?'файл':v>=2&&v<=4?'файла':'файлов'}
@@ -1341,7 +1342,7 @@ function syncTabs(){
 }
 function bookMatch(b,q){var s=subj(b.sid);return (b.title+' '+b.author+' '+b.kind+' '+(s?s.name:'')).toLowerCase().indexOf(q)>=0}
 var searchQuery='',searchFilter='all',searchActiveIndex=0;
-var SEARCH_FILTERS=[['all','Все'],['tasks','Задания'],['lectures','Лекции'],['books','Книги'],['teachers','Люди'],['events','Афиша'],['links','Ссылки']];
+var SEARCH_FILTERS=[['all','Все'],['tasks','Задания'],['lectures','Лекции'],['books','Книги'],['teachers','Люди'],['events','Афиша'],['links','Ссылки'],['exchange','Обмен']];
 function syncSearchViewport(){
   var vv=window.visualViewport;
   if(!vv)return;
@@ -1350,6 +1351,7 @@ function syncSearchViewport(){
 }
 function openSearch(){
   searchQuery='';searchFilter='all';searchActiveIndex=0;
+  if(USER&&!EXCHANGE_LOADED&&!EXCHANGE_LOADING)loadExchange();
   $('searchInput').value='';
   renderSearchModal();
   if(!$('dSearch').open)$('dSearch').showModal();
@@ -1383,20 +1385,21 @@ function searchRows(){
   teacherList().forEach(function(x){if(teacherMatch(x,q))rows.push({kind:'teachers',id:(x.rec&&x.rec.id)||'',title:x.name,meta:'Люди · Преподаватель'+(Object.keys(x.subs).length?' · '+Object.keys(x.subs).map(function(k){return x.subs[k].s.name}).join(', '):''),icon:'♙',name:x.name})});
   S.events.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid),dates=eventDates(x);if(evMatch(x,q)||dates.some(function(dt){return dateSearchMatch(dt,q)})||dateSearchMatch(x.regDeadline,q))rows.push({kind:'events',id:x.id,title:x.title,meta:'Афиша · '+x.kind+(sj?' · '+sj.name:'')+(dates.length?' · '+dates.map(fdt).join(', '):'')+(x.regDeadline?' · регистрация до '+fds(x.regDeadline):''),icon:'▦',date:dates[0]||x.regDeadline||''})});
   S.links.forEach(function(x){if(!visible(x))return;var sj=subj(x.sid);if(linkMatch(x,q))rows.push({kind:'links',id:x.id,title:x.title,meta:'Ссылки · '+(x.cat||'Прочее')+(sj?' · '+sj.name:''),icon:'↗',url:x.url})});
+  if(USER&&EXCHANGE_LOADED){EXCHANGE.forEach(function(x){var sj=subj(x.subject_id),files=(x.files||[]).map(function(f){return f.file_name||''}).join(' '),txt=[x.title,x.description,x.tag,x.author_name,sj?sj.name:'',files].join(' ').toLowerCase().replace(/ё/g,'е');if(txt.indexOf(q.replace(/ё/g,'е'))>=0)rows.push({kind:'exchange',id:x.id,title:x.title,meta:'Обмен материалами · '+(x.tag||'Материал')+(sj?' · '+sj.name:''),icon:'document'})})}
   return rows;
 }
 function renderSearchModal(){
   if(!$('searchResults'))return;
   var q=searchQuery.toLowerCase().trim(),rows=searchRows(),h='';
-  $('searchFilters').innerHTML=SEARCH_FILTERS.map(function(f){var ik={all:'search',tasks:'tasks',lectures:'document',books:'books',teachers:'users',events:'ticket',links:'link'}[f[0]];return '<button class="search-filter'+(searchFilter===f[0]?' on':'')+'" data-a="searchFilter" data-id="'+f[0]+'" aria-label="'+f[1]+'" title="'+f[1]+'" aria-pressed="'+(searchFilter===f[0])+'">'+icon(ik,16)+'<span class="search-filter-label">'+f[1]+'</span></button>'}).join('');
-  if(!q){$('searchResults').innerHTML='<div class="search-hint">Введите запрос, чтобы найти задания, лекции, книги, ссылки, преподавателей и события</div>';return}
+  $('searchFilters').innerHTML=SEARCH_FILTERS.map(function(f){var ik={all:'search',tasks:'tasks',lectures:'document',books:'books',teachers:'users',events:'ticket',links:'link',exchange:'document'}[f[0]];return '<button class="search-filter'+(searchFilter===f[0]?' on':'')+'" data-a="searchFilter" data-id="'+f[0]+'" aria-label="'+f[1]+'" title="'+f[1]+'" aria-pressed="'+(searchFilter===f[0])+'">'+icon(ik,16)+'<span class="search-filter-label">'+f[1]+'</span></button>'}).join('');
+  if(!q){$('searchResults').innerHTML='<div class="search-hint">Введите запрос, чтобы найти задания, лекции, книги, ссылки, преподавателей, события и материалы обмена</div>';return}
   var groups=SEARCH_FILTERS.filter(function(f){return f[0]!=='all'&&(searchFilter==='all'||searchFilter===f[0])});
   var count=0;
   groups.forEach(function(g){
     var list=rows.filter(function(x){return x.kind===g[0]}).slice(0,6);
     if(!list.length)return;
     count+=list.length;h+='<section class="search-group"><div class="search-group-title">'+g[1]+' <span>('+rows.filter(function(x){return x.kind===g[0]}).length+')</span></div>';
-    h+=list.map(function(x){var act=x.url?'':' data-a="searchResult"';var href=x.url?' href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"':'';return '<'+(x.url?'a':'button')+' class="search-item"'+act+href+' data-kind="'+x.kind+'" data-id="'+esc(x.id)+'"><span class="search-icon" aria-hidden="true">'+icon(({tasks:'tasks',lectures:'document',books:'books',teachers:'users',events:'ticket',links:'link'}[x.kind]||'list'),23)+'</span><span class="search-copy"><b>'+esc(x.title)+'</b><small class="bt">'+esc(x.meta)+'</small></span><span class="search-arrow" aria-hidden="true">'+icon('chev',18)+'</span></'+(x.url?'a':'button')+'>'}).join('');
+    h+=list.map(function(x){var act=x.url?'':' data-a="searchResult"';var href=x.url?' href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"':'';return '<'+(x.url?'a':'button')+' class="search-item"'+act+href+' data-kind="'+x.kind+'" data-id="'+esc(x.id)+'"><span class="search-icon" aria-hidden="true">'+icon(({tasks:'tasks',lectures:'document',books:'books',teachers:'users',events:'ticket',links:'link',exchange:'document'}[x.kind]||'list'),23)+'</span><span class="search-copy"><b>'+esc(x.title)+'</b><small class="bt">'+esc(x.meta)+'</small></span><span class="search-arrow" aria-hidden="true">'+icon('chev',18)+'</span></'+(x.url?'a':'button')+'>'}).join('');
     h+='</section>';
   });
   $('searchResults').innerHTML=count?h:'<div class="search-empty"><b>Ничего не найдено</b><br>Попробуйте изменить запрос или выбрать другой раздел</div>';
@@ -1409,6 +1412,7 @@ function openSearchResult(kind,id){
   if(kind==='teachers'){ui.tab='teachers';ui.q=id?((teacherList().find(function(x){return x.rec&&x.rec.id===id})||{}).name||searchQuery):(searchRows().find(function(x){return x.kind==='teachers'&&x.title})||{}).title||searchQuery;$('q').value=ui.q;render();return}
   if(kind==='books'){var b=S.books.find(function(x){return x.id===id});if(b&&b.file&&b.file.d)window.open(b.file.d,'_blank','noopener');return}
   if(kind==='links'){var l=S.links.find(function(x){return x.id===id});if(l&&l.url)window.open(l.url,'_blank','noopener');return}
+  if(kind==='exchange'){openExchangeView(id);return}
 }
 function renderSearch(){
   var q=ui.q.toLowerCase().trim(),h='';
