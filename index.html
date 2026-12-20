@@ -1352,7 +1352,7 @@ function syncSearchViewport(){
 }
 function openSearch(){
   searchQuery='';searchFilter='all';searchActiveIndex=0;
-  if(USER&&!EXCHANGE_LOADED&&!EXCHANGE_LOADING)loadExchange();
+  if(USER&&!EXCHANGE_LOADING)loadExchange();
   $('searchInput').value='';
   renderSearchModal();
   if(!$('dSearch').open)$('dSearch').showModal();
