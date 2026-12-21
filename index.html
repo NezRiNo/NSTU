@@ -185,7 +185,8 @@ aside{gap:14px}
 .lk{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);border-left:5px solid var(--c)}
 .lk:hover{border-color:var(--acc)}
 .lkm>div:last-child{flex:1;min-width:0}
-.lk .chip{display:inline-flex;align-items:center;box-sizing:border-box;width:max-content;max-width:100%;white-space:nowrap;overflow:visible;text-overflow:clip;vertical-align:top;flex:none}
+.link-subject-wrap{display:block;width:max-content;max-width:100%;margin-top:6px}
+.lk .chip{display:inline-block;box-sizing:border-box;width:auto;max-width:none;white-space:nowrap;overflow:visible;text-overflow:clip;vertical-align:top}
 .lkm{display:flex;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
 .lic{width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,transparent);display:grid;place-items:center;font-weight:700;flex:none}
 .lt{font-weight:600;word-break:break-word}
@@ -1660,7 +1661,7 @@ function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){re
 function linkMatch(l,q){var s=subj(l.sid);return (l.title+' '+l.desc+' '+l.cat+' '+host(l.url)+' '+(s?s.name:'')).toLowerCase().indexOf(q)>=0}
 function linkH(l){
   var s=subj(l.sid);
-  return '<div class="lk" style="--c:'+(s?s.color:'#8a8f98')+'"><a class="lkm" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer"><div class="lic">'+esc((l.title||'?').trim().charAt(0).toUpperCase())+'</div><div style="min-width:0"><div class="lt">'+esc(l.title)+'</div><div class="ld">'+esc(host(l.url))+'</div>'+(l.desc?'<div class="ld" style="margin-top:4px;color:var(--ink)">'+esc(l.desc)+'</div>':'')+(s?'<div style="margin-top:6px"><span class="chip">'+esc(s.name)+'</span></div>':'')+'</div></a><button class="btn sm adm" data-a="editLink" data-id="'+l.id+'">Изменить</button>'+favButton('link',l.id)+'</div>';
+  return '<div class="lk" style="--c:'+(s?s.color:'#8a8f98')+'"><a class="lkm" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer"><div class="lic">'+esc((l.title||'?').trim().charAt(0).toUpperCase())+'</div><div style="min-width:0"><div class="lt">'+esc(l.title)+'</div><div class="ld">'+esc(host(l.url))+'</div>'+(l.desc?'<div class="ld" style="margin-top:4px;color:var(--ink)">'+esc(l.desc)+'</div>':'')+(s?'<div class="link-subject-wrap"><span class="chip">'+esc(s.name)+'</span></div>':'')+'</div></a><button class="btn sm adm" data-a="editLink" data-id="'+l.id+'">Изменить</button>'+favButton('link',l.id)+'</div>';
 }
 function lectureH(l){
  var s=subj(l.sid),cover=(l.files||[]).find(function(f){return f.cover&&f.d}),count=(l.files||[]).filter(function(f){return !f.cover&&f.t&&f.t.indexOf('image/')===0}).length;
