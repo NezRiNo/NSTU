@@ -888,7 +888,7 @@ function favStore(){return USER?(PROFILE.favorites||(PROFILE.favorites={})):GUES
 function favButton(type,id){var on=!!favStore()[type+':'+id];return '<button class="btn sm fav-toggle'+(on?' on':'')+'" data-a="favoriteToggle" data-kind="'+type+'" data-id="'+esc(id)+'" aria-label="'+(on?'Убрать из избранного':'В избранное')+'" title="'+(on?'Убрать из избранного':'В избранное')+'"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" fill='+(on?'currentColor':'none')+' stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>'}
 function toggleFavorite(type,id){var f=favStore(),k=type+':'+id;if(f[k]){delete f[k];if(USER&&PROFILE.favoriteDates)delete PROFILE.favoriteDates[k]}else{f[k]=1;if(USER){PROFILE.favoriteDates=PROFILE.favoriteDates||{};PROFILE.favoriteDates[k]=Date.now()}}if(USER){PROFILE.favorites=f;saveDone()}else{try{localStorage.setItem('uchyoba-favorites',JSON.stringify(GUEST_FAV))}catch(e){toast('Не удалось сохранить избранное')}}render();if($('dData').open)drawAcc()}
 function personalTasks(){return USER?(Array.isArray(PROFILE.personalTasks)?PROFILE.personalTasks:[]):[]}
-async function persistPersonalTasks(){if(!USER||!sb||MINE_LOADED!==USER.id){toast('Войдите в аккаунт, чтобы сохранять личные задания');return false}clearTimeout(tmPush);await pushState();return true}
+async function persistPersonalTasks(){if(!USER||!sb||MINE_LOADED!==USER.id){toast('Войдите в аккаунт, чтобы сохранять личные задания');return false}var target=USER.id;clearTimeout(tmPush);await pushState();if(!USER||USER.id!==target)return false;var check=await sb.from('user_state').select('profile').eq('user_id',target).maybeSingle();var expected=JSON.stringify(PROFILE.personalTasks||[]),actual=JSON.stringify(check.data&&check.data.profile&&check.data.profile.personalTasks||[]);if(check.error||actual!==expected){toast('Не удалось подтвердить сохранение личных заданий. Попробуйте ещё раз.');return false}return true}
 function openPersonalTask(id){
   if(!USER)return;
   var old=id?personalTasks().find(function(x){return x.id===id}):null;
@@ -900,20 +900,20 @@ function openPersonalTask(id){
 }
 async function savePersonalTask(id){
   var title=$('pTaskTitle').value.trim();if(!title){$('pTaskTitle').focus();toast('Введите название задания');return}
-  var arr=personalTasks().slice(),old=id?arr.find(function(x){return x.id===id}):null,date=$('pTaskDue').value;
+  var previous=personalTasks(),arr=previous.slice(),old=id?arr.find(function(x){return x.id===id}):null,date=$('pTaskDue').value;
   var row={id:old?old.id:uid()+uid(),title:title,sid:$('pTaskSubject').value||null,due:date?date+'T23:59:00':'',desc:$('pTaskDesc').value.trim(),done:old?!!old.done:false,createdAt:old?old.createdAt:new Date().toISOString()};
   if(old)arr[arr.indexOf(old)]=row;else arr.unshift(row);
   PROFILE.personalTasks=arr;
   var btn=document.querySelector('[data-a="personalSave"]');if(btn){btn.disabled=true;btn.textContent='Сохраняю…'}
-  await persistPersonalTasks();$('dPersonal').close();render();toast(old?'Личное задание обновлено':'Личное задание добавлено');
+  var ok=await persistPersonalTasks();if(!ok){PROFILE.personalTasks=previous;return}$('dPersonal').close();render();toast(old?'Личное задание обновлено':'Личное задание добавлено');
 }
 async function deletePersonalTask(id){
-  PROFILE.personalTasks=personalTasks().filter(function(x){return x.id!==id});
-  await persistPersonalTasks();$('dPersonal').close();render();toast('Личное задание удалено');
+  var previous=personalTasks();PROFILE.personalTasks=previous.filter(function(x){return x.id!==id});
+  var ok=await persistPersonalTasks();if(!ok){PROFILE.personalTasks=previous;return}$('dPersonal').close();render();toast('Личное задание удалено');
 }
 async function togglePersonalTask(id){
   var row=personalTasks().find(function(x){return x.id===id});if(!row)return;
-  row.done=!row.done;await persistPersonalTasks();render();
+  var previous=!!row.done;row.done=!previous;if(!await persistPersonalTasks()){row.done=previous;return}render();
 }
 function personalTasksHtml(cur,flt){
   var rows=personalTasks().filter(function(x){return (!cur||x.sid===cur.id)&&(flt==='done'?!!x.done:!x.done)});
