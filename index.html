@@ -1300,7 +1300,7 @@ function renderMain(){
   if(ui.tab==='events'){renderEvents();return}
   if(ui.tab==='exchange'){renderExchange();return}
   if(ui.flt==='session'){h+=bannerH();h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные'],['session','Сессия']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+(f[0]==='session'?icon('graduation',18)+'<span class="bt">Сессия</span>':f[1])+'</button>'}).join('')+'</div><span class="sp"></span>'+(ADMIN?'<button class="btn pri" data-a="sessionAdd">Добавить дату</button>':'')+'</div>';h+=sessionPanelHtml(cur);$('main').innerHTML=h;return}
-  if(!S.subjects.length&&!personalTasks().length){
+  if(!S.subjects.length&&!USER){
     $('main').innerHTML='<div class="empty"><b>Пока нет дисциплин</b>'+(ADMIN?'Добавьте первую дисциплину, затем задания с дедлайнами и фото.<div style="margin-top:14px"><button class="btn pri" data-a="newSub">Добавить дисциплину</button></div>':'Информации пока нет. Загляните позже.')+'</div>';return;
   }
   if(ui.q.trim()){renderSearch();return}
