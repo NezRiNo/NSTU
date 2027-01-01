@@ -438,10 +438,6 @@ body.ic #authBtn:not(.authb){min-width:44px;padding-left:12px;padding-right:12px
 .atx{min-width:0}.atx b{display:block;font-weight:600;font-size:14px;line-height:1.2}
 .atx small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.3}
 .atb{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--acc);color:var(--bg);font-size:12px;font-weight:600;display:grid;place-items:center}
-.mygrade,.mygrade-form{display:grid;gap:7px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px;box-shadow:var(--sh)}
-.mygrade>div:first-child strong{font-family:Unbounded,Onest,sans-serif;font-size:19px;font-weight:600;display:block;line-height:1.2}.mygrade>div:first-child small{font-size:11px;color:var(--mut)}
-.mygrade-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.mygrade-order{display:flex;gap:4px}.mygrade-order .btn{min-width:30px;padding:4px 8px}.mygrade-order .btn:disabled{opacity:.3;cursor:default}
-.mygrade-result{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;color:var(--mut);font-size:13px}.mygrade-result b{font-size:20px;color:var(--ok);font-family:Unbounded,Onest,sans-serif}.mygrade-result b.g3{background:#ffd24d;color:#594000;border-radius:999px;min-width:28px;padding:3px 9px;text-align:center}.mygrade-result b.g4{background:#b8e85b;color:#294900;border-radius:999px;min-width:28px;padding:3px 9px;text-align:center}.mygrade-result b.g5{background:#35c96f;color:#064b27;border-radius:999px;min-width:28px;padding:3px 9px;text-align:center}
 .tv>div{border-top:0!important;padding-top:0!important}.tv>div>.vsec:first-child{display:none}
 .trrow,.lgrow{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}
 .trrow small,.lgrow small{display:block;color:var(--mut);font-size:12px}
@@ -651,20 +647,20 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 .avs{display:block;object-fit:cover;border-radius:50%;flex:none}.avs-fallback{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:var(--acc2);color:var(--acc)}.avs-fallback .bi{display:block}
 .acc-nav-list,.acc-site-list{display:grid;gap:3px}.acc-nav-item{display:flex;align-items:center;gap:13px;width:100%;min-height:59px;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;color:var(--ink);border-radius:10px;transition:background .18s ease,transform .18s ease;animation:accRowIn .28s ease both}@media(hover:hover) and (pointer:fine){.acc-nav-item:hover{background:var(--card);transform:translateX(2px)}}@media(hover:none) and (pointer:coarse){.acc-nav-item:focus-visible{outline:none;outline-offset:0}}.acc-nav-item>.bi{flex:none;color:var(--mut)}
 .acc-nav-copy{display:grid;gap:2px;min-width:0;flex:1}.acc-nav-copy b{font-size:14px;font-weight:600}.acc-nav-copy small{font-size:12px;color:var(--mut)}.acc-nav-chevron{display:block!important;flex:none;color:var(--mut)}
-.acc-section-intro{font-size:13px;color:var(--mut);margin:0 0 5px;line-height:1.55}.acc-grade-list,.acc-favorite-list{display:grid;gap:7px}.acc-grade-row,.acc-favorite-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;color:var(--ink);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.acc-grade-row:hover,.acc-favorite-row:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--acc) 48%,var(--line));box-shadow:var(--sh)}
-.acc-grade-main,.acc-fav-copy{display:grid;gap:3px;min-width:0;flex:1}.acc-grade-main b,.acc-fav-copy b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.acc-grade-main small,.acc-fav-copy small{font-size:12px;color:var(--mut)}.acc-grade-mark{font-family:Unbounded,Onest,sans-serif;font-size:21px;font-weight:600;color:var(--mut);min-width:30px;text-align:center}.acc-grade-mark.g3{color:#d9b65e}.acc-grade-mark.g4{color:#d59aaa}.acc-grade-mark.g5{color:#79b98d}.acc-grade-mark.large{font-size:36px}
-.acc-grade-detail{display:flex;align-items:center;justify-content:space-between;padding:18px 2px;border-bottom:1px solid var(--line)}.acc-grade-detail small{display:block;color:var(--mut);font-size:12px}.acc-grade-detail strong{display:block;font:600 36px Unbounded,Onest,sans-serif;margin-top:5px}.acc-threshold-box{padding:14px 0}.acc-block-title{font-size:13px;font-weight:600;margin-bottom:10px}.acc-thresholds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acc-thresholds>div{display:grid;gap:5px;padding:11px 9px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.acc-thresholds b{font-size:18px}.acc-thresholds span{font-size:12px;color:var(--mut)}.acc-thresholds .g3{color:#d9b65e}.acc-thresholds .g4{color:#d59aaa}.acc-thresholds .g5{color:#79b98d}
-.acc-actions{display:flex;gap:8px;flex-wrap:wrap}.acc-actions .btn,.acc-add-grade{display:inline-flex;align-items:center;gap:7px}.acc-add-grade{margin-top:12px}
+.acc-section-intro{font-size:13px;color:var(--mut);margin:0 0 5px;line-height:1.55}.acc-favorite-list{display:grid;gap:7px}.acc-favorite-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;color:var(--ink);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.acc-favorite-row:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--acc) 48%,var(--line));box-shadow:var(--sh)}
+.acc-fav-copy{display:grid;gap:3px;min-width:0;flex:1}.acc-fav-copy b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.acc-fav-copy small{font-size:12px;color:var(--mut)}
+.acc-block-title{font-size:13px;font-weight:600;margin-bottom:10px}
+
 .acc-filters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 7px;scrollbar-width:none}.acc-filters::-webkit-scrollbar{display:none}.acc-filters button{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--line);border-radius:20px;padding:7px 11px;background:var(--card);color:var(--mut);font-size:12px}.acc-filters button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}.acc-fav-icon{width:38px;height:38px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none}.acc-fav-icon .bi,.acc-fav-mark{display:block!important}
 .acc-empty{padding:34px 16px;border-style:dashed;background:transparent}.acc-empty b{font-size:15px}.acc-profile-editor{display:grid;gap:18px}.acc-avatar-edit{display:flex;align-items:center;gap:14px;padding-bottom:17px;border-bottom:1px solid var(--line)}.acc-avatar-copy{display:grid;gap:4px;min-width:0}.acc-avatar-copy b{font-size:14px}.acc-avatar-copy small{font-size:12px;color:var(--mut);line-height:1.45}.acc-avatar-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}.acc-avatar-actions .btn{display:inline-flex;align-items:center;gap:6px}.acc-field{display:grid;gap:6px;color:var(--mut);font-size:12px}.acc-field input{font-size:14px}.acc-profile-editor>.btn{justify-self:start;display:inline-flex;align-items:center;gap:7px}
 .acc-personal-settings{display:grid;gap:15px}.acc-personal-actions{display:flex;gap:8px;flex-wrap:wrap}.acc-personal-actions .btn{display:inline-flex;align-items:center;gap:6px}
 .acc-logo-edit{display:flex;align-items:center;gap:13px;margin:12px 0 18px}.acc-logo-preview{width:58px;height:58px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;display:grid;place-items:center;flex:none}.acc-logo-preview img{width:100%;height:100%;object-fit:contain}.acc-logo-edit>div:last-child{display:grid;gap:5px}.acc-logo-edit button{display:inline-flex;align-items:center;gap:6px;justify-self:start}.acc-logo-edit small{font-size:11px;color:var(--mut)}
 .acc-order-list{display:grid;gap:7px}.acc-order-row{display:flex;align-items:center;gap:11px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card)}.acc-order-row>.bi{color:var(--mut)}.acc-order-row b{font-size:13px;flex:1}.acc-order-actions{display:flex;gap:5px}.acc-order-actions .btn{width:32px;height:32px;padding:0;display:grid;place-items:center}.acc-order-actions .btn:disabled{opacity:.3;cursor:default}
 .acc-access-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:11px;margin:8px 0}.acc-access-row>.bi{color:var(--mut)}.acc-access-row span{display:grid;gap:3px}.acc-access-row b{font-size:13px}.acc-access-row small{font-size:11px;color:var(--mut)}.acc-owner-tools{margin-top:16px}
-#dGrade{width:min(460px,94vw)}#dGrade .db{gap:13px}#dGrade .df{display:flex;justify-content:flex-end;gap:8px}#dGrade .df .btn{display:inline-flex;align-items:center;gap:6px}.acc-threshold-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.acc-threshold-inputs label{font-size:12px}.acc-threshold-inputs input{min-width:0;padding:9px 7px}
+
 @keyframes accEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes accRowIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:520px){#dData .dh{padding:15px 15px 9px}#dData .db{padding:10px 15px 17px}.acc-profile-name{font-size:15px}.acc-nav-item{min-height:56px;padding:8px}.acc-thresholds{gap:5px}.acc-thresholds>div{padding:9px 7px}.acc-threshold-inputs{gap:6px}.acc-threshold-inputs input{font-size:14px}.acc-actions .btn{flex:1;justify-content:center}.acc-avatar-edit{align-items:flex-start}.acc-order-row{gap:8px;padding:9px}.acc-order-actions .btn{width:29px;height:29px}}
-@media(prefers-reduced-motion:reduce){.acc-profile-head,.acc-nav-item{animation:none!important}.acc-nav-item,.acc-grade-row,.acc-favorite-row,.acc-edit-profile{transition:none!important}}
+@media(max-width:520px){#dData .dh{padding:15px 15px 9px}#dData .db{padding:10px 15px 17px}.acc-profile-name{font-size:15px}.acc-nav-item{min-height:56px;padding:8px}.acc-avatar-edit{align-items:flex-start}.acc-order-row{gap:8px;padding:9px}.acc-order-actions .btn{width:29px;height:29px}}
+@media(prefers-reduced-motion:reduce){.acc-profile-head,.acc-nav-item{animation:none!important}.acc-nav-item,.acc-favorite-row,.acc-edit-profile{transition:none!important}}
 
 
 .acc-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acc-stat-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--card)}.acc-stat-card b{display:block;font:600 23px Unbounded,Onest,sans-serif;letter-spacing:-.03em}.acc-stat-card span{display:block;margin-top:4px;color:var(--mut);font-size:12px;line-height:1.35}.acc-stat-section{display:grid;gap:10px;padding-top:5px}.acc-stat-progress{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.acc-stat-progress>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.acc-stat-progress b{font:600 20px Unbounded,Onest,sans-serif}.acc-stat-progress span{font-size:12px;color:var(--mut);text-align:right}.acc-stat-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;padding:12px 8px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.acc-stat-month{display:grid;grid-template-rows:88px auto auto;gap:4px;justify-items:center;min-width:0}.acc-stat-bar{width:100%;height:88px;display:flex;align-items:flex-end;justify-content:center;background:var(--bg);border-radius:7px;overflow:hidden}.acc-stat-bar i{display:block;width:70%;min-height:2px;background:var(--acc);border-radius:6px 6px 2px 2px}.acc-stat-month b{font-size:12px}.acc-stat-month small{font-size:10px;color:var(--mut);text-transform:capitalize}.acc-stat-subjects{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.acc-stat-subject{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}.acc-stat-subject:last-child{border-bottom:0}.acc-stat-subject span{min-width:0;overflow-wrap:anywhere}.acc-stat-subject b{color:var(--acc);flex:none}.acc-stat-last{font-size:12px;color:var(--mut);padding:4px 0}.acc-stat-last b{color:var(--ink);font-weight:600}@media(max-width:380px){.acc-stat-card{padding:10px}.acc-stat-card b{font-size:20px}.acc-stat-months{gap:4px;padding-left:5px;padding-right:5px}.acc-stat-month small{font-size:9px}.acc-stat-progress>div:first-child{align-items:flex-start;flex-direction:column}.acc-stat-progress span{text-align:left}}
@@ -857,7 +853,7 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 <dialog id="dLink"><div class="dh" id="dLinkH"></div><div class="db" id="dLinkB"></div><div class="df" id="dLinkF"></div></dialog>
 <dialog id="dBook"><div class="dh" id="dBookH"></div><div class="db" id="dBookB"></div><div class="df" id="dBookF"></div></dialog><dialog id="dLecture"><div class="dh" id="dLectureH"></div><div class="db" id="dLectureB"></div><div class="df" id="dLectureF"></div></dialog>
 <dialog id="dFolder"><div class="dh" id="dFolderH">Папка лекций</div><div class="db" id="dFolderB"></div><div class="df" id="dFolderF"></div></dialog>
-<dialog id="dData"><div class="dh" id="dDataH"></div><div class="db" id="dDataB"></div><div class="df" id="dDataF"></div></dialog><dialog id="dGrade"><div class="dh" id="dGradeH"></div><div class="db" id="dGradeB"></div><div class="df" id="dGradeF"></div></dialog>
+<dialog id="dData"><div class="dh" id="dDataH"></div><div class="db" id="dDataB"></div><div class="df" id="dDataF"></div></dialog>
 <dialog id="lb" class="media-viewer" aria-label="Просмотр файла">
  <div class="mv-head"><div class="mv-name" id="viewerName">Файл</div><div class="mv-count" id="viewerCount"></div><button class="btn sm" type="button" data-a="viewerClose" aria-label="Закрыть просмотр">✕</button></div>
  <div class="mv-tools" id="viewerTools">
@@ -954,7 +950,7 @@ async function load(){
   LOADERR='';
   var TR=[];
   function live(rows,type,tk){return (rows||[]).filter(function(r){if(r.deleted_at){TR.push({type:type,id:r.id,title:r[tk]||'',at:r.deleted_at,files:r.files||(r.file&&r.file.p?[r.file]:[])});return false}return true})}
-  S.subjects=a.data.map(function(r){return {id:r.id,name:r.name,color:r.color,control:r.control,notes:r.notes,lessons:r.lessons||[],position:r.position||0,grade3:r.grade_3_points!=null&&Number.isFinite(Number(r.grade_3_points))?Number(r.grade_3_points):50,grade4:r.grade_4_points!=null&&Number.isFinite(Number(r.grade_4_points))?Number(r.grade_4_points):73,grade5:r.grade_5_points!=null&&Number.isFinite(Number(r.grade_5_points))?Number(r.grade_5_points):87}}).sort(function(x,y){return x.position-y.position});
+  S.subjects=a.data.map(function(r){return {id:r.id,name:r.name,color:r.color,control:r.control,notes:r.notes,lessons:r.lessons||[],position:r.position||0,}}).sort(function(x,y){return x.position-y.position});
   S.tasks=live(b.data,'task','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,desc:r.descr,due:r.due?toLocal(new Date(r.due)):'',prio:r.prio,teacher:r.teacher||'',draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived,done:!!DONE[r.id],files:r.files||[]}});
   S.books=live(c.data,'book','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,author:r.author,kind:r.kind,file:r.file||{},draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
   S.links=live(d.data,'link','title').map(function(r){return {id:r.id,sid:r.subject_id,title:r.title,url:r.url,desc:r.descr,cat:r.category,draft:!!r.draft,publishAt:r.publish_at?toLocal(new Date(r.publish_at)):'',archived:!!r.archived}});
@@ -1279,9 +1275,7 @@ function renderMain(){
   var wk=open.filter(function(t){var n=t.due?dayDiff(appDate(t.due)):99;return n>=0&&n<=7}).length;
   var pc=all.length?Math.round(done/all.length*100):0;
   if(cur){
-    var myResult=USER?(PROFILE.myGrades||[]).find(function(g){return g.subject_id===cur.id}):null;
-    var myMark=myResult?gradeFor(myResult.points,cur):'';
-    h+='<div class="info" style="--c:'+cur.color+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>'+esc(cur.name)+'</h2><button class="btn sm adm" data-a="editSub" data-id="'+cur.id+'">Изменить</button></div>'+(myResult?'<div class="mygrade-result" style="margin-top:8px"><span>Мои баллы: '+esc(myResult.points)+'</span>'+(myMark?'<b class="g'+esc(myMark)+'">'+myMark+'</b>':'<span class="sub">Оценка пока не выставлена</span>')+'</div>':'')+lessonsH(cur)+(cur.notes?'<div class="notes">'+esc(cur.notes)+'</div>':'')+'</div>';
+    h+='<div class="info" style="--c:'+cur.color+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>'+esc(cur.name)+'</h2><button class="btn sm adm" data-a="editSub" data-id="'+cur.id+'">Изменить</button></div>'+lessonsH(cur)+(cur.notes?'<div class="notes">'+esc(cur.notes)+'</div>':'')+'</div>';
   }
   h+=bannerH();
   h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные'],['session','Сессия']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+(f[0]==='session'?icon('graduation',18)+'<span class="bt">Сессия</span>':f[1])+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button></div>';
@@ -2136,7 +2130,7 @@ thumbs:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="
 };
 function toolTitle(id){
   if(id==='trash')return 'Корзина'+(S.trash.length?' ('+S.trash.length+')':'');
-  var m={notifications:'Уведомления',grades:'Мои баллы',statistics:'Моя статистика',favorites:'Избранное',profile:'Редактирование профиля',personal:'Персональные настройки',site:'Настройки сайта','site:brand':'Название и логотип','site:home':'Главная страница','site:calendar':'Календарь','site:access':'Права доступа',log:'Журнал изменений',admins:'Администраторы',backup:'Резервная копия',reset:'Сброс пароля',thumbs:'Превью фото'};if(id.indexOf('grade:')===0){var q=subj(id.slice(6));return q?q.name:'Дисциплина'}return m[id]||'Настройки';
+  var m={notifications:'Уведомления',statistics:'Моя статистика',favorites:'Избранное',profile:'Редактирование профиля',personal:'Персональные настройки',site:'Настройки сайта','site:brand':'Название и логотип','site:home':'Главная страница','site:calendar':'Календарь','site:access':'Права доступа',log:'Журнал изменений',admins:'Администраторы',backup:'Резервная копия',reset:'Сброс пароля',thumbs:'Превью фото'};return m[id]||'Настройки';
 }
 function atile(id,sub,badge){
   return '<button class="atile" data-a="acctool" data-id="'+id+'"><span class="ati"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AT_ICO[id]+'</svg></span><span class="atx"><b>'+toolTitle(id).replace(/ \(\d+\)$/,'')+'</b><small>'+sub+'</small></span>'+(badge?'<span class="atb">'+badge+'</span>':'')+'</button>';
@@ -2168,43 +2162,9 @@ function backupTools(){
 function resetTools(){
   return '<div style="'+BOX+'"><div class="vsec">Сброс пароля студента</div><div class="r2"><label>Ник<input id="aNick2" autocomplete="off"></label><label>Новый пароль<input id="aPass2" type="text" autocomplete="off"></label></div><button class="btn sm" data-a="admreset" style="justify-self:start">Поставить пароль</button></div>';
 }
-function gradeFor(points,subject){
-  if(!subject)return '';
-  var p3=Number.isFinite(Number(subject.grade3))?Number(subject.grade3):50,p4=Number.isFinite(Number(subject.grade4))?Number(subject.grade4):73,p5=Number.isFinite(Number(subject.grade5))?Number(subject.grade5):87;
-  var value=Number(points);if(!Number.isFinite(value))return '';
-  if(value>=p5)return '5';if(value>=p4)return '4';if(value>=p3)return '3';return '';
-}
-function gradeSubjectName(id){var x=subj(id);return x?x.name:'Удалённая дисциплина'}
-function gradesView(){
-  PROFILE.myGrades=Array.isArray(PROFILE.myGrades)?PROFILE.myGrades:[];
-  var h='<div style="display:grid;gap:12px"><div class="sub">Вводи свои баллы вручную. Оценка рассчитывается по порогам выбранной дисциплины.</div>';
-  if(PROFILE.myGrades.length){
-    h+=PROFILE.myGrades.map(function(g,gi){
-      var subject=subj(g.subject_id),grade=gradeFor(g.points,subject);
-      return '<div class="mygrade"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><b>'+esc(gradeSubjectName(g.subject_id))+'</b></div><div style="text-align:right;flex:none"><strong>'+esc(g.points)+'</strong><small>баллов</small></div></div>'+(grade?'<div class="mygrade-result"><span>Текущая отметка</span><b class="g'+esc(grade)+'">'+grade+'</b></div>':'<div class="sub" style="font-size:12px">Пока не хватает баллов для оценки</div>')+'<div class="mygrade-actions"><div class="mygrade-order"><button class="btn sm" data-a="gradeMoveUp" data-id="'+esc(g.id)+'" title="Переместить выше" aria-label="Переместить выше" '+(gi===0?'disabled':'')+'>↑</button><button class="btn sm" data-a="gradeMoveDown" data-id="'+esc(g.id)+'" title="Переместить ниже" aria-label="Переместить ниже" '+(gi===PROFILE.myGrades.length-1?'disabled':'')+'>↓</button></div><div style="display:flex;gap:6px"><button class="btn sm" data-a="gradeEdit" data-id="'+esc(g.id)+'">Изменить</button><button class="btn sm dng" data-a="gradeDelete" data-id="'+esc(g.id)+'">Удалить</button></div></div></div>';
-    }).join('');
-  }else h+='<div class="empty"><b>Пока нет баллов</b>Добавь дисциплину и укажи свой результат.</div>';
-  if(ui.gradeDraft){
-    var d=ui.gradeDraft,opts=S.subjects.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===d.subject_id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('');
-    h+='<div class="mygrade-form"><b>'+(d.id?'Изменить результат':'Новая дисциплина')+'</b><label>Дисциплина<select id="gradeSubject"><option value="">Выбери дисциплину</option>'+opts+'</select></label><label>Количество баллов<input id="gradePoints" type="number" inputmode="decimal" min="0" step="any" value="'+esc(d.points)+'" placeholder="Например, 78"></label>'+'<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn sm" data-a="gradeCancel">Отмена</button><button class="btn sm pri" data-a="gradeSave">Сохранить</button></div></div>';
-  }
-  h+='<button class="btn pri" data-a="gradeNew">＋ Добавить дисциплину</button></div>';
-  return h;
-}
-function gradeSave(){
-  var d=ui.gradeDraft;if(!d)return;
-  var sid=$('gradeSubject').value,raw=$('gradePoints').value;
-  var points=Number(String(raw).replace(',','.'));
-  if(!sid){toast('Выбери дисциплину');return}
-  if(raw.trim()===''||!Number.isFinite(points)||points<0){toast('Введи корректное количество баллов');return}
-  var row={id:d.id||uid(),subject_id:sid,points:points};
-  PROFILE.myGrades=Array.isArray(PROFILE.myGrades)?PROFILE.myGrades:[];
-  var ix=PROFILE.myGrades.findIndex(function(x){return x.id===row.id});
-  if(ix>=0)PROFILE.myGrades[ix]=row;else PROFILE.myGrades.push(row);
-  ui.gradeDraft=null;ui.gradeDeleteConfirm='';saveDone();drawAcc();toast('Баллы сохранены');
-}
+function subjectName(id){var x=subj(id);return x?x.name:'Удалённая дисциплина'}
 function toolView(id){
-  if(id==='notifications')return renderNotifications();if(id==='grades')return gradesAccountView();if(id==='statistics')return statisticsAccountView();if(id==='favorites')return favoritesAccountView();if(id==='profile')return profileAccountView();if(id==='personal')return accSettings();if(id.indexOf('grade:')===0)return gradeSubjectView(id.slice(6));if(id==='site')return ADMIN?siteSettingsView():'';if(id==='site:brand')return ADMIN?siteBrandView():'';if(id==='site:home')return ADMIN?siteHomeView():'';if(id==='site:calendar')return ADMIN?siteCalendarView():'';if(id==='site:access')return ADMIN?siteAccessView():'';if(id==='site:tools')return ADMIN?adminGrid():'';
+  if(id==='notifications')return renderNotifications();if(id==='statistics')return statisticsAccountView();if(id==='favorites')return favoritesAccountView();if(id==='profile')return profileAccountView();if(id==='personal')return accSettings();if(id==='site')return ADMIN?siteSettingsView():'';if(id==='site:brand')return ADMIN?siteBrandView():'';if(id==='site:home')return ADMIN?siteHomeView():'';if(id==='site:calendar')return ADMIN?siteCalendarView():'';if(id==='site:access')return ADMIN?siteAccessView():'';if(id==='site:tools')return ADMIN?adminGrid():'';
   if(!ADMIN)return '';
   if(id==='trash')return trashTools();
   if(id==='log')return logTools();
@@ -2337,14 +2297,14 @@ function soonList(){
 }
 function accountDisplayName(){return String(PROFILE.displayName||shownName(USER)||'Студент').trim()||'Студент'}
 function accountNavItem(key,label,desc,ico){return '<button class="acc-nav-item" data-a="acctool" data-id="'+key+'" aria-label="'+label+'" title="'+label+'">'+icon(ico,20)+'<span class="acc-nav-copy"><b>'+label+'</b><small>'+desc+'</small></span>'+icon('chev',16,'acc-nav-chevron')+'</button>'}
-function accOverview(){return '<div class="acc-nav-list">'+accountNavItem('notifications','Настройки push-уведомлений','Выберите, о чём и когда получать сообщения','bell')+accountNavItem('grades','Мои баллы','Результаты по дисциплинам','graduation')+accountNavItem('statistics','Моя статистика','Выполнение заданий и учебная активность','chart')+accountNavItem('favorites','Избранное','Сохранённые лекции и материалы','bookmark')+accountNavItem('profile','Редактирование профиля','Имя и фотография','user')+accountNavItem('personal','Персональные настройки','Настройки вашего аккаунта','settings')+(ADMIN?accountNavItem('site','Настройки сайта','Общие параметры НГТУ+','shield'):'')+'</div>'}
+function accOverview(){return '<div class="acc-nav-list">'+accountNavItem('notifications','Настройки push-уведомлений','Выберите, о чём и когда получать сообщения','bell')+accountNavItem('statistics','Моя статистика','Выполнение заданий и учебная активность','chart')+accountNavItem('favorites','Избранное','Сохранённые лекции и материалы','bookmark')+accountNavItem('profile','Редактирование профиля','Имя и фотография','user')+accountNavItem('personal','Персональные настройки','Настройки вашего аккаунта','settings')+(ADMIN?accountNavItem('site','Настройки сайта','Общие параметры НГТУ+','shield'):'')+'</div>'}
 function statisticsAccountView(){
   var events=Array.isArray(TASK_COMPLETIONS)?TASK_COMPLETIONS:[];
   var active=(S.tasks||[]).filter(function(t){return isLive(t)});
   var completed=active.filter(function(t){return !!DONE[t.id]}).length;
   var pct=active.length?Math.round(completed/active.length*100):0;
   var unique={};events.forEach(function(e){if(e.task_id)unique[e.task_id]=1});
-  var subjects={};events.forEach(function(e){var n=e.subject_name||gradeSubjectName(e.subject_id)||'Без дисциплины';subjects[n]=(subjects[n]||0)+1});
+  var subjects={};events.forEach(function(e){var n=e.subject_name||subjectName(e.subject_id)||'Без дисциплины';subjects[n]=(subjects[n]||0)+1});
   var subjectRows=Object.keys(subjects).map(function(n){return {name:n,count:subjects[n]}}).sort(function(a,b){return b.count-a.count}).slice(0,5);
   var now=sod(new Date()),months=[];
   for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.push({key:key,label:d.toLocaleDateString('ru-RU',{month:'short'}).replace('.',''),count:0})}
@@ -2361,16 +2321,13 @@ function statisticsAccountView(){
   h+='</section><div class="acc-stat-last">Последнее выполнение: <b>'+(last&&!isNaN(last)?esc(last.toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'})):'пока нет данных')+'</b></div>';
   return h;
 }
-function accountGrade(sid){var g=(PROFILE.myGrades||[]).find(function(x){return x.subject_id===sid}),s=subj(sid);if(!g||!s)return null;var t=(PROFILE.gradeThresholds||{})[sid]||{3:s.grade3==null?50:s.grade3,4:s.grade4==null?73:s.grade4,5:s.grade5==null?87:s.grade5},n=Number(g.points),mark=n>=t[5]?5:n>=t[4]?4:n>=t[3]?3:0;return {record:g,subject:s,thresholds:t,mark:mark}}
-function gradesAccountView(){PROFILE.myGrades=Array.isArray(PROFILE.myGrades)?PROFILE.myGrades:[];var h='<div class="acc-section-intro">Ваши результаты по учебным дисциплинам.</div>';if(PROFILE.myGrades.length)h+='<div class="acc-grade-list">'+PROFILE.myGrades.map(function(g){var x=accountGrade(g.subject_id),mark=x?x.mark:0;return '<button class="acc-grade-row" data-a="gradeOpen" data-id="'+esc(g.subject_id)+'"><span class="acc-grade-main"><b>'+esc(gradeSubjectName(g.subject_id))+'</b><small>'+esc(g.points)+' баллов</small></span><strong class="acc-grade-mark '+(mark?'g'+mark:'')+'">'+(mark||'—')+'</strong>'+icon('chev',16,'acc-nav-chevron')+'</button>'}).join('')+'</div>';else h+='<div class="empty acc-empty"><b>Пока нет баллов</b>Добавьте дисциплину и укажите свой результат вручную.</div>';return h+'<button class="btn pri acc-add-grade" data-a="gradeNew" aria-label="Добавить дисциплину" title="Добавить дисциплину">'+icon('plus',17)+'<span class="bt">Добавить дисциплину</span></button>'}
-function gradeSubjectView(sid){var x=accountGrade(sid),s=subj(sid);if(!s)return '<div class="empty"><b>Дисциплина не найдена</b></div>';var p=x?x.record.points:'—',mark=x?x.mark:0,t=x?x.thresholds:{3:s.grade3==null?50:s.grade3,4:s.grade4==null?73:s.grade4,5:s.grade5==null?87:s.grade5};return '<div class="acc-grade-detail"><div><small>Текущие баллы</small><strong>'+esc(p)+'</strong></div><b class="acc-grade-mark large '+(mark?'g'+mark:'')+'">'+(mark||'—')+'</b></div><div class="acc-threshold-box"><div class="acc-block-title">Пороговые значения</div><div class="acc-thresholds"><div><b class="g3">3</b><span>от '+esc(t[3])+'</span></div><div><b class="g4">4</b><span>от '+esc(t[4])+'</span></div><div><b class="g5">5</b><span>от '+esc(t[5])+'</span></div></div></div><div class="acc-actions"><button class="btn pri" data-a="gradeModal" data-id="points" aria-label="Изменить баллы" title="Изменить баллы">'+icon('edit',16)+'<span class="bt">Изменить баллы</span></button><button class="btn" data-a="gradeModal" data-id="thresholds" aria-label="Настроить пороги" title="Настроить пороги">'+icon('settings',16)+'<span class="bt">Настроить пороги</span></button></div>'}
-function favoritesAccountView(){var f=favStore(),filter=ui.accFavFilter||'all',rows=[];[['task',S.tasks],['lecture',S.lectures],['book',S.books],['link',S.links]].forEach(function(g){(g[1]||[]).forEach(function(x){var k=g[0]+':'+x.id;if(!f[k]||!visible(x))return;var sid=x.sid||x.subject_id||'';rows.push({kind:g[0],id:x.id,title:x.title||x.name||'Без названия',sub:sid?gradeSubjectName(sid):'Общие материалы',date:(PROFILE.favoriteDates||{})[k]||new Date(x.created_at||0).getTime(),ico:g[0]==='task'?'tasks':g[0]==='lecture'?'books':g[0]==='book'?'document':'link'})})});rows.sort(function(a,b){return b.date-a.date});var list=rows.filter(function(x){return filter==='all'||(filter==='lecture'?x.kind==='lecture':filter==='material'?['book','link'].includes(x.kind):x.kind==='task')});var h='<div class="acc-section-intro">Сохранённое отображается от недавно добавленного к более раннему.</div><div class="acc-filters">'+[['all','Все'],['lecture','Лекции'],['material','Материалы'],['task','Задания']].map(function(a){return '<button class="'+(filter===a[0]?'on':'')+'" data-a="accFavFilter" data-id="'+a[0]+'" aria-label="'+a[1]+'" title="'+a[1]+'">'+icon(a[0]==='all'?'list':a[0]==='lecture'?'books':a[0]==='material'?'document':'tasks',15)+'<span class="bt">'+a[1]+'</span></button>'}).join('')+'</div>';if(!list.length)h+='<div class="empty acc-empty"><b>Здесь пока ничего нет</b>Добавляйте лекции и материалы в избранное с помощью значка закладки на карточках.</div>';else h+='<div class="acc-favorite-list">'+list.map(function(x){return '<button class="acc-favorite-row" data-a="favoriteOpen" data-kind="'+x.kind+'" data-id="'+esc(x.id)+'"><span class="acc-fav-icon">'+icon(x.ico,19)+'</span><span class="acc-fav-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.sub)+'</small></span>'+icon('bookmark',17,'acc-fav-mark')+'</button>'}).join('')+'</div>';return h}
+function favoritesAccountView(){var f=favStore(),filter=ui.accFavFilter||'all',rows=[];[['task',S.tasks],['lecture',S.lectures],['book',S.books],['link',S.links]].forEach(function(g){(g[1]||[]).forEach(function(x){var k=g[0]+':'+x.id;if(!f[k]||!visible(x))return;var sid=x.sid||x.subject_id||'';rows.push({kind:g[0],id:x.id,title:x.title||x.name||'Без названия',sub:sid?subjectName(sid):'Общие материалы',date:(PROFILE.favoriteDates||{})[k]||new Date(x.created_at||0).getTime(),ico:g[0]==='task'?'tasks':g[0]==='lecture'?'books':g[0]==='book'?'document':'link'})})});rows.sort(function(a,b){return b.date-a.date});var list=rows.filter(function(x){return filter==='all'||(filter==='lecture'?x.kind==='lecture':filter==='material'?['book','link'].includes(x.kind):x.kind==='task')});var h='<div class="acc-section-intro">Сохранённое отображается от недавно добавленного к более раннему.</div><div class="acc-filters">'+[['all','Все'],['lecture','Лекции'],['material','Материалы'],['task','Задания']].map(function(a){return '<button class="'+(filter===a[0]?'on':'')+'" data-a="accFavFilter" data-id="'+a[0]+'" aria-label="'+a[1]+'" title="'+a[1]+'">'+icon(a[0]==='all'?'list':a[0]==='lecture'?'books':a[0]==='material'?'document':'tasks',15)+'<span class="bt">'+a[1]+'</span></button>'}).join('')+'</div>';if(!list.length)h+='<div class="empty acc-empty"><b>Здесь пока ничего нет</b>Добавляйте лекции и материалы в избранное с помощью значка закладки на карточках.</div>';else h+='<div class="acc-favorite-list">'+list.map(function(x){return '<button class="acc-favorite-row" data-a="favoriteOpen" data-kind="'+x.kind+'" data-id="'+esc(x.id)+'"><span class="acc-fav-icon">'+icon(x.ico,19)+'</span><span class="acc-fav-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.sub)+'</small></span>'+icon('bookmark',17,'acc-fav-mark')+'</button>'}).join('')+'</div>';return h}
 function profileAccountView(){var has=!!(PROFILE.avatar&&PROFILE.avatar.t==='img');return '<div class="acc-profile-editor"><div class="acc-avatar-edit">'+avatarH(62)+'<div class="acc-avatar-copy"><b>Фотография профиля</b><small>Загрузите новое фото или удалите текущее.</small><div class="acc-avatar-actions"><button class="btn sm" data-a="avpick">'+icon('camera',15)+'<span class="bt">'+(has?'Изменить фото':'Загрузить фото')+'</span></button>'+(has?'<button class="btn sm dng" data-a="avreset">'+icon('trash',15)+'<span class="bt">Удалить</span></button>':'')+'</div></div></div><label class="acc-field">Имя<input id="profileDisplayName" maxlength="40" value="'+esc(accountDisplayName())+'" placeholder="Ваше имя"></label><input type="file" id="avFile" accept="image/*" hidden><button class="btn pri" data-a="profileSave" aria-label="Сохранить изменения" title="Сохранить изменения">'+icon('check',16)+'<span class="bt">Сохранить изменения</span></button></div>'}
 function siteSettingsView(){return ADMIN?'<div class="acc-site-list">'+accountNavItem('site:brand','Название и логотип','Название и значок приложения','palette')+accountNavItem('site:home','Главная страница','Порядок существующих разделов','home')+accountNavItem('site:calendar','Календарь','Общие учебные события','calendar')+accountNavItem('site:access','Права доступа','Роли и управление доступом','shield')+accountNavItem('site:tools','Инструменты администратора','Корзина, журнал, резервные копии и управление','shield')+'</div>':''}
 function siteBrandView(){return '<div class="acc-section-intro">Изменения будут общими для всех пользователей.</div><label class="acc-field">Название приложения<input id="siteBrandName" maxlength="32" value="'+esc(SITE_SETTINGS.brandName||'НГТУ+')+'"></label><div class="acc-logo-edit"><div class="acc-logo-preview">'+(siteLogoDraft||SITE_SETTINGS.brandLogo?'<img src="'+esc(siteLogoDraft||SITE_SETTINGS.brandLogo)+'" alt="">':'<img src="icon-nstu.png" alt="">')+'</div><div><button class="btn sm" data-a="siteLogoPick">'+icon('camera',15)+'<span class="bt">Загрузить логотип</span></button><small>PNG, JPG или WebP · до 2 МБ</small></div></div><input id="siteLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="btn pri" data-a="siteBrandSave">'+icon('check',16)+'<span class="bt">Сохранить оформление</span></button>'}
 function siteHomeView(){var labels={tasks:'Задания',mat:'Материалы',teachers:'Преподаватели',events:'Афиша'},order=SITE_SETTINGS.homeOrder||['tasks','mat','teachers','events'];return '<div class="acc-section-intro">Меняйте порядок разделов главного экрана. На компьютере и телефоне порядок одинаковый.</div><div class="acc-order-list">'+order.map(function(k,i){return '<div class="acc-order-row"><span>'+icon(k==='tasks'?'tasks':k==='mat'?'books':k==='teachers'?'users':'ticket',18)+'</span><b>'+labels[k]+'</b><div class="acc-order-actions"><button class="btn sm" data-a="siteMove" data-id="'+i+'" data-dir="-1" aria-label="Переместить выше" title="Переместить выше" '+(i===0?'disabled':'')+'>'+icon('arrowUp',16,'acc-always-icon')+'</button><button class="btn sm" data-a="siteMove" data-id="'+i+'" data-dir="1" aria-label="Переместить ниже" title="Переместить ниже" '+(i===order.length-1?'disabled':'')+'>'+icon('arrowDown',16,'acc-always-icon')+'</button></div></div>'}).join('')+'</div>'}
 function siteCalendarView(){return '<div class="acc-section-intro">Даты экзаменов и консультаций управляются в календаре сессии.</div><button class="btn pri" data-a="sessionOpen">'+icon('calendar',17)+'<span class="bt">Открыть календарь сессии</span></button>'}
-function siteAccessView(){return '<div class="acc-section-intro">Обычные пользователи не видят этот раздел. Права проверяются на сервере.</div><div class="acc-access-row">'+icon('user',19)+'<span><b>Студент</b><small>Личный кабинет, баллы и избранное</small></span></div><div class="acc-access-row">'+icon('shield',19)+'<span><b>Администратор</b><small>Общие настройки и управление содержимым</small></span></div>'+(OWNER?'<div class="acc-owner-tools">'+ownerTools()+'</div>':'<div class="notice">Управление администраторами доступно главному администратору.</div>')}
+function siteAccessView(){return '<div class="acc-section-intro">Обычные пользователи не видят этот раздел. Права проверяются на сервере.</div><div class="acc-access-row">'+icon('user',19)+'<span><b>Студент</b><small>Личный кабинет и избранное</small></span></div><div class="acc-access-row">'+icon('shield',19)+'<span><b>Администратор</b><small>Общие настройки и управление содержимым</small></span></div>'+(OWNER?'<div class="acc-owner-tools">'+ownerTools()+'</div>':'<div class="notice">Управление администраторами доступно главному администратору.</div>')}
 var PUSH_PREF_DEFAULTS={new_tasks:true,task_updates:true,deadline_1d:true,deadline_3h:false,announcements:true,event_1d:true,event_3h:false,session_3d:true};
 var PUSH_PREFS=Object.assign({},PUSH_PREF_DEFAULTS);
 var PUSH_PREF_SAVE=Promise.resolve();
@@ -3207,9 +3164,8 @@ function openSub(id){
   $('dSubH').textContent=s?'Редактировать дисциплину':'Новая дисциплина';
   var v=function(k){return esc(s?s[k]:'')};
   $('dSubB').innerHTML='<label>Название<input id="sName" placeholder="Например, Математический анализ" value="'+v('name')+'"></label>'+
-  '<div><div class="vsec">Пороги оценок</div><div class="r2"><label>На оценку 3<input id="sGrade3" type="number" min="0" step="any" value="'+esc(s?s.grade3:50)+'"></label><label>На оценку 4<input id="sGrade4" type="number" min="0" step="any" value="'+esc(s?s.grade4:73)+'"></label><label>На оценку 5<input id="sGrade5" type="number" min="0" step="any" value="'+esc(s?s.grade5:87)+'"></label></div><div class="sub" style="margin-top:5px">Стандартные пороги: 50 / 73 / 87. Можно изменить для этой дисциплины.</div></div>'+
   '<div><div class="sub" style="margin-bottom:6px">Занятия: у каждого свой день, время, преподаватель и аудитория</div><div id="lesL" style="display:grid;gap:10px"></div><button class="btn sm" data-a="addLes" style="margin-top:8px">Добавить занятие</button></div>'+
-  '<label>Заметки<textarea id="sNotes" placeholder="Требования, критерии оценки, ссылки на материалы">'+v('notes')+'</textarea></label>'+
+  '<label>Заметки<textarea id="sNotes" placeholder="Дополнительные заметки и ссылки на материалы">'+v('notes')+'</textarea></label>'+
   '<div><div class="sub" style="margin-bottom:6px">Цвет дисциплины</div><div class="sw" id="sw"></div></div>';
   drawSw();drawLes();
   $('dSubF').innerHTML=(s?'<button class="btn dng" id="delS" data-a="delSub" style="margin-right:auto">Удалить</button>':'')+'<button class="btn" data-a="close" data-t="dSub">Отмена</button><button class="btn pri" data-a="saveSub">Сохранить</button>';
@@ -3219,10 +3175,7 @@ function drawSw(){$('sw').innerHTML=COLORS.map(function(c){return '<button style
 async function saveSub(){
   var n=$('sName').value.trim();
   if(!n){$('sName').focus();toast('Введите название дисциплины');return}
-  var thresholds=[['grade3','sGrade3'],['grade4','sGrade4'],['grade5','sGrade5']].map(function(x){var raw=$(x[1]).value.trim(),v=Number(String(raw).replace(',','.'));return {key:x[0],value:v,raw:raw}});
-  for(var ti=0;ti<thresholds.length;ti++){if(!thresholds[ti].raw||!Number.isFinite(thresholds[ti].value)||thresholds[ti].value<0){toast('Укажите корректный порог для оценки '+(ti+3));$(['sGrade3','sGrade4','sGrade5'][ti]).focus();return}}
-  if(!(thresholds[0].value<=thresholds[1].value&&thresholds[1].value<=thresholds[2].value)){toast('Пороги должны идти по возрастанию: 3, 4, 5');return}
-  var o={name:n,notes:$('sNotes').value.trim(),color:pickC,lessons:les,grade_3_points:thresholds[0].value,grade_4_points:thresholds[1].value,grade_5_points:thresholds[2].value};
+  var o={name:n,notes:$('sNotes').value.trim(),color:pickC,lessons:les};
   try{
     if(!ui.editS)o.position=S.subjects.reduce(function(m,x){return Math.max(m,x.position||0)},-1)+1;
     var r=ui.editS?await sb.from('subjects').update(o).eq('id',ui.editS):await sb.from('subjects').insert(o).select();
@@ -3275,7 +3228,7 @@ function amsgs(m){var e=$('aMsg');if(e)e.textContent=m||''}
 function toEmail(v){v=String(v||'').trim().toLowerCase();return v.indexOf('@')>=0?v:v+'@'+AUTH_DOMAIN}
 function shownName(u){var e=(u&&u.email)||'';var p=e.split('@');return p[1]===AUTH_DOMAIN?p[0]:e}
 function accOpen(mode){if(mode)amode=mode;if(!$('dData').open)ui.accView='ov';armed=false;drawAcc();if(!$('dData').open)$('dData').showModal()}
-function accountBack(){var av=ui.accView||'ov';if(av==='ov')return false;armed=false;ui.gradeDraft=null;ui.gradeDeleteConfirm='';ui.accView=av.indexOf('t:grade:')===0?'t:grades':av.indexOf('t:site:')===0?'t:site':av.indexOf('t:')===0&&['t:grades','t:statistics','t:favorites','t:profile','t:personal','t:site','t:notifications'].indexOf(av)<0?'set':'ov';drawAcc();$('dDataB').scrollTop=0;return true}
+function accountBack(){var av=ui.accView||'ov';if(av==='ov')return false;armed=false;ui.accView=av.indexOf('t:site:')===0?'t:site':av.indexOf('t:')===0&&['t:statistics','t:favorites','t:profile','t:personal','t:site','t:notifications'].indexOf(av)<0?'set':'ov';drawAcc();$('dDataB').scrollTop=0;return true}
 function drawAcc(){
   var H=$('dDataH'),B=$('dDataB'),F=$('dDataF');
   var cancel='<button class="btn" data-a="close" data-t="dData">Закрыть</button>';
@@ -3360,7 +3313,7 @@ async function admReset(){
 }
 async function pushState(){
   if(!USER||!sb||MINE_LOADED!==USER.id)return;
-  var targetUser=USER.id,row={user_id:targetUser,done:DONE,notes:NOTES,going:GOING,profile:PROFILE,updated_at:new Date().toISOString()};
+  var targetUser=USER.id;delete PROFILE.myGrades;delete PROFILE.gradeThresholds;var row={user_id:targetUser,done:DONE,notes:NOTES,going:GOING,profile:PROFILE,updated_at:new Date().toISOString()};
   var c=USER.user_metadata&&USER.user_metadata.consent_at;if(c)row.consent_at=c;
   if(!USER||USER.id!==targetUser||MINE_LOADED!==targetUser)return;
   var r=await sb.from('user_state').upsert(row);
@@ -3377,7 +3330,7 @@ async function loadMine(){
   if(MERGE){DONE=Object.assign({},DONE,srv);try{localStorage.removeItem('uchyoba-done')}catch(e){}MERGE=false}
   else DONE=Object.assign({},srv);
   NOTES=(r.data&&r.data.notes)||{};
-  GOING=(r.data&&r.data.going)||{};PROFILE=(r.data&&r.data.profile)||{};PROFILE.favorites=PROFILE.favorites||{};
+  GOING=(r.data&&r.data.going)||{};PROFILE=(r.data&&r.data.profile)||{};delete PROFILE.myGrades;delete PROFILE.gradeThresholds;PROFILE.favorites=PROFILE.favorites||{};
   await syncPendingTaskCompletions();
   var history=await sb.from('task_completion_events').select('id,task_id,task_title,subject_id,subject_name,completed_at').eq('user_id',targetUser).order('completed_at',{ascending:false});
   if(!USER||USER.id!==targetUser)return;
@@ -3389,20 +3342,6 @@ function applySiteSettings(){var title=SITE_SETTINGS.brandName||'НГТУ+',h=do
 async function loadSiteSettings(){if(!sb){applySiteSettings();return}try{var r=await sb.from('site_settings').select('value').eq('key','app').maybeSingle();if(!r.error&&r.data&&r.data.value&&typeof r.data.value==='object')SITE_SETTINGS=Object.assign({},SITE_SETTINGS,r.data.value)}catch(e){}applySiteSettings()}
 async function saveSiteSettings(){if(!ADMIN||!sb){toast('Нет прав для изменения настроек');return false}var r=await sb.from('site_settings').upsert({key:'app',value:SITE_SETTINGS});if(r.error){toast('Не удалось сохранить настройки сайта');return false}applySiteSettings();toast('Настройки сайта сохранены');return true}
 function saveAccountDisplayName(){var el=$('profileDisplayName'),v=el?el.value.trim():'';if(!v){toast('Введите имя');return}PROFILE.displayName=v.slice(0,40);saveDone();refreshAuthBtn();drawAcc();toast('Имя обновлено')}
-function openGradeModal(mode){
- if(!USER)return;var sid=ui.gradeSubjectId||'',x=accountGrade(sid),subject=subj(sid),body='',title='';
- if(mode==='new'){title='Добавить дисциплину';body='<label>Дисциплина<select id="gradeModalSubject"><option value="">Выберите дисциплину</option>'+S.subjects.map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.name)+'</option>'}).join('')+'</select></label><label>Количество баллов<input id="gradeModalPoints" type="number" min="0" step="any" inputmode="decimal" placeholder="Например, 78"></label>'}
- else if(mode==='points'){title='Изменить баллы';body='<label>Количество баллов<input id="gradeModalPoints" type="number" min="0" step="any" inputmode="decimal" value="'+(x?esc(x.record.points):'')+'"></label>'}
- else{title='Пороговые значения';var t=x?x.thresholds:{3:subject.grade3==null?50:subject.grade3,4:subject.grade4==null?73:subject.grade4,5:subject.grade5==null?87:subject.grade5};body='<div class="acc-threshold-inputs">'+[3,4,5].map(function(n){return '<label>Оценка '+n+'<input id="gradeThreshold'+n+'" type="number" min="0" step="any" value="'+esc(t[n])+'"></label>'}).join('')+'</div>'}
- $('dGradeH').textContent=title;$('dGradeB').innerHTML=body;$('dGradeF').innerHTML='<button class="btn" data-a="gradeModalClose">'+icon('x',15)+'<span class="bt">Отмена</span></button><button class="btn pri" data-a="gradeModalSave" data-id="'+mode+'">'+icon('check',15)+'<span class="bt">Сохранить</span></button>';$('dGrade').showModal();
-}
-function saveGradeModal(mode){
- var sid=ui.gradeSubjectId||'';if(mode==='new'){sid=$('gradeModalSubject').value;ui.gradeSubjectId=sid}var subject=subj(sid);if(!subject){toast('Выберите дисциплину');return}
- PROFILE.myGrades=Array.isArray(PROFILE.myGrades)?PROFILE.myGrades:[];
- if(mode==='new'||mode==='points'){var raw=$('gradeModalPoints').value,points=Number(String(raw).replace(',','.'));if(raw.trim()===''||!Number.isFinite(points)||points<0){toast('Введите корректное количество баллов');return}var row=PROFILE.myGrades.find(function(v){return v.subject_id===sid});if(row)row.points=points;else PROFILE.myGrades.push({id:uid(),subject_id:sid,points:points})}
- else{var vals={3:Number($('gradeThreshold3').value),4:Number($('gradeThreshold4').value),5:Number($('gradeThreshold5').value)};if([3,4,5].some(function(n){return !Number.isFinite(vals[n])||vals[n]<0})||!(vals[3]<vals[4]&&vals[4]<vals[5])){toast('Пороги должны возрастать');return}PROFILE.gradeThresholds=PROFILE.gradeThresholds||{};PROFILE.gradeThresholds[sid]=vals}
- saveDone();$('dGrade').close();ui.accView='t:grade:'+sid;drawAcc();toast('Изменения сохранены');
-}
 function loadSiteLogo(file){if(!file)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>2*1024*1024){toast('Выберите PNG, JPG или WebP до 2 МБ');return}var im=new Image(),url=URL.createObjectURL(file);im.onload=function(){var c=document.createElement('canvas'),z=160;c.width=c.height=z;var x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(url);siteLogoDraft=c.toDataURL('image/jpeg',.84);var p=document.querySelector('.acc-logo-preview');if(p)p.innerHTML='<img src="'+siteLogoDraft+'" alt="">'};im.onerror=function(){URL.revokeObjectURL(url);toast('Не удалось открыть логотип')};im.src=url}
 async function afterAuth(){
   EXCHANGE=[];EXCHANGE_LOADED=false;EXCHANGE_LOADING=false;EXCHANGE_ERROR='';
@@ -3567,24 +3506,13 @@ document.addEventListener('click',function(e){
   else if(a==='accback'){accountBack()}
   else if(a==='pushEnable'){pushStatus('Подключаем уведомления…');enablePush()}
   else if(a==='pushDisable'){disablePush()}
-  else if(a==='gradeNew'){ui.gradeDraft={id:'',subject_id:'',points:''};drawAcc()}
-  else if(a==='gradeEdit'){var gr=(PROFILE.myGrades||[]).find(function(x){return x.id===id});if(gr){ui.gradeDraft={id:gr.id,subject_id:gr.subject_id,points:String(gr.points)};drawAcc()}}
-  else if(a==='gradeCancel'){ui.gradeDraft=null;drawAcc()}
-  else if(a==='gradeSave'){gradeSave()}
-  else if(a==='gradeMoveUp'||a==='gradeMoveDown'){var list=PROFILE.myGrades||[],pos=list.findIndex(function(x){return x.id===id}),next=pos+(a==='gradeMoveUp'?-1:1);if(pos>=0&&next>=0&&next<list.length){var swap=list[pos];list[pos]=list[next];list[next]=swap;PROFILE.myGrades=list;saveDone();drawAcc()}}
-  else if(a==='gradeDelete'){if(ui.gradeDeleteConfirm!==id){ui.gradeDeleteConfirm=id;el.textContent='Точно удалить?';return}PROFILE.myGrades=(PROFILE.myGrades||[]).filter(function(x){return x.id!==id});ui.gradeDeleteConfirm='';saveDone();drawAcc();toast('Запись удалена')}
   else if(a==='dntoggle'){ui.dn=!ui.dn;render()}
   else if(a==='dnsub'){ui.dnS=(ui.dnS===id||id==='all')?'all':id;render()}
   else if(a==='dnwk'){ui.dnW=ui.dnW||{};ui.dnW[id]=el.getAttribute('aria-expanded')!=='true';render()}
   else if(a==='matToggle'){var mp=$('tMat');mp.hidden=!mp.hidden;if(!mp.hidden){drawMat();$('tMatQ').focus()}}
   else if(a==='matpick'){var mk=el.dataset.k,mi=-1;files.forEach(function(f,i2){if(f.ref===id&&f.t==='ref/'+mk)mi=i2});if(mi>=0)files.splice(mi,1);else{var ms=(mk==='link'?S.links:S.books).find(function(x){return x.id===id});if(ms)files.push({n:ms.title,t:'ref/'+mk,ref:id})}drawAtt();drawMatList()}
   else if(a==='fs'){PROFILE.fs=id;applyProfile();saveDone();drawAcc()}
-  else if(a==='acctool'){armed=false;ui.accView='t:'+id;ui.gradeSubjectId='';drawAcc();$('dDataB').scrollTop=0;if((id==='admins'||id==='site:access')&&OWNER)loadAdmins()}
-  else if(a==='gradeOpen'){ui.gradeSubjectId=id;ui.accView='t:grade:'+id;drawAcc();$('dDataB').scrollTop=0}
-  else if(a==='gradeNew'){ui.gradeSubjectId='';openGradeModal('new')}
-  else if(a==='gradeModal')openGradeModal(id)
-  else if(a==='gradeModalClose')$('dGrade').close()
-  else if(a==='gradeModalSave')saveGradeModal(id)
+  else if(a==='acctool'){armed=false;ui.accView='t:'+id;drawAcc();$('dDataB').scrollTop=0;if((id==='admins'||id==='site:access')&&OWNER)loadAdmins()}
   else if(a==='profileSave')saveAccountDisplayName()
   else if(a==='accFavFilter'){ui.accFavFilter=id;drawAcc()}
   else if(a==='favoriteOpen'){$('dData').close();var fk=el.dataset.kind;if(fk==='task')openView(id);else if(fk==='lecture')openLectureView(id);else if(fk==='book'){var fb=S.books.find(function(x){return x.id===id});if(fb&&fb.file&&fb.file.d)window.open(fb.file.d,'_blank','noopener')}else if(fk==='link'){var fl=S.links.find(function(x){return x.id===id});if(fl&&fl.url)window.open(fl.url,'_blank','noopener')}}
@@ -3669,7 +3597,6 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   if(e.target.id==='pushMasterToggle'){var toggle=e.target;if(toggle.checked){toggle.disabled=true;enablePush().then(function(ok){toggle.disabled=false;toggle.checked=!!ok;setPushDeviceUi(!!ok);if(ok)loadPushPreferences()})}else{toggle.disabled=true;disablePush().then(function(ok){toggle.disabled=false;toggle.checked=!ok;setPushDeviceUi(!ok)})}return}
   if(e.target.matches('[data-push-pref]')){savePushPreference(e.target);return}
-  if(e.target.id==='gradeSubject'){if(ui.gradeDraft){ui.gradeDraft.subject_id=e.target.value;drawAcc()}return}
   if(e.target.id==='lectureSubjectFilter'){ui.lecFilter=e.target.value;if(lectureFolderView&&ui.lecFilter!=='all'&&lectureFolderInfo(lectureFolderView).sid!==ui.lecFilter)lectureFolderView='';renderLectures();return}
   if(e.target.id==='lectureFolderSubject'){drawFolderLectureChoices(e.target.value,[]);return}
   if(e.target.id==='lecSub'){var fs=$('lecFolder'),old=fs?fs.value:'';if(fs)fs.innerHTML=lectureFolderSelect(e.target.value,old);return}
@@ -3697,22 +3624,6 @@ document.addEventListener('change',function(e){
 });
 document.addEventListener('input',function(e){
   var el=e.target;
-  if(el.id==='gradePoints'){if(ui.gradeDraft)ui.gradeDraft.points=el.value}
-  else if(el.dataset&&el.dataset.l){var l=les[+el.dataset.i];if(l)l[el.dataset.l]=el.dataset.l==='day'?+el.value:el.value}
-  else if(el.dataset&&el.dataset.opt){OPTS[el.dataset.opt]=el.checked;PROFILE.opts=Object.assign({},OPTS);try{localStorage.setItem('uchyoba-opts',JSON.stringify(OPTS))}catch(e){}saveDone();render();if($('dData').open&&/^t:/.test(ui.accView||''))drawAcc()}
-  else if(el.dataset&&el.dataset.c!==undefined){var cc=cons[+el.dataset.i];if(cc){cc[el.dataset.c]=el.value;if(el.dataset.c==='when')drawCons()}}
-  else if(el.id==='tSub'){var tt=$('tTeach');if(tt)tt.innerHTML=teacherOpts(el.value,'')}
-  else if(el.id==='lecSub'){var lt=$('lecTeach');if(lt)lt.innerHTML=teacherOpts(el.value,'')}
-  else if(/^lecCover(X|Y|Zoom)$/.test(el.id)){if(!lectureCover)lectureCover={cover:true,enabled:true,n:'Обложка',t:'image/jpeg',posX:50,posY:50,zoom:1};if(el.id==='lecCoverX')lectureCover.posX=+el.value;else if(el.id==='lecCoverY')lectureCover.posY=+el.value;else lectureCover.zoom=+el.value;var ci=$('lecCoverPreview');if(ci){ci.style.objectPosition=(lectureCover.posX==null?50:lectureCover.posX)+'% '+(lectureCover.posY==null?50:lectureCover.posY)+'%';ci.style.transform='scale('+(lectureCover.zoom||1)+')'}}
-  else if(/^[te]PubMode$/.test(el.id)){var pw=$(el.id.charAt(0)+'PubWrap');if(pw)pw.style.display=el.value==='sched'?'':'none'}
-  else if(el.id==='vNote'){if(el.value.trim())NOTES[ui.viewId]=el.value;else delete NOTES[ui.viewId];saveDone()}
-  else if(el.id==='q'){ui.q=el.value;if(ui.tab==='exchange')drawExchangeResults();else render()}
-  else if(el.id==='searchInput'){searchQuery=el.value;renderSearchModal()}
-  else if(el.id==='cpick'){pickC=el.value;[].forEach.call(document.querySelectorAll('#sw button'),function(b){b.classList.remove('on')});el.parentNode.classList.add('on')}
-});
-document.addEventListener('toggle',function(e){if(e.target.id==='acSet')ui.setOpen=e.target.open},true);
-document.addEventListener('keydown',function(e){
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!$('dSearch').open)openSearch();return}
   if(e.key==='Escape'&&$('dSearch').open){closeSearch();return}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
     if(!$('dSearch').open)return;
