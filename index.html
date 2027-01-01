@@ -845,6 +845,7 @@ label.lec-cover-toggle span{display:inline!important;line-height:1.4}
 </dialog>
 <dialog id="dSearch" class="search-dialog"><div class="search-top"><div class="search-field"><svg width="19" height="19" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5L16 16"/></svg><input id="searchInput" type="search" placeholder="Поиск по всему приложению" autocomplete="off" aria-label="Поиск по всему приложению"><kbd>Esc</kbd><button class="search-clear" data-a="searchClose" aria-label="Закрыть поиск" title="Закрыть">×</button></div><div class="search-filters" id="searchFilters"></div></div><div class="search-results" id="searchResults"><div class="search-hint">Начните вводить название задания, дисциплины, лекции или фамилию преподавателя</div></div><div class="search-foot"><span>↑ ↓ навигация</span><span>Enter открыть</span><span>Esc закрыть</span></div></dialog>
 <dialog id="dTask"><div class="dh" id="dTaskH"></div><div class="db" id="dTaskB"></div><div class="df" id="dTaskF"></div></dialog>
+<dialog id="dPersonal"><div class="dh" id="dPersonalH">Моё задание</div><div class="db" id="dPersonalB"></div><div class="df" id="dPersonalF"></div></dialog>
 <dialog id="dSub"><div class="dh" id="dSubH"></div><div class="db" id="dSubB"></div><div class="df" id="dSubF"></div></dialog>
 <dialog id="dEv"><div class="dh" id="dEvH"></div><div class="db" id="dEvB"></div><div class="df" id="dEvF"></div></dialog><dialog id="dSession"><div class="dh" id="dSessionH">Сессия</div><div class="db" id="dSessionB"></div><div class="df" id="dSessionF"></div></dialog>
 <dialog id="dDisc"><div class="dh">Дисциплины</div><div class="db" id="dDiscB"></div></dialog>
@@ -886,6 +887,42 @@ var GUEST_FAV={};try{GUEST_FAV=JSON.parse(localStorage.getItem('uchyoba-favorite
 function favStore(){return USER?(PROFILE.favorites||(PROFILE.favorites={})):GUEST_FAV}
 function favButton(type,id){var on=!!favStore()[type+':'+id];return '<button class="btn sm fav-toggle'+(on?' on':'')+'" data-a="favoriteToggle" data-kind="'+type+'" data-id="'+esc(id)+'" aria-label="'+(on?'Убрать из избранного':'В избранное')+'" title="'+(on?'Убрать из избранного':'В избранное')+'"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" fill='+(on?'currentColor':'none')+' stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>'}
 function toggleFavorite(type,id){var f=favStore(),k=type+':'+id;if(f[k]){delete f[k];if(USER&&PROFILE.favoriteDates)delete PROFILE.favoriteDates[k]}else{f[k]=1;if(USER){PROFILE.favoriteDates=PROFILE.favoriteDates||{};PROFILE.favoriteDates[k]=Date.now()}}if(USER){PROFILE.favorites=f;saveDone()}else{try{localStorage.setItem('uchyoba-favorites',JSON.stringify(GUEST_FAV))}catch(e){toast('Не удалось сохранить избранное')}}render();if($('dData').open)drawAcc()}
+function personalTasks(){return USER?(Array.isArray(PROFILE.personalTasks)?PROFILE.personalTasks:[]):[]}
+async function persistPersonalTasks(){if(!USER||!sb||MINE_LOADED!==USER.id){toast('Войдите в аккаунт, чтобы сохранять личные задания');return false}clearTimeout(tmPush);await pushState();return true}
+function openPersonalTask(id){
+  if(!USER)return;
+  var old=id?personalTasks().find(function(x){return x.id===id}):null;
+  $('dPersonalH').textContent=old?'Изменить личное задание':'Новое личное задание';
+  var due=old&&old.due?String(old.due).slice(0,10):'';
+  $('dPersonalB').innerHTML='<label>Название задания<input id="pTaskTitle" maxlength="140" placeholder="Например, переписать работу по матану" value="'+esc(old?old.title:'')+'"></label><label>Дисциплина<select id="pTaskSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'" '+(old&&old.sid===x.id?'selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label><label>Срок выполнения<input id="pTaskDue" type="date" value="'+esc(due)+'"></label><label>Комментарий<textarea id="pTaskDesc" maxlength="1200" placeholder="Например, переписать решение и проверить вычисления">'+esc(old?old.desc||'':'')+'</textarea></label>';
+  $('dPersonalF').innerHTML=(old?'<button class="btn dng" data-a="personalDelete" data-id="'+esc(old.id)+'" style="margin-right:auto">Удалить</button>':'')+'<button class="btn" data-a="close" data-t="dPersonal">Отмена</button><button class="btn pri" data-a="personalSave" data-id="'+(old?esc(old.id):'')+'">Сохранить</button>';
+  $('dPersonal').showModal();
+}
+async function savePersonalTask(id){
+  var title=$('pTaskTitle').value.trim();if(!title){$('pTaskTitle').focus();toast('Введите название задания');return}
+  var arr=personalTasks().slice(),old=id?arr.find(function(x){return x.id===id}):null,date=$('pTaskDue').value;
+  var row={id:old?old.id:uid()+uid(),title:title,sid:$('pTaskSubject').value||null,due:date?date+'T23:59:00':'',desc:$('pTaskDesc').value.trim(),done:old?!!old.done:false,createdAt:old?old.createdAt:new Date().toISOString()};
+  if(old)arr[arr.indexOf(old)]=row;else arr.unshift(row);
+  PROFILE.personalTasks=arr;
+  var btn=document.querySelector('[data-a="personalSave"]');if(btn){btn.disabled=true;btn.textContent='Сохраняю…'}
+  await persistPersonalTasks();$('dPersonal').close();render();toast(old?'Личное задание обновлено':'Личное задание добавлено');
+}
+async function deletePersonalTask(id){
+  PROFILE.personalTasks=personalTasks().filter(function(x){return x.id!==id});
+  await persistPersonalTasks();$('dPersonal').close();render();toast('Личное задание удалено');
+}
+async function togglePersonalTask(id){
+  var row=personalTasks().find(function(x){return x.id===id});if(!row)return;
+  row.done=!row.done;await persistPersonalTasks();render();
+}
+function personalTasksHtml(cur,flt){
+  var rows=personalTasks().filter(function(x){return (!cur||x.sid===cur.id)&&(flt==='done'?!!x.done:!x.done)});
+  if(!rows.length)return '';
+  return '<div class="grp">Мои задания</div>'+rows.map(function(t){
+    var sj=subj(t.sid)||{name:'Личное',color:'#8a8790'},ds=dueShort(t);
+    return '<div class="task'+(t.done?' done':'')+'" style="--c:'+sj.color+'"><div class="tb"><div class="trow"><button class="chk" data-a="personalToggle" data-id="'+esc(t.id)+'" aria-label="Отметить выполненным">'+(t.done?'✓':'')+'</button><button class="tt" style="text-align:left;background:none;border:0;color:inherit;padding:0" data-a="personalEdit" data-id="'+esc(t.id)+'"><span class="ttx">'+esc(t.title)+'</span></button><span class="pl">'+esc(ds.t)+'</span></div><div class="tbody"><div class="sb2"><i class="dd8"></i><span>'+esc(sj.name)+'</span><span class="pr">Личное</span></div>'+(t.desc?'<div class="desc">'+esc(t.desc)+'</div>':'')+'</div></div></div>';
+  }).join('');
+}
 function saveDone(){
   if(USER&&sb){clearTimeout(tmPush);tmPush=setTimeout(pushState,500);return}
   try{localStorage.setItem('uchyoba-done',JSON.stringify(DONE))}catch(e){}
@@ -1263,7 +1300,7 @@ function renderMain(){
   if(ui.tab==='events'){renderEvents();return}
   if(ui.tab==='exchange'){renderExchange();return}
   if(ui.flt==='session'){h+=bannerH();h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные'],['session','Сессия']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+(f[0]==='session'?icon('graduation',18)+'<span class="bt">Сессия</span>':f[1])+'</button>'}).join('')+'</div><span class="sp"></span>'+(ADMIN?'<button class="btn pri" data-a="sessionAdd">Добавить дату</button>':'')+'</div>';h+=sessionPanelHtml(cur);$('main').innerHTML=h;return}
-  if(!S.subjects.length){
+  if(!S.subjects.length&&!personalTasks().length){
     $('main').innerHTML='<div class="empty"><b>Пока нет дисциплин</b>'+(ADMIN?'Добавьте первую дисциплину, затем задания с дедлайнами и фото.<div style="margin-top:14px"><button class="btn pri" data-a="newSub">Добавить дисциплину</button></div>':'Информации пока нет. Загляните позже.')+'</div>';return;
   }
   if(ui.q.trim()){renderSearch();return}
@@ -1278,7 +1315,7 @@ function renderMain(){
     h+='<div class="info" style="--c:'+cur.color+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>'+esc(cur.name)+'</h2><button class="btn sm adm" data-a="editSub" data-id="'+cur.id+'">Изменить</button></div>'+lessonsH(cur)+(cur.notes?'<div class="notes">'+esc(cur.notes)+'</div>':'')+'</div>';
   }
   h+=bannerH();
-  h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные'],['session','Сессия']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+(f[0]==='session'?icon('graduation',18)+'<span class="bt">Сессия</span>':f[1])+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button></div>';
+  h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные'],['session','Сессия']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+(f[0]==='session'?icon('graduation',18)+'<span class="bt">Сессия</span>':f[1])+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button>'+(USER?'<button class="btn" data-a="personalNew">+ Моё задание</button>':'')+'</div>';
   if(ui.flt==='active')h+=weekBar();
   var list=all.filter(function(t){return ui.flt==='done'?t.done:!t.done});
   list.sort(function(a,b){var x=a.due?appDate(a.due):8.6e15,y=b.due?appDate(b.due):8.6e15;return x-y});
@@ -1294,6 +1331,7 @@ function renderMain(){
     });
     if(dnAll.length)h+=dnPanel(dnAll,dnMode,cur);
   }
+  if(USER)h+=personalTasksHtml(cur,ui.flt==='done'?'done':'active');
   $('main').innerHTML=h;
 }
 function kv(k,v){return '<div><small>'+k+'</small>'+(v?esc(v):'<span style="color:var(--mut)">не указано</span>')+'</div>'}
@@ -3330,7 +3368,7 @@ async function loadMine(){
   if(MERGE){DONE=Object.assign({},DONE,srv);try{localStorage.removeItem('uchyoba-done')}catch(e){}MERGE=false}
   else DONE=Object.assign({},srv);
   NOTES=(r.data&&r.data.notes)||{};
-  GOING=(r.data&&r.data.going)||{};PROFILE=(r.data&&r.data.profile)||{};delete PROFILE.myGrades;delete PROFILE.gradeThresholds;PROFILE.favorites=PROFILE.favorites||{};
+  GOING=(r.data&&r.data.going)||{};PROFILE=(r.data&&r.data.profile)||{};delete PROFILE.myGrades;delete PROFILE.gradeThresholds;PROFILE.favorites=PROFILE.favorites||{};PROFILE.personalTasks=Array.isArray(PROFILE.personalTasks)?PROFILE.personalTasks:[];
   await syncPendingTaskCompletions();
   var history=await sb.from('task_completion_events').select('id,task_id,task_title,subject_id,subject_name,completed_at').eq('user_id',targetUser).order('completed_at',{ascending:false});
   if(!USER||USER.id!==targetUser)return;
@@ -3551,6 +3589,11 @@ document.addEventListener('click',function(e){
   else if(a==='flt'){ui.flt=id;ui.fx='casc';if(id!=='session'&&$('dSession').open)$('dSession').close();render()}
   else if(a==='newTask')openTask();
   else if(a==='editTask')openTask(id);
+  else if(a==='personalNew')openPersonalTask();
+  else if(a==='personalEdit')openPersonalTask(id);
+  else if(a==='personalSave')savePersonalTask(id);
+  else if(a==='personalDelete')deletePersonalTask(id);
+  else if(a==='personalToggle')togglePersonalTask(id);
   else if(a==='newSub'){if($('dDisc').open)$('dDisc').close();openSub()}
   else if(a==='editSub')openSub(id);
   else if(a==='saveTask')saveTask();
