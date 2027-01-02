@@ -888,20 +888,29 @@ function favStore(){return USER?(PROFILE.favorites||(PROFILE.favorites={})):GUES
 function favButton(type,id){var on=!!favStore()[type+':'+id];return '<button class="btn sm fav-toggle'+(on?' on':'')+'" data-a="favoriteToggle" data-kind="'+type+'" data-id="'+esc(id)+'" aria-label="'+(on?'Убрать из избранного':'В избранное')+'" title="'+(on?'Убрать из избранного':'В избранное')+'"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" fill='+(on?'currentColor':'none')+' stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>'}
 function toggleFavorite(type,id){var f=favStore(),k=type+':'+id;if(f[k]){delete f[k];if(USER&&PROFILE.favoriteDates)delete PROFILE.favoriteDates[k]}else{f[k]=1;if(USER){PROFILE.favoriteDates=PROFILE.favoriteDates||{};PROFILE.favoriteDates[k]=Date.now()}}if(USER){PROFILE.favorites=f;saveDone()}else{try{localStorage.setItem('uchyoba-favorites',JSON.stringify(GUEST_FAV))}catch(e){toast('Не удалось сохранить избранное')}}render();if($('dData').open)drawAcc()}
 function personalTasks(){return USER?(Array.isArray(PROFILE.personalTasks)?PROFILE.personalTasks:[]):[]}
-async function persistPersonalTasks(){if(!USER||!sb||MINE_LOADED!==USER.id){toast('Войдите в аккаунт, чтобы сохранять личные задания');return false}var target=USER.id;clearTimeout(tmPush);await pushState();if(!USER||USER.id!==target)return false;var check=await sb.from('user_state').select('profile').eq('user_id',target).maybeSingle();var expected=JSON.stringify(PROFILE.personalTasks||[]),actual=JSON.stringify(check.data&&check.data.profile&&check.data.profile.personalTasks||[]);if(check.error||actual!==expected){toast('Не удалось подтвердить сохранение личных заданий. Попробуйте ещё раз.');return false}return true}
+function stableJson(v){if(Array.isArray(v))return '['+v.map(stableJson).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+stableJson(v[k])}).join(',')+'}';return JSON.stringify(v)}
+async function persistPersonalTasks(){if(!USER||!sb||MINE_LOADED!==USER.id){toast('Войдите в аккаунт, чтобы сохранять личные задания');return false}var target=USER.id;clearTimeout(tmPush);var saved=await pushState();if(saved&&saved.error)return false;if(!USER||USER.id!==target)return false;var check=await sb.from('user_state').select('profile').eq('user_id',target).maybeSingle();var expected=stableJson(PROFILE.personalTasks||[]),actual=stableJson(check.data&&check.data.profile&&check.data.profile.personalTasks||[]);if(check.error||actual!==expected){toast('Не удалось подтвердить сохранение: '+(check.error?check.error.message:'данные не совпали'));return false}return true}
+var personalSubDraft=[];
+function drawPersonalSubtasks(){
+  var host=$('pSubtasks');if(!host)return;
+  host.innerHTML=personalSubDraft.map(function(x,i){return '<div class="lrow" style="grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px"><input type="checkbox" data-personal-sub-done="'+i+'" '+(x.done?'checked':'')+' aria-label="Подзадача выполнена" style="width:18px;height:18px;padding:0"><input data-personal-sub-title="'+i+'" maxlength="140" placeholder="Например, переписать первую задачу" value="'+esc(x.title)+'"><button type="button" class="btn sm dng" data-a="personalSubRemove" data-id="'+i+'" aria-label="Удалить подзадачу">×</button></div>'}).join('');
+}
 function openPersonalTask(id){
   if(!USER)return;
   var old=id?personalTasks().find(function(x){return x.id===id}):null;
+  personalSubDraft=old&&Array.isArray(old.subtasks)?old.subtasks.map(function(x){return {title:String(x.title||''),done:!!x.done}}):[];
   $('dPersonalH').textContent=old?'Изменить личное задание':'Новое личное задание';
   var due=old&&old.due?String(old.due).slice(0,10):'';
-  $('dPersonalB').innerHTML='<label>Название задания<input id="pTaskTitle" maxlength="140" placeholder="Например, переписать работу по матану" value="'+esc(old?old.title:'')+'"></label><label>Дисциплина<select id="pTaskSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'" '+(old&&old.sid===x.id?'selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label><label>Срок выполнения<input id="pTaskDue" type="date" value="'+esc(due)+'"></label><label>Комментарий<textarea id="pTaskDesc" maxlength="1200" placeholder="Например, переписать решение и проверить вычисления">'+esc(old?old.desc||'':'')+'</textarea></label>';
+  $('dPersonalB').innerHTML='<label>Название задания<input id="pTaskTitle" maxlength="140" placeholder="Например, переписать работу по матану" value="'+esc(old?old.title:'')+'"></label><label>Дисциплина<select id="pTaskSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'" '+(old&&old.sid===x.id?'selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label><label>Срок выполнения<input id="pTaskDue" type="date" value="'+esc(due)+'"></label><label>Комментарий<textarea id="pTaskDesc" maxlength="1200" placeholder="Комментарий к заданию">'+esc(old?old.desc||'':'')+'</textarea></label><div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><b style="font-size:14px">Подзадачи</b><button type="button" class="btn sm" data-a="personalSubAdd">+ Добавить</button></div><div id="pSubtasks" style="display:grid;gap:7px"></div><div class="sub" style="font-size:12px;margin-top:6px">Каждый пункт можно отмечать отдельно.</div></div>';
+  drawPersonalSubtasks();
   $('dPersonalF').innerHTML=(old?'<button class="btn dng" data-a="personalDelete" data-id="'+esc(old.id)+'" style="margin-right:auto">Удалить</button>':'')+'<button class="btn" data-a="close" data-t="dPersonal">Отмена</button><button class="btn pri" data-a="personalSave" data-id="'+(old?esc(old.id):'')+'">Сохранить</button>';
   $('dPersonal').showModal();
 }
 async function savePersonalTask(id){
   var title=$('pTaskTitle').value.trim();if(!title){$('pTaskTitle').focus();toast('Введите название задания');return}
   var previous=personalTasks(),arr=previous.slice(),old=id?arr.find(function(x){return x.id===id}):null,date=$('pTaskDue').value;
-  var row={id:old?old.id:uid()+uid(),title:title,sid:$('pTaskSubject').value||null,due:date?date+'T23:59:00':'',desc:$('pTaskDesc').value.trim(),done:old?!!old.done:false,createdAt:old?old.createdAt:new Date().toISOString()};
+  var subtasks=personalSubDraft.filter(function(x){return x.title.trim()}).map(function(x){return {id:uid()+uid(),title:x.title.trim(),done:!!x.done}});
+  var row={id:old?old.id:uid()+uid(),title:title,sid:$('pTaskSubject').value||null,due:date?date+'T23:59:00':'',desc:$('pTaskDesc').value.trim(),subtasks:subtasks,done:old?!!old.done:false,createdAt:old?old.createdAt:new Date().toISOString()};
   if(old)arr[arr.indexOf(old)]=row;else arr.unshift(row);
   PROFILE.personalTasks=arr;
   var btn=document.querySelector('[data-a="personalSave"]');if(btn){btn.disabled=true;btn.textContent='Сохраняю…'}
@@ -920,7 +929,7 @@ function personalTasksHtml(cur,flt){
   if(!rows.length)return '';
   return '<div class="grp">Мои задания</div>'+rows.map(function(t){
     var sj=subj(t.sid)||{name:'Личное',color:'#8a8790'},ds=dueShort(t);
-    return '<div class="task'+(t.done?' done':'')+'" style="--c:'+sj.color+'"><div class="tb"><div class="trow"><button class="chk" data-a="personalToggle" data-id="'+esc(t.id)+'" aria-label="Отметить выполненным">'+(t.done?'✓':'')+'</button><button class="tt" style="text-align:left;background:none;border:0;color:inherit;padding:0" data-a="personalEdit" data-id="'+esc(t.id)+'"><span class="ttx">'+esc(t.title)+'</span></button><span class="pl">'+esc(ds.t)+'</span></div><div class="tbody"><div class="sb2"><i class="dd8"></i><span>'+esc(sj.name)+'</span><span class="pr">Личное</span></div>'+(t.desc?'<div class="desc">'+esc(t.desc)+'</div>':'')+'</div></div></div>';
+    return '<div class="task'+(t.done?' done':'')+'" style="--c:'+sj.color+'"><div class="tb"><div class="trow"><button class="chk" data-a="personalToggle" data-id="'+esc(t.id)+'" aria-label="Отметить выполненным">'+(t.done?'✓':'')+'</button><button class="tt" style="text-align:left;background:none;border:0;color:inherit;padding:0" data-a="personalEdit" data-id="'+esc(t.id)+'"><span class="ttx">'+esc(t.title)+'</span></button><span class="pl">'+esc(ds.t)+'</span></div><div class="tbody"><div class="sb2"><i class="dd8"></i><span>'+esc(sj.name)+'</span><span class="pr">Личное</span></div>'+(t.desc?'<div class="desc">'+esc(t.desc)+'</div>':'')+(Array.isArray(t.subtasks)&&t.subtasks.length?'<div class="meta"><span>Подзадачи: '+t.subtasks.filter(function(x){return x.done}).length+'/'+t.subtasks.length+' выполнено</span></div>':'')+'</div></div></div>';
   }).join('');
 }
 function saveDone(){
@@ -3350,13 +3359,14 @@ async function admReset(){
   amsgs('Пароль для «'+n+'» изменён. Передайте его студенту лично.');$('aPass2').value='';
 }
 async function pushState(){
-  if(!USER||!sb||MINE_LOADED!==USER.id)return;
+  if(!USER||!sb||MINE_LOADED!==USER.id)return {error:{message:'Профиль ещё загружается'}};
   var targetUser=USER.id;delete PROFILE.myGrades;delete PROFILE.gradeThresholds;var row={user_id:targetUser,done:DONE,notes:NOTES,going:GOING,profile:PROFILE,updated_at:new Date().toISOString()};
   var c=USER.user_metadata&&USER.user_metadata.consent_at;if(c)row.consent_at=c;
   if(!USER||USER.id!==targetUser||MINE_LOADED!==targetUser)return;
   var r=await sb.from('user_state').upsert(row);
   if(r.error&&/going|profile|column/i.test(r.error.message||'')){delete row.going;delete row.profile;r=await sb.from('user_state').upsert(row)}
-  if(r.error)toast('Не удалось сохранить в кабинете');
+  if(r.error)toast('Не удалось сохранить в кабинете: '+r.error.message);
+  return r;
 }
 async function loadMine(){
   if(!USER||!sb)return;
@@ -3592,6 +3602,8 @@ document.addEventListener('click',function(e){
   else if(a==='personalNew')openPersonalTask();
   else if(a==='personalEdit')openPersonalTask(id);
   else if(a==='personalSave')savePersonalTask(id);
+  else if(a==='personalSubAdd'){personalSubDraft.push({title:'',done:false});drawPersonalSubtasks();var ins=$('pSubtasks').querySelector('[data-personal-sub-title="'+(personalSubDraft.length-1)+'"]');if(ins)ins.focus()}
+  else if(a==='personalSubRemove'){personalSubDraft.splice(+id,1);drawPersonalSubtasks()}
   else if(a==='personalDelete')deletePersonalTask(id);
   else if(a==='personalToggle')togglePersonalTask(id);
   else if(a==='newSub'){if($('dDisc').open)$('dDisc').close();openSub()}
@@ -3638,6 +3650,7 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('change',function(e){
+  if(e.target.matches('[data-personal-sub-done]')){var si=+e.target.dataset.personalSubDone;if(personalSubDraft[si])personalSubDraft[si].done=e.target.checked;return}
   if(e.target.id==='pushMasterToggle'){var toggle=e.target;if(toggle.checked){toggle.disabled=true;enablePush().then(function(ok){toggle.disabled=false;toggle.checked=!!ok;setPushDeviceUi(!!ok);if(ok)loadPushPreferences()})}else{toggle.disabled=true;disablePush().then(function(ok){toggle.disabled=false;toggle.checked=!ok;setPushDeviceUi(!ok)})}return}
   if(e.target.matches('[data-push-pref]')){savePushPreference(e.target);return}
   if(e.target.id==='lectureSubjectFilter'){ui.lecFilter=e.target.value;if(lectureFolderView&&ui.lecFilter!=='all'&&lectureFolderInfo(lectureFolderView).sid!==ui.lecFilter)lectureFolderView='';renderLectures();return}
@@ -3667,6 +3680,7 @@ document.addEventListener('change',function(e){
 });
 document.addEventListener('input',function(e){
   var el=e.target;
+  if(el.matches('[data-personal-sub-title]')){var si=+el.dataset.personalSubTitle;if(personalSubDraft[si])personalSubDraft[si].title=el.value;return}
   if(e.key==='Escape'&&$('dSearch').open){closeSearch();return}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
     if(!$('dSearch').open)return;
