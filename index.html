@@ -893,23 +893,23 @@ async function persistPersonalTasks(){if(!USER||!sb||MINE_LOADED!==USER.id){toas
 var personalSubDraft=[];
 function drawPersonalSubtasks(){
   var host=$('pSubtasks');if(!host)return;
-  host.innerHTML=personalSubDraft.map(function(x,i){return '<div class="lrow" style="grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px"><input type="checkbox" data-personal-sub-done="'+i+'" '+(x.done?'checked':'')+' aria-label="Подзадача выполнена" style="width:18px;height:18px;padding:0"><input data-personal-sub-title="'+i+'" maxlength="140" placeholder="Например, переписать первую задачу" value="'+esc(x.title)+'"><button type="button" class="btn sm dng" data-a="personalSubRemove" data-id="'+i+'" aria-label="Удалить подзадачу">×</button></div>'}).join('');
+  host.innerHTML=personalSubDraft.map(function(x,i){return '<div class="lrow" style="grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px"><button type="button" class="chk'+(x.done?' on':'')+'" data-personal-sub-done="'+i+'" aria-label="'+(x.done?'Вернуть подзадачу':'Отметить подзадачу')+'" aria-pressed="'+!!x.done+'">'+(x.done?'✓':'')+'</button><input data-personal-sub-title="'+i+'" maxlength="140" placeholder="Например, переписать первую задачу" value="'+esc(x.title)+'" style="text-decoration:'+(x.done?'line-through':'none')+';opacity:'+(x.done?'.6':'1')+'"><button type="button" class="btn sm dng" data-a="personalSubRemove" data-id="'+i+'" aria-label="Удалить подзадачу">×</button></div>'}).join('');
 }
 function openPersonalTask(id){
   if(!USER)return;
   var old=id?personalTasks().find(function(x){return x.id===id}):null;
-  personalSubDraft=old&&Array.isArray(old.subtasks)?old.subtasks.map(function(x){return {title:String(x.title||''),done:!!x.done}}):[];
+  personalSubDraft=old&&Array.isArray(old.subtasks)?old.subtasks.map(function(x){return {id:x.id||uid()+uid(),title:String(x.title||''),done:!!x.done}}):[];
   $('dPersonalH').textContent=old?'Изменить личное задание':'Новое личное задание';
   var due=old&&old.due?String(old.due).slice(0,10):'';
-  $('dPersonalB').innerHTML='<label>Название задания<input id="pTaskTitle" maxlength="140" placeholder="Например, переписать работу по матану" value="'+esc(old?old.title:'')+'"></label><label>Дисциплина<select id="pTaskSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'" '+(old&&old.sid===x.id?'selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label><label>Срок выполнения<input id="pTaskDue" type="date" value="'+esc(due)+'"></label><label>Комментарий<textarea id="pTaskDesc" maxlength="1200" placeholder="Комментарий к заданию">'+esc(old?old.desc||'':'')+'</textarea></label><div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><b style="font-size:14px">Подзадачи</b><button type="button" class="btn sm" data-a="personalSubAdd">+ Добавить</button></div><div id="pSubtasks" style="display:grid;gap:7px"></div><div class="sub" style="font-size:12px;margin-top:6px">Каждый пункт можно отмечать отдельно.</div></div>';
+  $('dPersonalB').innerHTML='<label>Название задания<input id="pTaskTitle" maxlength="140" placeholder="Например, переписать работу по матану" value="'+esc(old?old.title:'')+'"></label><label>Дисциплина<select id="pTaskSubject"><option value="">Без дисциплины</option>'+S.subjects.map(function(x){return '<option value="'+esc(x.id)+'" '+(old&&old.sid===x.id?'selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label><label>Срок выполнения<input id="pTaskDue" type="date" value="'+esc(due)+'"></label><label>Комментарий<textarea id="pTaskDesc" maxlength="1200" placeholder="Комментарий к заданию">'+esc(old?old.desc||'':'')+'</textarea></label><div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><b style="font-size:14px">Подзадачи</b><button type="button" class="btn sm" data-a="personalSubAdd"><span class="bi">'+icon('plus',16)+'</span><span class="bt">Добавить</span></button></div><div id="pSubtasks" style="display:grid;gap:7px"></div><div class="sub" style="font-size:12px;margin-top:6px">Каждый пункт можно отмечать отдельно.</div></div>';
   drawPersonalSubtasks();
-  $('dPersonalF').innerHTML=(old?'<button class="btn dng" data-a="personalDelete" data-id="'+esc(old.id)+'" style="margin-right:auto">Удалить</button>':'')+'<button class="btn" data-a="close" data-t="dPersonal">Отмена</button><button class="btn pri" data-a="personalSave" data-id="'+(old?esc(old.id):'')+'">Сохранить</button>';
+  $('dPersonalF').innerHTML=(old?'<button class="btn dng" data-a="personalDelete" data-id="'+esc(old.id)+'" aria-label="Удалить личное задание" title="Удалить личное задание" style="margin-right:auto"><span class="bi">'+icon('trash',17)+'</span><span class="bt">Удалить</span></button>':'')+'<button class="btn" data-a="close" data-t="dPersonal">Отмена</button><button class="btn pri" data-a="personalSave" data-id="'+(old?esc(old.id):'')+'">Сохранить</button>';
   $('dPersonal').showModal();
 }
 async function savePersonalTask(id){
   var title=$('pTaskTitle').value.trim();if(!title){$('pTaskTitle').focus();toast('Введите название задания');return}
   var previous=personalTasks(),arr=previous.slice(),old=id?arr.find(function(x){return x.id===id}):null,date=$('pTaskDue').value;
-  var subtasks=personalSubDraft.filter(function(x){return x.title.trim()}).map(function(x){return {id:uid()+uid(),title:x.title.trim(),done:!!x.done}});
+  var subtasks=personalSubDraft.filter(function(x){return x.title.trim()}).map(function(x){return {id:x.id||uid()+uid(),title:x.title.trim(),done:!!x.done}});
   var row={id:old?old.id:uid()+uid(),title:title,sid:$('pTaskSubject').value||null,due:date?date+'T23:59:00':'',desc:$('pTaskDesc').value.trim(),subtasks:subtasks,done:old?!!old.done:false,createdAt:old?old.createdAt:new Date().toISOString()};
   if(old)arr[arr.indexOf(old)]=row;else arr.unshift(row);
   PROFILE.personalTasks=arr;
@@ -924,12 +924,17 @@ async function togglePersonalTask(id){
   var row=personalTasks().find(function(x){return x.id===id});if(!row)return;
   var previous=!!row.done;row.done=!previous;if(!await persistPersonalTasks()){row.done=previous;return}render();
 }
+async function togglePersonalSubtask(taskId,subId){
+  var row=personalTasks().find(function(x){return x.id===taskId});if(!row||!Array.isArray(row.subtasks))return;
+  var sub=row.subtasks.find(function(x,i){return (x.id||String(i))===subId});if(!sub)return;
+  var previous=!!sub.done;sub.done=!previous;if(!await persistPersonalTasks()){sub.done=previous;return}render();
+}
 function personalTasksHtml(cur,flt){
   var rows=personalTasks().filter(function(x){return (!cur||x.sid===cur.id)&&(flt==='done'?!!x.done:!x.done)});
   if(!rows.length)return '';
   return '<div class="grp">Мои задания</div>'+rows.map(function(t){
     var sj=subj(t.sid)||{name:'Личное',color:'#8a8790'},ds=dueShort(t);
-    return '<div class="task'+(t.done?' done':'')+'" style="--c:'+sj.color+'"><div class="tb"><div class="trow"><button class="chk" data-a="personalToggle" data-id="'+esc(t.id)+'" aria-label="Отметить выполненным">'+(t.done?'✓':'')+'</button><button class="tt" style="text-align:left;background:none;border:0;color:inherit;padding:0" data-a="personalEdit" data-id="'+esc(t.id)+'"><span class="ttx">'+esc(t.title)+'</span></button><span class="pl">'+esc(ds.t)+'</span></div><div class="tbody"><div class="sb2"><i class="dd8"></i><span>'+esc(sj.name)+'</span><span class="pr">Личное</span></div>'+(t.desc?'<div class="desc">'+esc(t.desc)+'</div>':'')+(Array.isArray(t.subtasks)&&t.subtasks.length?'<div class="meta"><span>Подзадачи: '+t.subtasks.filter(function(x){return x.done}).length+'/'+t.subtasks.length+' выполнено</span></div>':'')+'</div></div></div>';
+    return '<div class="task'+(t.done?' done':'')+'" style="--c:'+sj.color+'"><div class="tb"><div class="trow"><button class="chk" data-a="personalToggle" data-id="'+esc(t.id)+'" aria-label="Отметить выполненным">'+(t.done?'✓':'')+'</button><button class="tt" style="text-align:left;background:none;border:0;color:inherit;padding:0" data-a="personalEdit" data-id="'+esc(t.id)+'"><span class="ttx">'+esc(t.title)+'</span></button><span class="pl">'+esc(ds.t)+'</span></div><div class="tbody"><div class="sb2"><i class="dd8"></i><span>'+esc(sj.name)+'</span><span class="pr">Личное</span></div>'+(t.desc?'<div class="desc">'+esc(t.desc)+'</div>':'')+(Array.isArray(t.subtasks)&&t.subtasks.length?'<div class="personal-sublist" style="display:grid;gap:5px;margin-top:9px">'+t.subtasks.map(function(x,i){return '<button type="button" class="personal-subitem" data-a="personalSubToggle" data-id="'+esc(t.id)+'" data-sub-id="'+esc(x.id||String(i))+'" aria-pressed="'+!!x.done+'" style="display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;background:transparent;border:0;padding:3px 0;color:var(--ink);cursor:pointer"><span class="chk'+(x.done?' on':'')+'" aria-hidden="true" style="flex:none">'+(x.done?'✓':'')+'</span><span class="personal-subtext" style="min-width:0;'+(x.done?'text-decoration:line-through;opacity:.58':'')+'">'+esc(x.title)+'</span></button>'}).join('')+'<div class="meta"><span>'+t.subtasks.filter(function(x){return x.done}).length+'/'+t.subtasks.length+' подзадач выполнено</span></div></div>':'')+'</div></div></div>';
   }).join('');
 }
 function saveDone(){
@@ -1324,7 +1329,7 @@ function renderMain(){
     h+='<div class="info" style="--c:'+cur.color+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>'+esc(cur.name)+'</h2><button class="btn sm adm" data-a="editSub" data-id="'+cur.id+'">Изменить</button></div>'+lessonsH(cur)+(cur.notes?'<div class="notes">'+esc(cur.notes)+'</div>':'')+'</div>';
   }
   h+=bannerH();
-  h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные'],['session','Сессия']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+(f[0]==='session'?icon('graduation',18)+'<span class="bt">Сессия</span>':f[1])+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button>'+(USER?'<button class="btn" data-a="personalNew">+ Моё задание</button>':'')+'</div>';
+  h+='<div class="tools"><div class="seg">'+[['active','Текущие'],['done','Выполненные'],['session','Сессия']].map(function(f){return '<button class="'+(ui.flt===f[0]?'on':'')+'" data-a="flt" data-id="'+f[0]+'">'+(f[0]==='session'?icon('graduation',18)+'<span class="bt">Сессия</span>':f[1])+'</button>'}).join('')+'</div><span class="sp"></span><button class="btn pri adm" data-a="newTask">Добавить задание</button>'+(USER?'<button class="btn" data-a="personalNew" aria-label="Добавить личное задание" title="Добавить личное задание"><span class="bi">'+icon('plus',18)+'</span><span class="bt">Моё задание</span></button>':'')+'</div>';
   if(ui.flt==='active')h+=weekBar();
   var list=all.filter(function(t){return ui.flt==='done'?t.done:!t.done});
   list.sort(function(a,b){var x=a.due?appDate(a.due):8.6e15,y=b.due?appDate(b.due):8.6e15;return x-y});
@@ -3604,6 +3609,7 @@ document.addEventListener('click',function(e){
   else if(a==='personalSave')savePersonalTask(id);
   else if(a==='personalSubAdd'){personalSubDraft.push({title:'',done:false});drawPersonalSubtasks();var ins=$('pSubtasks').querySelector('[data-personal-sub-title="'+(personalSubDraft.length-1)+'"]');if(ins)ins.focus()}
   else if(a==='personalSubRemove'){personalSubDraft.splice(+id,1);drawPersonalSubtasks()}
+  else if(a==='personalSubToggle')togglePersonalSubtask(id,el.dataset.subId);
   else if(a==='personalDelete')deletePersonalTask(id);
   else if(a==='personalToggle')togglePersonalTask(id);
   else if(a==='newSub'){if($('dDisc').open)$('dDisc').close();openSub()}
