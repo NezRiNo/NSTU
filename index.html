@@ -369,6 +369,16 @@ body.admin .fab{display:grid;place-items:center;position:fixed;right:16px;bottom
 .task.fx-done{opacity:.55;transform:translateY(4px);transition-delay:.25s}
 .task.fx-done .chk{background:var(--ok);border-color:var(--ok)}
 .task.fx-done .chk svg path{stroke-dasharray:16;stroke-dashoffset:16;animation:draw .28s .05s forwards}
+@keyframes personalTaskComplete{
+  0%{transform:translateY(0) scale(1);box-shadow:var(--sh)}
+  28%{transform:translateY(-3px) scale(1.012);box-shadow:0 8px 24px color-mix(in srgb,var(--ok) 20%,transparent)}
+  62%{transform:translateY(1px) scale(.998);box-shadow:0 4px 16px color-mix(in srgb,var(--ok) 12%,transparent)}
+  100%{transform:none;box-shadow:var(--sh)}
+}
+@keyframes personalCheckComplete{0%{transform:scale(1)}45%{transform:scale(1.22)}75%{transform:scale(.94)}100%{transform:scale(1)}}
+.task.personal-complete-fx{animation:personalTaskComplete .72s cubic-bezier(.2,.8,.2,1) both}
+.task.personal-complete-fx>.tb>.trow>.chk{background:var(--ok);border-color:var(--ok);animation:personalCheckComplete .48s .08s cubic-bezier(.2,.8,.2,1) both}
+.task.personal-complete-fx .personal-subitem .chk{transition:background .22s,border-color .22s}
 .chk{transition:transform .15s,background .2s,border-color .2s}.chk:active{transform:scale(.88)}
 .btn:active{transform:scale(.97)}
 .seg button{transition:background .2s,color .2s}.mat-lecture-icon{width:16px;height:16px;display:none;vertical-align:-3px;margin-right:5px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}body.ic .mat-lecture-icon{display:inline-block}.mat-seg .seg button.on .mat-lecture-icon{stroke:var(--bg)}
@@ -891,6 +901,14 @@ function personalTasks(){return USER?(Array.isArray(PROFILE.personalTasks)?PROFI
 function stableJson(v){if(Array.isArray(v))return '['+v.map(stableJson).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+stableJson(v[k])}).join(',')+'}';return JSON.stringify(v)}
 async function persistPersonalTasks(){if(!USER||!sb||MINE_LOADED!==USER.id){toast('Войдите в аккаунт, чтобы сохранять личные задания');return false}var target=USER.id;clearTimeout(tmPush);var saved=await pushState();if(saved&&saved.error)return false;if(!USER||USER.id!==target)return false;var check=await sb.from('user_state').select('profile').eq('user_id',target).maybeSingle();var expected=stableJson(PROFILE.personalTasks||[]),actual=stableJson(check.data&&check.data.profile&&check.data.profile.personalTasks||[]);if(check.error||actual!==expected){toast('Не удалось подтвердить сохранение: '+(check.error?check.error.message:'данные не совпали'));return false}return true}
 var personalSubDraft=[];
+var personalCompletionFxId=null;
+function playPersonalCompletion(id){
+  personalCompletionFxId=id;render();
+  setTimeout(function(){
+    personalCompletionFxId=null;
+    document.querySelectorAll('.personal-complete-fx').forEach(function(el){el.classList.remove('personal-complete-fx')});
+  },850);
+}
 function drawPersonalSubtasks(){
   var host=$('pSubtasks');if(!host)return;
   host.innerHTML=personalSubDraft.map(function(x,i){return '<div class="lrow" style="grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px"><button type="button" class="chk'+(x.done?' on':'')+'" data-personal-sub-done="'+i+'" aria-label="'+(x.done?'Вернуть подзадачу':'Отметить подзадачу')+'" aria-pressed="'+!!x.done+'">'+(x.done?'✓':'')+'</button><input data-personal-sub-title="'+i+'" maxlength="140" placeholder="Например, переписать первую задачу" value="'+esc(x.title)+'" style="text-decoration:'+(x.done?'line-through':'none')+';opacity:'+(x.done?'.6':'1')+'"><button type="button" class="btn sm dng" data-a="personalSubRemove" data-id="'+i+'" aria-label="Удалить подзадачу">×</button></div>'}).join('');
@@ -927,7 +945,7 @@ async function togglePersonalTask(id){
   if(Array.isArray(row.subtasks)&&row.subtasks.length)row.subtasks.forEach(function(x){x.done=next});
   row.done=next;
   if(!await persistPersonalTasks()){row.done=previousDone;if(Array.isArray(row.subtasks))row.subtasks.forEach(function(x,i){x.done=!!previousSubs[i]});return}
-  render();
+  if(!previousDone&&next)playPersonalCompletion(id);else render();
 }
 async function togglePersonalSubtask(taskId,subId){
   var row=personalTasks().find(function(x){return x.id===taskId});if(!row||!Array.isArray(row.subtasks))return;
@@ -935,14 +953,14 @@ async function togglePersonalSubtask(taskId,subId){
   var previous=!!sub.done,previousTaskDone=!!row.done;sub.done=!previous;
   row.done=row.subtasks.length>0&&row.subtasks.every(function(x){return !!x.done});
   if(!await persistPersonalTasks()){sub.done=previous;row.done=previousTaskDone;return}
-  render();
+  if(!previousTaskDone&&row.done)playPersonalCompletion(taskId);else render();
 }
 function personalTasksHtml(cur,flt){
   var rows=personalTasks().filter(function(x){return (!cur||x.sid===cur.id)&&(flt==='done'?!!x.done:!x.done)});
   if(!rows.length)return '';
   return '<div class="grp">Мои задания</div>'+rows.map(function(t){
     var sj=subj(t.sid)||{name:'Личное',color:'#8a8790'},ds=dueShort(t);
-    return '<div class="task'+(t.done?' done':'')+'" style="--c:'+sj.color+'"><div class="tb"><div class="trow"><button class="chk" data-a="personalToggle" data-id="'+esc(t.id)+'" aria-label="Отметить выполненным">'+(t.done?'✓':'')+'</button><button class="tt" style="text-align:left;background:none;border:0;color:inherit;padding:0" data-a="personalEdit" data-id="'+esc(t.id)+'"><span class="ttx">'+esc(t.title)+'</span></button><span class="pl">'+esc(ds.t)+'</span></div><div class="tbody"><div class="sb2"><i class="dd8"></i><span>'+esc(sj.name)+'</span><span class="pr">Личное</span></div>'+(t.desc?'<div class="desc">'+esc(t.desc)+'</div>':'')+(Array.isArray(t.subtasks)&&t.subtasks.length?'<div class="personal-sublist" style="display:grid;gap:5px;margin-top:9px">'+t.subtasks.map(function(x,i){return '<button type="button" class="personal-subitem" data-a="personalSubToggle" data-id="'+esc(t.id)+'" data-sub-id="'+esc(x.id||String(i))+'" aria-pressed="'+!!x.done+'" style="display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;background:transparent;border:0;padding:3px 0;color:var(--ink);cursor:pointer"><span class="chk'+(x.done?' on':'')+'" aria-hidden="true" style="flex:none">'+(x.done?'✓':'')+'</span><span class="personal-subtext" style="min-width:0;'+(x.done?'text-decoration:line-through;opacity:.58':'')+'">'+esc(x.title)+'</span></button>'}).join('')+'<div class="meta"><span>'+t.subtasks.filter(function(x){return x.done}).length+'/'+t.subtasks.length+' подзадач выполнено</span></div></div>':'')+'</div></div></div>';
+    return '<div class="task personal-task'+(t.done?' done':'')+(personalCompletionFxId===t.id?' personal-complete-fx':'')+'" data-personal-card-id="'+esc(t.id)+'" style="--c:'+sj.color+'"><div class="tb"><div class="trow"><button class="chk" data-a="personalToggle" data-id="'+esc(t.id)+'" aria-label="Отметить выполненным">'+(t.done?'✓':'')+'</button><button class="tt" style="text-align:left;background:none;border:0;color:inherit;padding:0" data-a="personalEdit" data-id="'+esc(t.id)+'"><span class="ttx">'+esc(t.title)+'</span></button><span class="pl">'+esc(ds.t)+'</span></div><div class="tbody"><div class="sb2"><i class="dd8"></i><span>'+esc(sj.name)+'</span><span class="pr">Личное</span></div>'+(t.desc?'<div class="desc">'+esc(t.desc)+'</div>':'')+(Array.isArray(t.subtasks)&&t.subtasks.length?'<div class="personal-sublist" style="display:grid;gap:5px;margin-top:9px">'+t.subtasks.map(function(x,i){return '<button type="button" class="personal-subitem" data-a="personalSubToggle" data-id="'+esc(t.id)+'" data-sub-id="'+esc(x.id||String(i))+'" aria-pressed="'+!!x.done+'" style="display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;background:transparent;border:0;padding:3px 0;color:var(--ink);cursor:pointer"><span class="chk'+(x.done?' on':'')+'" aria-hidden="true" style="flex:none">'+(x.done?'✓':'')+'</span><span class="personal-subtext" style="min-width:0;'+(x.done?'text-decoration:line-through;opacity:.58':'')+'">'+esc(x.title)+'</span></button>'}).join('')+'<div class="meta"><span>'+t.subtasks.filter(function(x){return x.done}).length+'/'+t.subtasks.length+' подзадач выполнено</span></div></div>':'')+'</div></div></div>';
   }).join('');
 }
 function saveDone(){
