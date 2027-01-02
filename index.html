@@ -905,8 +905,9 @@ var personalCompletionFxId=null;
 function playPersonalCompletion(id){
   personalCompletionFxId=id;render();
   setTimeout(function(){
+    if(personalCompletionFxId!==id)return;
     personalCompletionFxId=null;
-    document.querySelectorAll('.personal-complete-fx').forEach(function(el){el.classList.remove('personal-complete-fx')});
+    render();
   },850);
 }
 function drawPersonalSubtasks(){
@@ -956,7 +957,7 @@ async function togglePersonalSubtask(taskId,subId){
   if(!previousTaskDone&&row.done)playPersonalCompletion(taskId);else render();
 }
 function personalTasksHtml(cur,flt){
-  var rows=personalTasks().filter(function(x){return (!cur||x.sid===cur.id)&&(flt==='done'?!!x.done:!x.done)});
+  var rows=personalTasks().filter(function(x){return (!cur||x.sid===cur.id)&&(personalCompletionFxId===x.id||(flt==='done'?!!x.done:!x.done))});
   if(!rows.length)return '';
   return '<div class="grp">Мои задания</div>'+rows.map(function(t){
     var sj=subj(t.sid)||{name:'Личное',color:'#8a8790'},ds=dueShort(t);
