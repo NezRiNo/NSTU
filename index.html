@@ -910,7 +910,7 @@ async function savePersonalTask(id){
   var title=$('pTaskTitle').value.trim();if(!title){$('pTaskTitle').focus();toast('Введите название задания');return}
   var previous=personalTasks(),arr=previous.slice(),old=id?arr.find(function(x){return x.id===id}):null,date=$('pTaskDue').value;
   var subtasks=personalSubDraft.filter(function(x){return x.title.trim()}).map(function(x){return {id:x.id||uid()+uid(),title:x.title.trim(),done:!!x.done}});
-  var row={id:old?old.id:uid()+uid(),title:title,sid:$('pTaskSubject').value||null,due:date?date+'T23:59:00':'',desc:$('pTaskDesc').value.trim(),subtasks:subtasks,done:old?!!old.done:false,createdAt:old?old.createdAt:new Date().toISOString()};
+  var row={id:old?old.id:uid()+uid(),title:title,sid:$('pTaskSubject').value||null,due:date?date+'T23:59:00':'',desc:$('pTaskDesc').value.trim(),subtasks:subtasks,done:subtasks.length?subtasks.every(function(x){return !!x.done}):(old?!!old.done:false),createdAt:old?old.createdAt:new Date().toISOString()};
   if(old)arr[arr.indexOf(old)]=row;else arr.unshift(row);
   PROFILE.personalTasks=arr;
   var btn=document.querySelector('[data-a="personalSave"]');if(btn){btn.disabled=true;btn.textContent='Сохраняю…'}
@@ -922,12 +922,20 @@ async function deletePersonalTask(id){
 }
 async function togglePersonalTask(id){
   var row=personalTasks().find(function(x){return x.id===id});if(!row)return;
-  var previous=!!row.done;row.done=!previous;if(!await persistPersonalTasks()){row.done=previous;return}render();
+  var previousDone=!!row.done,previousSubs=Array.isArray(row.subtasks)?row.subtasks.map(function(x){return !!x.done}):[];
+  var next=!previousDone;
+  if(Array.isArray(row.subtasks)&&row.subtasks.length)row.subtasks.forEach(function(x){x.done=next});
+  row.done=next;
+  if(!await persistPersonalTasks()){row.done=previousDone;if(Array.isArray(row.subtasks))row.subtasks.forEach(function(x,i){x.done=!!previousSubs[i]});return}
+  render();
 }
 async function togglePersonalSubtask(taskId,subId){
   var row=personalTasks().find(function(x){return x.id===taskId});if(!row||!Array.isArray(row.subtasks))return;
   var sub=row.subtasks.find(function(x,i){return (x.id||String(i))===subId});if(!sub)return;
-  var previous=!!sub.done;sub.done=!previous;if(!await persistPersonalTasks()){sub.done=previous;return}render();
+  var previous=!!sub.done,previousTaskDone=!!row.done;sub.done=!previous;
+  row.done=row.subtasks.length>0&&row.subtasks.every(function(x){return !!x.done});
+  if(!await persistPersonalTasks()){sub.done=previous;row.done=previousTaskDone;return}
+  render();
 }
 function personalTasksHtml(cur,flt){
   var rows=personalTasks().filter(function(x){return (!cur||x.sid===cur.id)&&(flt==='done'?!!x.done:!x.done)});
